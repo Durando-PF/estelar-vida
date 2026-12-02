@@ -22,7 +22,7 @@ The main character's story lines in `content/story.js` were rewritten: beginner 
 Please check that they sound like a beginner and contain no mistakes. New since the council scene: the three wake-up lines in chapter 1,
 "Uma carta da Alfândega!" in chapter 2, and Lucas's "O Conselho me mandou pra cá" in `content/people.js`.
 
-`content/intro.js` (the opening intro) is English only, so there is nothing to review in it.
+`content/intro.js` (the opening intro) is English, except for "Boa sorte!".
 
 Things a reviewer may want to decide:
 - `numbers.js` uses **catorze** as the main spelling and accepts **quatorze** too. Which should the game say?

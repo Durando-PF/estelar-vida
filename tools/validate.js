@@ -295,7 +295,7 @@ const PE = C.people || {};
   if (!((C.intro.wake || {}).ms > 0)) err('intro.wake', 'needs ms');
   const K = C.intro.council || {};
   if (!K.next || !K.who || !Array.isArray(K.lines) || !K.lines.length) err('intro.council', 'needs next, who and lines');
-  else K.lines.forEach((l, i) => { if (!l.text || !(K.who[l.who] || {}).name) err(`intro.council line ${i}`, 'needs text and a known speaker'); });
+  else K.lines.forEach((l, i) => { if (l.mood && !fs.existsSync(path.join(ROOT, (K.faces || {})[l.mood] || '-'))) err(`intro.council line ${i}`, `no picture for mood ${l.mood}`); if (!l.text || !(K.who[l.who] || {}).name) err(`intro.council line ${i}`, 'needs text and a known speaker'); });
   const faces = ((C.day.PEOPLE || {}).me || {}).moods || {};
   Object.entries(faces).forEach(([m, f]) => { if (!fs.existsSync(path.join(ROOT, f))) err('day.PEOPLE.me.moods', `${m}: missing picture ${f}`); });
   const TT = C.intro.title || {};

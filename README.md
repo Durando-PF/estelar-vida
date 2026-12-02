@@ -18,7 +18,7 @@ it says which voice it found. On Windows, add one under Settings → Time & lang
 Tap **Start day 1** (or **Continue**). One day takes about 15–20 minutes:
 
 0. **The intro** (about a minute, only on a new game; Skip or Esc ends it). Your ship flies, a warp swallows it, the alien council
-   sends you to Earth (its lines wait for a tap), and you open your eyes in the room. The ship and the council speak English, so the first Portuguese is the story's own "Hã? Onde… onde eu tô?". Devices with reduced motion get a
+   sends you to Earth (its lines wait for a tap), and you open your eyes in the room. The ship and the council speak English, so the first Portuguese is the translator's "Boa sorte!". Devices with reduced motion get a
    calm version (slow warp, ship glides in); ⚙ Settings → Intro animation picks Full or Calm instead.
    **The story.** The council sent you back to Earth ("Dimension B-17") and you wake up in São Paulo. Earn the R$ 5.000 crossing fee,
    paid at the council's office (the Alfândega), and learn the language: until then, you stay. Four short chapters, each with ⭐ goals
@@ -93,6 +93,7 @@ The save is in the browser's localStorage (`estelar_vida_save`). "New game" keep
 | `art/intro/*.webp` | the intro's ship (copied from Estelar: Português, `art/hub/rocket.webp`) and warp (AI-generated, supplied by the owner) |
 | `js/intro.js` | plays the opening intro: stars, ship, warp, eyes opening, sounds |
 | `art/intro/council.webp`, `art/people/me-suit.webp` | the council, and the main character in a space suit (AI-generated, supplied by the owner) |
+| `art/people/suit/*.webp` | the 12 faces put onto the space suit (made from `me-suit.webp` and `art/people/me/`), used in the council |
 | `art/people/me/*.webp` | the main character's 12 faces (`moods` in `content/day.js`; a story line picks one with `mood`) |
 | `js/clock.js` | the time in Portuguese ("São oito e meia"); shared with the validator |
 | `js/ui.js` | the talk screen shared by every place: portrait, speech bubble, one-decision panel, amount picker |
