@@ -11,11 +11,11 @@ const UI = (() => {
         <div class="backdrop">${o.backdrop || backdrop(o.slot)}</div>
         <div class="who" id="who"><div class="portrait" id="portrait"></div><div class="who-name" id="who-name"></div>
           <div class="patience" id="patience" hidden><i></i></div></div>
-        <div class="bubble" id="bubble" hidden><p class="pt" id="b-pt"></p><p class="en" id="b-en" hidden></p>
+        <div class="speech"><div class="bubble" id="bubble" hidden><p class="pt" id="b-pt"></p><p class="en" id="b-en" hidden></p>
           <div class="bubble-tools"><button class="tool" id="b-say" title="Hear it again" aria-label="Hear it again">🔊</button>
           <button class="tool" id="b-slow" title="Slowly" aria-label="Hear it slowly">🐢</button>
           <button class="tool" id="b-tr" title="Translate">EN <span id="b-hints"></span></button></div></div>
-        <div class="you" id="you" hidden></div>
+        <div class="you" id="you" hidden></div></div>
         <div class="strip" id="strip"></div>
         <div class="tapnext" id="tapnext" hidden>tap ▸</div>
       </div>
@@ -50,7 +50,7 @@ const UI = (() => {
     if (!U.line) return;
     const en = $('#b-en');
     if (!en.hidden) { en.hidden = true; return; }
-    if (!U.lineShown) { if (U.hints <= 0) return; U.hints--; U.lineShown = true; U.hintsUsed++; }
+    if (!U.lineShown) { if (U.hints <= 0) return; if (U.hints < 99) U.hints--; U.lineShown = true; U.hintsUsed++; }
     en.hidden = false; hints();
   }
   function you(text) { const y = $('#you'); y.textContent = text; y.hidden = !text; y.classList.remove('pop'); void y.offsetWidth; y.classList.add('pop'); }

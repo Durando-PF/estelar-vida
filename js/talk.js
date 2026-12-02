@@ -14,7 +14,7 @@ const Talk = (() => {
     if (ok) { sfx('coin'); UI.setMood('happy'); if (st.hearts) ctx.heart(pid, st.hearts); if (ctx.xp) ctx.xp(C.story.STATS.xp.right); }
     else { sfx('soft'); UI.setMood('neutral'); }
     await UI.talk(line(ok ? st.right : st.wrong, { right, obrigado: thanks(P.g) }, { right: rightEn || right }), ok ? 0 : 600);
-    UI.setMood('happy');
+    UI.you(''); UI.setMood('happy');
   }
   async function step(st, P, pid, ctx) {
     if (st.say) {

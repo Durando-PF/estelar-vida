@@ -44,9 +44,9 @@ main#screen { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 
 /* counter screen */
 .counter { flex: 1; display: flex; flex-direction: column; min-height: 0; }
-.scene { position: relative; height: 38%; min-height: 210px; max-height: 300px; overflow: hidden; flex: none; background: #9fd3f0; }
+.scene { position: relative; min-height: max(210px, min(38%, var(--scene-max, 300px))); max-height: 65%; padding: 26px 3% 72px; display: flow-root; overflow: hidden; flex: none; background: #9fd3f0; }
 .backdrop { position: absolute; inset: 0; }
-.scene::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 22%; background: linear-gradient(var(--wood), var(--wood-d)); border-top: 5px solid #c08a5a; }
+.scene::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 22%; max-height: 66px; background: linear-gradient(var(--wood), var(--wood-d)); border-top: 5px solid #c08a5a; }
 .who { position: absolute; left: 4%; bottom: 14%; width: 36%; max-width: 170px; z-index: 2; text-align: center; }
 .who.enter { animation: enter .45s ease-out; } .who.leave { animation: leave .35s ease-in forwards; }
 @keyframes enter { from { transform: translateX(-120%); } to { transform: none; } }
@@ -63,7 +63,9 @@ main#screen { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .patience { height: 6px; background: rgba(0,0,0,.25); border-radius: 4px; margin: 4px 10% 0; overflow: hidden; position: relative; z-index: 3; }
 .patience i { display: block; height: 100%; background: var(--good); transition: background .3s; }
 .patience i.ok { background: var(--warm); } .patience i.slow { background: var(--soft); }
-.bubble { position: absolute; z-index: 4; right: 3%; top: 26px; width: 56%; background: var(--paper); border-radius: var(--r); padding: 9px 11px 7px; box-shadow: 0 3px 10px rgba(0,0,0,.2); }
+/* the speech column is in the flow: the scene grows to fit it, so the player's line never covers the bubble */
+.speech { position: relative; z-index: 4; margin-left: auto; width: 59.6%; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+.bubble { position: relative; width: 100%; background: var(--paper); border-radius: var(--r); padding: 9px 11px 7px; box-shadow: 0 3px 10px rgba(0,0,0,.2); }
 .bubble::before { content: ""; position: absolute; left: -9px; top: 26px; border: 9px solid transparent; border-right-color: var(--paper); border-left: 0; }
 .bubble.pop, .you.pop { animation: pop .25s ease-out; }
 @keyframes pop { from { transform: scale(.85); opacity: .2; } to { transform: none; opacity: 1; } }
@@ -72,7 +74,7 @@ main#screen { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .bubble-tools { display: flex; gap: 6px; margin-top: 6px; justify-content: flex-end; }
 .bubble-tools .tool { background: #efe6d6; }
 .bubble.static { position: static; width: auto; flex: 1; } .bubble.static::before { top: 22px; }
-.you { position: absolute; z-index: 5; right: 3%; bottom: 25%; max-width: 62%; background: #3a2f52; color: #fff; padding: 6px 10px; border-radius: 12px 12px 2px 12px; font-size: 14px; font-weight: 600; }
+.you { max-width: 100%; background: #3a2f52; color: #fff; padding: 6px 10px; border-radius: 12px 12px 2px 12px; font-size: 14px; font-weight: 600; }
 .strip { position: absolute; z-index: 3; right: 3%; bottom: 3%; height: 19%; display: flex; align-items: center; gap: 8px; }
 .ic { font-size: 26px; line-height: 1; } .ic.big { font-size: 36px; } .ic sub { font-size: 12px; font-weight: 700; }
 .pointed { display: flex; align-items: center; gap: 6px; }
@@ -148,7 +150,7 @@ main#screen { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 
 @media (min-width: 700px) {
   body { padding: 16px 0; } #app { height: calc(100dvh - 32px); border-radius: 18px; }
-  .scene { max-height: 320px; }
+  .scene { --scene-max: 320px; }
 }
 
 /* step 2: day, school, journal */
