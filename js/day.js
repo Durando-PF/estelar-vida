@@ -13,6 +13,8 @@ const Day = (() => {
 
   /* ---------- header ---------- */
   // digitsOnly: while someone asks the time, the header doesn't give the words away
+  // the time now, for a line's English: "6:30 am"
+  const timeEn = () => `${G.now[0] % 12 || 12}:${String(G.now[1]).padStart(2, '0')} ${G.now[0] < 12 ? 'am' : 'pm'}`;
   function setClock(h, m, digitsOnly) {
     const w = VIDA.clockWords(h, m, h >= 18);
     $('#clock').innerHTML = `<button class="clockbtn" id="clockbtn" title="Hear the time">🕗 ${digitsOnly ? '' : esc(w)} <small>${VIDA.clockDigits(h, m)}</small></button>`;
@@ -179,7 +181,7 @@ const Day = (() => {
     UI.setWho(me(), 'neutral');
     const t = setClock(...D().WAKE);
     sfx('bell');
-    await UI.talk(line(D().HOME.alarm, { time: t }));
+    await UI.talk(line(D().HOME.alarm, { time: t }, { time: timeEn() }));
     if (!G.intro) { await storyLines((chapter() || {}).intro); G.intro = true; store(); UI.setWho(me(), 'happy'); }
     UI.setMood('happy');
     UI.speak(line(D().HOME.wake, {}));
@@ -374,7 +376,7 @@ const Day = (() => {
     UI.frame({ place: 'Casa · Dia ' + G.day, backdrop: room('noite') }); bind();
     UI.setWho(me(), 'happy');
     const t = setClock(21, 0);
-    await UI.talk(line(forced ? D().HOME.night : D().HOME.evening, { time: t }));
+    await UI.talk(line(forced ? D().HOME.night : D().HOME.evening, { time: t }, { time: timeEn() }));
     const R = D().RENT, rent = due(), words = N.money(N.toCents(rent));
     UI.setWho(PP().WHO.ivone, 'happy'); UI.enter(); sfx('soft');
     UI.speak(line(R.knock, { rent: words }, { rent: reais(rent) }));
@@ -448,7 +450,7 @@ const Day = (() => {
     G.journal.push({ day: G.day, items: G.today.items, chunks: G.today.chunks, amounts: G.today.amounts, earned: G.today.earned, rent: G.today.rent });
     G.day++; G.phase = 'wake'; G.slot = 0; G.talked = {}; G.jobsToday = {}; G.today = Save.blankDay(G.money); G.energy = STS().energyMax;
     store();
-    await UI.talk(line(D().HOME.sleep, { time: t }));
+    await UI.talk(line(D().HOME.sleep, { time: t }, { time: timeEn() }));
     sfx('done');
     const c = await UI.choices('Saved. Sleep well!', [{ label: `Start day ${G.day}`, icon: '☀️' }, { label: 'Back to the title screen', icon: '🏠' }]);
     if (c) onQuit && onQuit(); else wake();
