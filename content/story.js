@@ -4,6 +4,8 @@
    CHAPTERS run in order. Each has goals; when all are done the chapter closes ("done" lines) and the next opens ("intro").
    A goal's `when`: { met: person } | { stat: 'shifts'|'rentPaid'|'jobs', n } | { flag } | { hearts: { person: n } } | { level: n }.
    Flags are set by talk steps in content/people.js ({ flag: 'id' }); talks can need { chapter, flag, level, slot }.
+   How the player's character ('me') speaks: a beginner. Short, halting, simple lines in chapter 1 (a stray English word is fine),
+   longer in 2 and 3, fluent by 4. Never with grammar mistakes: players copy what they hear.
    Story lines: { who: 'me' | person id, pt, en, chunk? }. */
 (window.VIDA = window.VIDA || { content: {} }).content.story = {
   STATS: {
@@ -39,7 +41,7 @@
       { pt: 'Saindo! {price}, por favor.', en: 'Coming right up! {price}, please.' }
     ]
   },
-  TIRED: { pt: 'Tô sem energia… Preciso comer alguma coisa ou descansar.', en: "I've got no energy… I need to eat something or rest.", chunk: 'Tô sem energia' },
+  TIRED: { pt: 'Tô sem energia… Preciso comer ou descansar.', en: "I've got no energy… I need to eat or rest.", chunk: 'Tô sem energia' },
   DEBT_PAID: { pt: 'Carimbado! Ainda faltam {left}.', en: 'Stamped! {left} still to go.' },
   DEBT_DONE: { pt: 'Carimbado! Tá tudo pago!', en: "Stamped! It's all paid!" },
 
@@ -47,10 +49,10 @@
     {
       id: 'chegada', pt: 'Capítulo 1 · Dimensão B-17', en: 'Chapter 1 · Dimension B-17',
       intro: [
-        { who: 'me', pt: 'Ué… Onde eu tô? Cadê a minha nave?', en: "Huh… Where am I? Where's my ship?", chunk: 'Onde eu tô?' },
-        { who: 'me', pt: 'Tem uma carta embaixo da porta…', en: "There's a letter under the door…" },
-        { who: 'me', pt: 'A carta diz: "Alfândega Interdimensional. Boas-vindas à Dimensão B-17. Taxa de travessia: cinco mil reais. Até pagar, você fica."', en: 'The letter says: "Interdimensional Customs. Welcome to Dimension B-17. Crossing fee: five thousand reais. Until you pay, you stay."' },
-        { who: 'me', pt: 'Cinco mil reais?! Bom… primeiro, o aluguel. Preciso de um trabalho.', en: 'Five thousand reais?! Well… first, the rent. I need a job.' }
+        { who: 'me', pt: 'Hã? Onde… onde eu tô? Minha nave? My ship?!', en: "Huh? Where… where am I? My ship? My ship?!", chunk: 'Onde eu tô?' },
+        { who: 'me', pt: 'Uma… letter? Uma carta!', en: 'A… letter? A letter!' },
+        { who: 'me', pt: 'A carta diz… "Alfân… Alfândega Interdimensional. Boas-vindas à Dimensão B-17. Taxa de travessia: cinco mil reais. Até pagar, você fica."', en: 'The letter says… "Cus… Interdimensional Customs. Welcome to Dimension B-17. Crossing fee: five thousand reais. Until you pay, you stay."' },
+        { who: 'me', pt: 'Cinco mil?! Não, não, não… Não tenho dinheiro! Trabalho. Preciso de trabalho.', en: 'Five thousand?! No, no, no… I have no money! Work. I need work.' }
       ],
       goals: [
         { id: 'ivone', text: 'Meet your landlady, Dona Ivone (Casa)', when: { met: 'ivone' } },
@@ -58,13 +60,13 @@
         { id: 'shift', text: 'Work your first shift at the Padaria', when: { stat: 'shifts', n: 1 } },
         { id: 'rent', text: 'Pay a night\'s rent in full', when: { stat: 'rentPaid', n: 1 } }
       ],
-      done: [{ who: 'me', pt: 'Aluguel pago, trabalho na padaria… Acho que vou sobreviver à Dimensão B-17.', en: "Rent paid, a job at the padaria… I think I'll survive Dimension B-17." }]
+      done: [{ who: 'me', pt: 'O aluguel tá pago. Tenho trabalho na padaria. Dimensão B-17… tudo bem!', en: 'The rent is paid. I have work at the padaria. Dimension B-17… all good!' }]
     },
     {
       id: 'cpf', pt: 'Capítulo 2 · O CPF', en: 'Chapter 2 · The CPF',
       intro: [
-        { who: 'me', pt: 'Outra carta da Alfândega: "Compareça ao Centro para tirar o seu CPF interdimensional."', en: 'Another letter from Customs: "Report to the Centro to get your interdimensional CPF (tax ID)."', chunk: 'CPF' },
-        { who: 'me', pt: 'Sem CPF, nada funciona aqui. Vamos lá.', en: "Without a CPF nothing works here. Let's go." }
+        { who: 'me', pt: 'Mais uma carta! "Compareça ao Centro para tirar o seu CPF interdimensional." CPF? O que é CPF?', en: 'One more letter! "Report to the Centro to get your interdimensional CPF (tax ID)." CPF? What is a CPF?', chunk: 'CPF' },
+        { who: 'me', pt: 'Não entendo tudo… mas vou pro Centro.', en: "I don't understand everything… but I'm going to the Centro." }
       ],
       goals: [
         { id: 'alfandega', text: 'Go to the Alfândega in the Centro (morning or afternoon)', when: { flag: 'alfandega' } },
@@ -72,7 +74,7 @@
         { id: 'cpf', text: 'Get your CPF at the Alfândega', when: { flag: 'cpf' } }
       ],
       done: [
-        { who: 'me', pt: 'CPF na mão! Agora o Seu Zé pode me registrar.', en: 'CPF in hand! Now Seu Zé can put me on the books.' },
+        { who: 'me', pt: 'Eu tenho um CPF! Seu Zé, olha o meu CPF!', en: 'I have a CPF! Seu Zé, look at my CPF!' },
         { who: 'ze', pt: 'É oficial! Agora você ganha dez reais a mais por turno.', en: "It's official! Now you get ten reais more a shift." }
       ],
       reward: 'wage'
@@ -80,7 +82,7 @@
     {
       id: 'sarau', pt: 'Capítulo 3 · O sarau', en: 'Chapter 3 · The sarau',
       intro: [
-        { who: 'me', pt: 'Todo mundo fala do sarau do Ibirapuera. Será que eu tenho coragem de ler alguma coisa lá?', en: "Everyone talks about the sarau in Ibirapuera. Would I dare to read something there?", chunk: 'Será que…?' }
+        { who: 'me', pt: 'Todo mundo fala do sarau do Ibirapuera. Ler um poema em português… Será que eu consigo?', en: 'Everyone talks about the sarau in Ibirapuera. Reading a poem in Portuguese… I wonder if I can?', chunk: 'Será que…?' }
       ],
       goals: [
         { id: 'bia', text: 'Become good friends with Jú (❤️❤️❤️)', when: { hearts: { bia: 3 } } },

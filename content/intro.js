@@ -1,5 +1,5 @@
 /* The opening intro of a new game (pure data). The ship's computer speaks the player's language, English:
-   the first Portuguese is the story's own "Ué… Onde eu tô?" (content/story.js). It must not name São Paulo or B-17: the letter does.
+   the first Portuguese is the story's own "Hã? Onde… onde eu tô?" (content/story.js). It must not name São Paulo or B-17: the letter does.
    ms: how long a scene lasts. at: when a line appears, in ms from the start of its scene. */
 (window.VIDA = window.VIDA || { content: {} }).content.intro = {
   who: "Ship's computer",

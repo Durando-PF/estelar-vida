@@ -93,7 +93,7 @@ const Day = (() => {
   const chapterDone = () => !!chapter() && chapter().goals.every(g => goalDone(g.when));
   const speaker = who => who === 'me' ? me() : PP().WHO[who];
   async function storyLines(list) {
-    for (const l of list || []) { UI.setWho(speaker(l.who), 'happy'); UI.enter(); await UI.talk(line(l, {}), 300); }
+    for (const l of list || []) { const p = speaker(l.who), same = U.who && U.who.name === p.name; UI.setWho(p, 'happy'); if (!same) UI.enter(); await UI.talk(line(l, {}), 300); }
   }
   // a chapter's goals are all done: close it, open the next one, then back to the map
   async function storyBeat() {

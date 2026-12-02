@@ -32,7 +32,9 @@ const UI = (() => {
   function hints() { const b = $('#b-hints'); if (b) b.textContent = U.hints >= 99 ? '' : U.hints; if (U.onHud) U.onHud(); }
   function setWho(p, mood) {
     U.who = p; U.mood = mood;
-    $('#portrait').innerHTML = portrait(p.look || p, mood);
+    // the same painted picture stays in place: drawing it again would make it flash
+    const look = p.look || p, pic = $('#portrait .pic');
+    if (!look.img || !pic || pic.getAttribute('src') !== look.img) $('#portrait').innerHTML = portrait(look, mood);
     $('#who-name').textContent = p.name;
     const w = $('#who'); w.hidden = false;
   }

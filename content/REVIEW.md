@@ -18,6 +18,9 @@ of São Paulo Brazilian Portuguese** before it ships (plan §0, §5.11). Tick a 
 | `js/clock.js` | How times are said: "São oito e meia", "É uma hora", "É meio-dia e meia", "São sete horas da noite" | ☐ |
 | `js/numbers.js` | How amounts are said out loud: "seis e cinquenta", "doze reais", "cinquenta centavos", "um real e cinco centavos" | ☐ |
 
+The main character's story lines in `content/story.js` were rewritten: beginner Portuguese that grows with each chapter, simple but **never wrong**.
+Please check that they sound like a beginner and contain no mistakes.
+
 `content/intro.js` (the opening intro) is English only, so there is nothing to review in it.
 
 Things a reviewer may want to decide:
