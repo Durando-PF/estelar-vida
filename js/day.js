@@ -188,6 +188,7 @@ const Day = (() => {
   }
 
   /* ---------- the map ---------- */
+  let mapAt = null; // where the map was scrolled to, so coming back shows the same part
   function map() {
     if (chapterDone() && G.slot < 3) return storyBeat();
     G.phase = 'map'; store();
@@ -212,8 +213,12 @@ const Day = (() => {
       <div class="map ${s.id}"><div class="board">${mapArt()}<div class="spot"></div>${pins}<div class="cardlayer"></div></div></div>
       <div class="mapbar"><b>${esc(s.pt)}</b> · ${esc(s.en)} · ${3 - G.slot} slot${3 - G.slot > 1 ? 's' : ''} left
         ${goalList(goals().slice(0, 3))}
-        <span class="hint">${hover ? 'Point at a place to see it, click to go in.' : 'Tap a place to see it, tap again to go in.'} Talking and walking are free. 📱 = all goals.</span></div></div>`;
+        <span class="hint">${hover ? 'Point at a place to see it, click to go in. Scroll to see the rest of the city.' : 'Tap a place to see it, tap again to go in.'} Talking and walking are free. 📱 = all goals.</span></div></div>`;
     const board = $('#screen').querySelector('.board'), layer = board.querySelector('.cardlayer');
+    const box = $('#screen').querySelector('.map');
+    box.scrollTop = mapAt ? mapAt.y : 0;
+    box.scrollLeft = mapAt ? mapAt.x : (box.scrollWidth - box.clientWidth) / 2;
+    box.onscroll = () => { mapAt = { x: box.scrollLeft, y: box.scrollTop }; };
     let sel = null;
     const go = id => { sfx('tap'); place(id); };
     const show = id => {
