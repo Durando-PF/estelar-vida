@@ -67,9 +67,19 @@ const UI = (() => {
       U.skip = done;
     });
   }
-  const readMs = l => 1200 + Math.min(3200, (l && l.pt ? l.pt.length : 20) * 45);
-  // say a line and wait while it's read
-  async function talk(l, extra) { speak(l); await pause(readMs(l) + (extra || 0)); }
+  const readMs = l => 1800 + Math.min(5000, (l && l.pt ? l.pt.length : 20) * 70);
+  // say a line and wait for the player: Continue, a tap on the scene, Space or Enter (never moves on by itself)
+  function talk(l) {
+    speak(l);
+    return new Promise(res => {
+      let over = false;
+      const tn = $('#tapnext'); tn.hidden = false;
+      const done = () => { if (over) return; over = true; U.skip = null; U.keys = {}; tn.hidden = true; setPanel(''); res(); };
+      const p = setPanel('<button class="primary wide" id="go-on">Continuar ▸<small> Continue</small></button>');
+      p.querySelector('#go-on').onclick = () => { sfx('tap'); done(); };
+      U.skip = done;
+    });
+  }
 
   /* ---------- panels: each resolves with the player's one decision ---------- */
   function setPanel(html, keys) { const p = $('#panel'); p.classList.remove('wait', 'help-on'); U.helped = false; p.innerHTML = html; p.scrollTop = 0; U.keys = keys || {}; return p; }

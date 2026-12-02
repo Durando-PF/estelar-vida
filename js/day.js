@@ -93,7 +93,7 @@ const Day = (() => {
   const chapterDone = () => !!chapter() && chapter().goals.every(g => goalDone(g.when));
   const speaker = who => who === 'me' ? me() : PP().WHO[who];
   async function storyLines(list) {
-    for (const l of list || []) { const p = speaker(l.who), same = U.who && U.who.name === p.name; UI.setWho(p, 'happy'); if (!same) UI.enter(); await UI.talk(line(l, {}), 300); }
+    for (const l of list || []) { const p = speaker(l.who), same = U.who && U.who.name === p.name; UI.setWho(p, 'happy'); if (!same) UI.enter(); await UI.talk(line(l, {})); }
   }
   // a chapter's goals are all done: close it, open the next one, then back to the map
   async function storyBeat() {
@@ -388,8 +388,8 @@ const Day = (() => {
       G.owed = Math.round((rent - part + D().lateFee) * 100) / 100; G.lateCount++; G.today.rent = 'late'; G.today.rentPart = part;
       if (!r.polite) G.hearts.ivone = Math.max(0, (G.hearts.ivone || 0) - 1);
       UI.setMood(r.polite ? 'happy' : 'neutral'); store();
-      await UI.talk(line(r.polite ? R.laterOk : R.laterCurt, { fee: N.money(N.toCents(D().lateFee)) }, { fee: reais(D().lateFee) }), 400);
-      if (part > 0) { sfx('coin'); await UI.talk(line(R.partial, { paid: N.money(N.toCents(part)) }, { paid: reais(part) }), 400); }
+      await UI.talk(line(r.polite ? R.laterOk : R.laterCurt, { fee: N.money(N.toCents(D().lateFee)) }, { fee: reais(D().lateFee) }));
+      if (part > 0) { sfx('coin'); await UI.talk(line(R.partial, { paid: N.money(N.toCents(part)) }, { paid: reais(part) })); }
     }
     word('amounts', words);
     if (chapterDone()) await nightBeat();
