@@ -2,10 +2,12 @@
    WAKE (your room) → the MAP of São Paulo: tap a place (Casa, Padaria, Ibirapuera, Escola, Mercadão…) → a PLACE page with the people there now.
    📱 The phone (header) shows today's goals and your contacts: where and when to find them.
    Talking and walking are free; a padaria shift, a side job or a nap uses one time slot (morning, afternoon, evening).
-   After the evening (or going to bed) Dona Ivone comes for the rent → JOURNAL → sleep. Saves after every step. */
+   After the evening (or going to bed) Dona Ivone comes for the rent → JOURNAL → sleep. Saves after every step.
+   Stats: ⚡ energy (work uses it; food and naps bring it back), 🗣️ Portuguese level (XP from right answers, phrases, cards),
+   and the crossing fee (paid at the Alfândega). The story (content/story.js) runs in chapters; goals show on the map and phone. */
 'use strict';
 const Day = (() => {
-  const D = () => C.day, PP = () => C.people;
+  const D = () => C.day, PP = () => C.people, SY = () => C.story, STS = () => C.story.STATS;
   const N = VIDA.num;
   let G = null, onQuit = null;
 
@@ -24,31 +26,82 @@ const Day = (() => {
       const c = G.cards[id], d = cardOf(id);
       return `<span title="${esc(d.pt)} (${c.state})">📇${c.state === 'provisional' ? `<sup>${c.uses}/${d.uses}</sup>` : '★'}</span>`;
     }).join('');
-    $('#hud-day').innerHTML = `<span title="Money">💰 ${reais(G.money)}</span>${cards}`;
+    const e = G.energy, low = e < 25;
+    $('#hud-day').innerHTML = `<span title="Money">💰 ${reais(G.money)}</span><span class="${low ? 'low' : ''}" title="Energy">⚡${Math.round(e)}</span><span title="Portuguese level">🗣️ ${level()}</span>${cards}`;
   }
+  /* ---------- stats ---------- */
+  const level = () => STS().levels.filter(x => G.xp >= x).length;
+  function xp(n) {
+    if (!n) return;
+    const before = level(); G.xp += n;
+    if (level() > before) { sfx('done'); showToast(`🗣️ Portuguese level ${level()}!`); }
+  }
+  const cost = kind => STS().cost[kind] || 0;
+  const tiredFor = kind => G.energy < cost(kind) ? `Too tired: needs ⚡${cost(kind)}. Eat something or take a nap.` : null;
+  const useEnergy = kind => { G.energy = Math.max(0, G.energy - cost(kind)); };
+  const wage = () => C.shift.wage + (G.flags.cpf ? SY().WAGE_RAISE : 0);
   const due = () => D().rent + G.owed;
   const slot = () => D().SLOTS[Math.min(G.slot, 2)];
   const me = () => Object.assign({}, D().PEOPLE.me, { g: SET.playerG });
   function store() { Save.save(G); hud(); }
-  const word = (kind, v) => { const T = G.today[kind]; if (T && !T.includes(v)) T.push(v); };
+  const word = (kind, v) => { const T = G.today[kind]; if (T && !T.includes(v)) { T.push(v); if (kind === 'chunks') xp(STS().xp.chunk); } };
   // home, map and conversations: translation is free, and their phrases go into today's journal
   function bind() { U.hints = 99; const b = $('#b-hints'); if (b) b.textContent = ''; U.onHud = null; U.onChunk = c => word('chunks', c); }
   function useCard(id, n) {
     const c = G.cards[id]; if (!c || !n) return;
     c.uses += n;
-    if (c.state === 'provisional' && c.uses >= cardOf(id).uses) { c.state = 'permanent'; showToast(`📇 ${cardOf(id).pt} is now a permanent card!`); }
+    xp(STS().xp.cardUse * n);
+    if (c.state === 'provisional' && c.uses >= cardOf(id).uses) { c.state = 'permanent'; xp(STS().xp.permanent); showToast(`📇 ${cardOf(id).pt} is now a permanent card!`); }
   }
 
   /* ---------- people and what they have for you ---------- */
   const here = (placeId, s) => Object.keys(PP().WHO).filter(id => PP().WHO[id].place === placeId && PP().WHO[id].when.includes(s));
   function nextTalk(pid) {
-    const ok = t => (!t.need || ((t.need.hearts || 0) <= (G.hearts[pid] || 0) && (!t.need.card || hasCard(t.need.card))));
+    const n = t => t.need || {};
+    const ok = t => (n(t).hearts || 0) <= (G.hearts[pid] || 0) && (!n(t).card || hasCard(n(t).card))
+      && (!n(t).chapter || chIndex(n(t).chapter) <= G.ch) && (!n(t).flag || G.flags[n(t).flag])
+      && (!n(t).level || level() >= n(t).level) && (!n(t).slot || slot().id === n(t).slot);
     const list = PP().TALKS[pid] || [];
     return list.find(t => !t.repeat && !G.done[t.id] && ok(t)) || list.find(t => t.repeat && ok(t)) || null;
   }
   const hasNews = pid => !G.talked[pid] && !!nextTalk(pid);
   const jobsAt = (placeId, s) => Object.keys(G.jobs).filter(id => { const J = PP().JOBS[id]; return J.place === placeId && J.when.includes(s) && !G.jobsToday[id]; });
   const hearts = pid => '❤️'.repeat(Math.min(5, G.hearts[pid] || 0)) || '🤍';
+
+  /* ---------- the story ---------- */
+  const chIndex = id => SY().CHAPTERS.findIndex(c => c.id === id);
+  const chapter = () => SY().CHAPTERS[G.ch] || null;
+  function goalDone(q) {
+    if (q.met) return met(q.met);
+    if (q.flag) return !!G.flags[q.flag];
+    if (q.stat) return (G.stats[q.stat] || 0) >= (q.n || 1);
+    if (q.hearts) return Object.keys(q.hearts).every(p => (G.hearts[p] || 0) >= q.hearts[p]);
+    if (q.level) return level() >= q.level;
+    return false;
+  }
+  const chapterDone = () => !!chapter() && chapter().goals.every(g => goalDone(g.when));
+  const speaker = who => who === 'me' ? me() : PP().WHO[who];
+  async function storyLines(list) {
+    for (const l of list || []) { UI.setWho(speaker(l.who), 'happy'); UI.enter(); await UI.talk(line(l, {}), 300); }
+  }
+  // a chapter's goals are all done: close it, open the next one, then back to the map
+  async function storyBeat() {
+    const ch = chapter(), s = slot();
+    G.phase = 'story'; store();
+    UI.frame({ place: '⭐ ' + ch.pt, backdrop: backdrop(s.id) }); bind();
+    setClock(...(G.now || s.time));
+    sfx('done');
+    await storyLines(ch.done);
+    G.ch++; store();
+    const next = chapter();
+    if (next) {
+      await storyLines(next.intro);
+      await UI.choices(`⭐ New: ${esc(next.pt)}<span class="newgoals">${next.goals.map(g => `⭐ ${esc(g.text)}`).join('<br>')}</span>`, [{ label: "Let's go", icon: '🗺️' }]);
+    } else {
+      await UI.choices(`⭐ ${esc(SY().END.text)}`, [{ label: 'Back to the map', icon: '🗺️' }]);
+    }
+    map();
+  }
 
   /* ---------- goals and the phone ---------- */
   const placeOf = id => D().PLACES.find(p => p.id === id);
@@ -57,8 +110,11 @@ const Day = (() => {
   // what to do next, most useful first; the map shows the top ones, the phone shows them all
   function goals() {
     const s = slot().id, out = [], need = due() - G.money, inDay = G.slot < 3;
+    const ch = chapter();
+    if (ch) ch.goals.filter(g => !goalDone(g.when)).slice(0, 2).forEach(g => out.push({ icon: '⭐', text: g.text, story: true }));
     out.push(need > 0 ? { icon: '🏠', text: `Earn ${reais(need)} more before tonight's rent (${reais(due())})` } : { icon: '✅', text: `Rent covered (${reais(due())})`, done: true });
     if (!inDay) return out;
+    if (G.energy < 25) out.push({ icon: '⚡', text: 'Low energy: eat something (Padaria, Mercadão, Feirinha) or take a nap at home' });
     Object.keys(PP().WHO).forEach(pid => {
       const W = PP().WHO[pid];
       if (W.when.includes(s) && hasNews(pid)) out.push({ icon: '💬', text: `${met(pid) ? `${W.name} has something new` : `Meet ${W.name}`} · ${placeOf(W.place).pt}` });
@@ -67,22 +123,32 @@ const Day = (() => {
       const J = PP().JOBS[jid];
       if (J.when.includes(s) && !G.jobsToday[jid]) out.push({ icon: '💼', text: `Side job: ${J.title} · ${placeOf(J.place).pt}` });
     });
-    if (need > 0 && isOpen(placeOf('padaria'), s)) out.push({ icon: '🥖', text: `Work a shift at the Padaria (R$ ${C.shift.wage} + tips)` });
+    if (need > 0 && isOpen(placeOf('padaria'), s)) out.push({ icon: '🥖', text: `Work a shift at the Padaria (${reais(wage())} + tips)` });
     Object.keys(G.cards).forEach(id => {
       const c = G.cards[id], d = cardOf(id);
       if (c.state === 'provisional') out.push({ icon: '📇', text: `Use "${d.pt}" right ${d.uses - c.uses} more time${d.uses - c.uses > 1 ? 's' : ''}` });
     });
     return out;
   }
-  const goalList = list => `<ul class="goals">${list.map(g => `<li class="${g.done ? 'done' : ''}"><span>${g.icon}</span>${esc(g.text)}</li>`).join('')}</ul>`;
+  const goalList = list => `<ul class="goals">${list.map(g => `<li class="${g.done ? 'done' : ''}${g.story ? ' story' : ''}"><span>${g.icon}</span>${esc(g.text)}</li>`).join('')}</ul>`;
+  function statsHtml() {
+    const L = STS().levels, lv = level(), lo = L[lv - 1], hi = L[lv];
+    const pct = hi ? Math.round((G.xp - lo) / (hi - lo) * 100) : 100, ch = chapter();
+    const bar = (v, cls) => `<span class="bar ${cls}"><i style="width:${Math.max(0, Math.min(100, v))}%"></i></span>`;
+    return `<div class="stats">
+      <div><span>⚡ Energia</span>${bar(G.energy / STS().energyMax * 100, 'en')}<b>${Math.round(G.energy)}</b></div>
+      <div><span>🗣️ Nível ${lv}</span>${bar(pct, 'xp')}<b>${hi ? `${G.xp}/${hi} XP` : 'max'}</b></div>
+      <div><span>🧾 Taxa de travessia</span><b class="debt">${G.intro ? reais(G.debt) : '?'}</b></div>
+      <div><span>⭐ História</span><b>${ch ? esc(ch.pt) : 'to be continued'}</b></div></div>`;
+  }
   function phone() {
     const sh = $('#phone-sheet'), slots = D().SLOTS;
     const contacts = Object.keys(PP().WHO).filter(met).map(pid => {
       const W = PP().WHO[pid], P = placeOf(W.place);
       return `<li><span class="c-face" style="background:${W.look.shirt}"></span><b>${esc(W.name)}</b> ${hearts(pid)}
-        <small>📍 ${esc(P.pt)} (${esc(D().DISTRICTS.find(d => d.id === P.district).pt)}) · ${W.when.map(w => slots.find(x => x.id === w).pt).join(', ')}</small></li>`;
+        <small>📍 ${esc(P.pt)}${(d => d === P.pt ? '' : ` (${esc(d)})`)(D().DISTRICTS.find(d => d.id === P.district).pt)} · ${W.when.map(w => slots.find(x => x.id === w).pt).join(', ')}</small></li>`;
     }).join('');
-    sh.innerHTML = `<div class="sheet-card phone-card"><h3>📱 Hoje · Today</h3>${goalList(goals())}
+    sh.innerHTML = `<div class="sheet-card phone-card">${statsHtml()}<h3>📱 Hoje · Today</h3>${goalList(goals())}
       <h3>👥 Contatos · Contacts</h3>${contacts ? `<ul class="contacts">${contacts}</ul>` : '<p class="hint">Nobody yet. Walk around and talk to people!</p>'}
       <button class="primary wide" id="phone-close">Close</button></div>`;
     sh.hidden = false;
@@ -94,7 +160,7 @@ const Day = (() => {
   function resume(g, quit) {
     G = g; onQuit = quit; hud();
     $('#phone').hidden = false; $('#phone').onclick = phone;
-    ({ wake, map, place: () => place(G.at), night, journal }[G.phase] || wake)();
+    ({ wake, map, story: map, place: () => place(G.at), night, journal }[G.phase] || wake)();
   }
   async function wake() {
     G.phase = 'wake'; G.at = 'casa'; store();
@@ -103,6 +169,7 @@ const Day = (() => {
     const t = setClock(...D().WAKE);
     sfx('bell');
     await UI.talk(line(D().HOME.alarm, { time: t }));
+    if (!G.intro) { await storyLines((chapter() || {}).intro); G.intro = true; store(); UI.setWho(me(), 'happy'); }
     UI.setMood('happy');
     UI.speak(line(D().HOME.wake, {}));
     await UI.choices(`Day ${G.day}. Rent tonight: ${reais(due())}${G.owed ? ' (includes yesterday’s)' : ''}`, [{ label: 'Levantar', sub: 'Get up', icon: '☀️' }]);
@@ -111,6 +178,7 @@ const Day = (() => {
 
   /* ---------- the map ---------- */
   function map() {
+    if (chapterDone() && G.slot < 3) return storyBeat();
     G.phase = 'map'; store();
     const s = slot();
     setClock(...s.time);
@@ -144,18 +212,23 @@ const Day = (() => {
     setClock(...s.time);
     const who = here(id, s.id);
     if (who.length) { UI.setWho(PP().WHO[who[0]], 'happy'); UI.enter(); } else UI.speak({ pt: emptyLine(id, s.id), en: emptyLineEn(id, s.id) });
+    if (G.energy < 25 && !who.length) { UI.setWho(me(), 'neutral'); UI.speak(line(SY().TIRED, {})); }
     const opts = [];
     who.forEach(pid => {
       const W = PP().WHO[pid];
       opts.push({ icon: '💬', label: `Talk to ${W.name}`, sub: `${hearts(pid)}${hasNews(pid) ? ' · something new' : G.talked[pid] ? ' · talked just now' : ''}`, go: () => talk(pid) });
     });
     if (id === 'padaria' && isOpen(P, s.id))
-      opts.push({ icon: '🥖', label: 'Work a shift', sub: `R$ ${C.shift.wage} + tips · uses the ${s.en.toLowerCase()}${hasCard('numeros') ? ' · cash customers too' : ''}`, go: shift });
+      opts.push({ icon: '🥖', label: 'Work a shift', sub: `${reais(wage())} + tips · ⚡${cost('shift')} · uses the ${s.en.toLowerCase()}${hasCard('numeros') ? ' · cash customers too' : ''}`, disabled: tiredFor('shift'), go: shift });
     jobsAt(id, s.id).forEach(jid => {
       const J = PP().JOBS[jid];
-      opts.push({ icon: '💼', label: J.title, sub: `${J.sub} · uses the ${s.en.toLowerCase()}`, go: () => job(jid) });
+      opts.push({ icon: '💼', label: J.title, sub: `${J.sub} · ⚡${cost(J.kind)} · uses the ${s.en.toLowerCase()}`, disabled: tiredFor(J.kind), go: () => job(jid) });
     });
-    if (id === 'casa' && G.slot < 2) opts.push({ icon: '😴', label: 'Take a nap', sub: `Skip the ${s.en.toLowerCase()}`, go: nap });
+    if (isOpen(P, s.id)) (SY().FOOD[id] || []).forEach(f => {
+      const full = G.energy >= STS().energyMax, broke = G.money < f.price;
+      opts.push({ icon: f.icon, label: `Buy ${f.en}`, sub: `${reais(f.price)} · +⚡${f.energy}`, disabled: full ? 'You\'re full of energy' : broke ? `You have ${reais(G.money)}` : null, go: () => buy(f, who[0]) });
+    });
+    if (id === 'casa' && G.slot < 2) opts.push({ icon: '😴', label: 'Take a nap', sub: `+⚡${STS().nap} · uses the ${s.en.toLowerCase()}`, go: nap });
     if (id === 'casa' && G.slot === 2) opts.push({ icon: '🛏️', label: 'Go to bed', sub: 'Rent, journal, sleep', go: night });
     opts.push({ icon: '🗺️', label: 'Back to the map', go: map });
     const c = await UI.choices(`${esc(P.pt)} · ${esc(D().DISTRICTS.find(d => d.id === P.district).pt)} · ${esc(s.en)}`, opts);
@@ -164,6 +237,30 @@ const Day = (() => {
   const emptyLine = (id, s) => { const P = placeOf(id); return !isOpen(P, s) && P.closed ? P.closed.pt : 'Não tem ninguém aqui agora.'; };
   const emptyLineEn = (id, s) => { const P = placeOf(id); return !isOpen(P, s) && P.closed ? P.closed.en : "There's nobody here right now."; };
 
+  // buy something to eat: you order it ("Me vê…"), they say the price, ⚡ goes up
+  async function buy(f, vendor) {
+    const B = SY().BUY;
+    UI.you(fill(B.ask.pt, { item: f.pt })); if (B.ask.chunk) word('chunks', B.ask.chunk);
+    say(fill(B.ask.pt, { item: f.pt }));
+    await wait(1200);
+    if (vendor) { UI.setWho(PP().WHO[vendor], 'happy'); const price = N.money(N.toCents(f.price)); await UI.talk(line(pick(B.reply), { price }, { price: reais(f.price) })); word('amounts', price); }
+    G.money = Math.round((G.money - f.price) * 100) / 100;
+    G.energy = Math.min(STS().energyMax, G.energy + f.energy);
+    sfx('coin'); store(); UI.you('');
+    showToast(`${f.icon} +⚡${f.energy}`);
+    place(G.at);
+  }
+  // the crossing fee: pay what you like, when you like (never required)
+  async function payDebt(P) {
+    const opts = SY().DEBT.pays.filter(v => v <= G.debt).map(v => ({ label: reais(v), icon: '🧾', disabled: G.money < v ? `You have ${reais(G.money)}` : null, v }));
+    opts.push({ label: 'Agora não', en: 'Not now', icon: '🙅', v: 0 });
+    const c = await UI.choices(`Crossing fee left: ${reais(G.debt)} · you have ${reais(G.money)} · rent tonight ${reais(due())}`, opts);
+    const v = opts[c].v;
+    if (!v) { UI.you('Agora não.'); await UI.pause(800); return; }
+    G.money = Math.round((G.money - v) * 100) / 100; G.debt = Math.max(0, G.debt - v); sfx('coin'); store();
+    UI.setWho(P, 'happy');
+    await UI.talk(line(SY().DEBT_PAID, { left: reais(G.debt) }));
+  }
   async function talk(pid) {
     const W = PP().WHO[pid];
     UI.setWho(W, 'happy');
@@ -172,10 +269,11 @@ const Day = (() => {
     G.talked[pid] = true;
     await Talk.run(pid, t, {
       slot: C.day.SLOTS[Math.min(G.slot, 2)].id, now: () => G.now, has: hasCard,
-      card: id => { if (!G.cards[id]) G.cards[id] = { state: 'provisional', uses: 0, day: G.day }; store(); },
+      card: id => { if (!G.cards[id]) { G.cards[id] = { state: 'provisional', uses: 0, day: G.day }; xp(STS().xp.card); } store(); },
       useCard: id => useCard(id, 1),
       heart: (p, n) => { G.hearts[p] = Math.min(5, (G.hearts[p] || 0) + n); },
       job: id => { G.jobs[id] = true; },
+      xp, flag: id => { G.flags[id] = true; store(); }, payDebt,
       word
     });
     if (!t.repeat) G.done[t.id] = true;
@@ -185,33 +283,36 @@ const Day = (() => {
 
   /* ---------- things that use a slot ---------- */
   function shift() {
+    useEnergy('shift'); G.stats.shifts++; store();
     Shift.start({
+      wage: wage(),
       slot: slot().id, types: hasCard('numeros') ? [1, 2, 3] : [1, 2], cards: { numeros: hasCard('numeros') }, playerG: SET.playerG,
       doneLabel: 'Back to the map',
       done: r => {
         G.money = Math.round((G.money + r.earned) * 100) / 100; G.today.earned += r.earned;
         ['items', 'chunks', 'amounts'].forEach(k => (r.words[k] || []).forEach(v => word(k, v)));
         useCard('numeros', (r.cardUses || {}).numeros || 0);
-        G.today.did.push('padaria');
+        G.today.did.push('padaria'); xp(STS().xp.shift);
         advance();
       }
     });
   }
   async function job(jid) {
     const J = PP().JOBS[jid];
-    G.jobsToday[jid] = true; store();
+    G.jobsToday[jid] = true; useEnergy(J.kind); G.stats.jobs++; store();
     UI.frame({ place: D().PLACES.find(p => p.id === J.place).pt + ' · bico', backdrop: backdropFor(J.place, slot().id) }); bind();
     setClock(...slot().time);
     const r = await Jobs.run(jid, { slot: slot().id, word });
     G.money = Math.round((G.money + r.earned) * 100) / 100; G.today.earned += r.earned;
     if (r.ok) G.hearts[J.who] = Math.min(5, (G.hearts[J.who] || 0) + (J.hearts || 0));
-    G.today.did.push(jid);
+    G.today.did.push(jid); xp(r.ok ? STS().xp.job : Math.round(STS().xp.job / 2));
     showToast(`+ ${reais(r.earned)}${r.ok ? ` · ${PP().WHO[J.who].name} ❤️` : ''}`);
     advance();
   }
   async function nap() {
     UI.setWho(me(), 'happy');
     await UI.talk(line(D().HOME.nap, {}));
+    G.energy = Math.min(STS().energyMax, G.energy + STS().nap);
     advance();
   }
   function advance() {
@@ -236,7 +337,7 @@ const Day = (() => {
     if (r.chunk) word('chunks', r.chunk);
     UI.you(fill(r.pt, { rent: words }));
     if (r.pay) {
-      G.money = Math.round((G.money - rent) * 100) / 100; G.owed = 0; G.today.rent = 'paid';
+      G.money = Math.round((G.money - rent) * 100) / 100; G.owed = 0; G.today.rent = 'paid'; G.stats.rentPaid++;
       sfx('coin'); store();
       await UI.talk(line(R.paid, { obrigado: thanks('f') }));
     } else {
@@ -249,7 +350,17 @@ const Day = (() => {
       if (part > 0) { sfx('coin'); await UI.talk(line(R.partial, { paid: N.money(N.toCents(part)) }, { paid: reais(part) }), 400); }
     }
     word('amounts', words);
+    if (chapterDone()) await nightBeat();
     journal();
+  }
+
+  async function nightBeat() {
+    const ch = chapter();
+    sfx('done');
+    await storyLines(ch.done);
+    G.ch++; store();
+    const next = chapter();
+    if (next) { await storyLines(next.intro); showToast(`⭐ New: ${next.pt}`); }
   }
 
   /* ---------- journal and sleep ---------- */
@@ -288,7 +399,7 @@ const Day = (() => {
     UI.setWho(me(), 'happy');
     const t = setClock(...D().SLEEP);
     G.journal.push({ day: G.day, items: G.today.items, chunks: G.today.chunks, amounts: G.today.amounts, earned: G.today.earned, rent: G.today.rent });
-    G.day++; G.phase = 'wake'; G.slot = 0; G.talked = {}; G.jobsToday = {}; G.today = Save.blankDay(G.money);
+    G.day++; G.phase = 'wake'; G.slot = 0; G.talked = {}; G.jobsToday = {}; G.today = Save.blankDay(G.money); G.energy = STS().energyMax;
     store();
     await UI.talk(line(D().HOME.sleep, { time: t }));
     sfx('done');

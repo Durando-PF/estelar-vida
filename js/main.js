@@ -33,9 +33,10 @@ function title() {
     <h1>Um dia no bairro</h1>
     <p class="lead">Gameplay prototype: a new life in São Paulo.</p>
     <ul class="howto">
+      <li>🌀 Your ship hit a rift. You're in São Paulo now, and Customs wants R$ 5.000 before you can leave.</li>
       <li>🗺️ Walk around São Paulo: your room in Bela Vista, the padaria, Ibirapuera Park, Avenida Paulista, Liberdade, the Mercadão…</li><li>❔ Stuck on an answer? Tap Help for the English and a grammar tip. 📱 Your phone shows what to do next.</li>
       <li>💬 Talk to people. They teach you phrases and offer side jobs.</li>
-      <li>🥖 A shift, a side job or a nap uses the morning, afternoon or evening.</li>
+      <li>🥖 A shift, a side job or a nap uses the morning, afternoon or evening, and ⚡ energy. Food gives energy back.</li>
       <li>🏠 Rent at night: R$ ${C.day.rent}. You start with R$ ${C.day.startMoney}.</li>
     </ul>
     ${g ? `<button class="primary wide" id="cont">Continue · day ${g.day}</button><button class="ghost wide" id="newg">New game</button>`

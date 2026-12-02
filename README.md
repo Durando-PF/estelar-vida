@@ -17,6 +17,13 @@ it says which voice it found. On Windows, add one under Settings → Time & lang
 
 Tap **Start day 1** (or **Continue**). One day takes about 15–20 minutes:
 
+0. **The story.** Your ship hit a rift; you wake up in São Paulo, "Dimension B-17". A letter from the Interdimensional Customs
+   Office (the Alfândega) says the crossing fee is R$ 5.000: until it's paid, you stay. Four short chapters, each with ⭐ goals
+   on the map and phone: **1 · Dimensão B-17** (meet Dona Ivone and Seu Zé, work, pay rent), **2 · O CPF** (a numbered ticket,
+   a proof of address from Dona Ivone, a stamp; Seu Zé then pays R$ 10 more a shift), **3 · O sarau** (befriend Bia, reach
+   Portuguese level 3, read your poem on stage in Ibirapuera at night), **4 · De muito longe** (Lucas has a secret). Then free play.
+   **Stats:** ⚡ energy (a shift uses 40, flyers 30, the errand 20; food and naps bring it back, sleep fills it), 🗣️ Portuguese
+   level (XP from right answers, new phrases, cards and work), and 🧾 the crossing fee (pay any amount at the Alfândega, never required).
 1. **Casa, 6:30.** The alarm rings; the clock in the header is always in Portuguese ("São seis e meia"). Tap it to hear it.
 2. **The map of São Paulo** (simplified, north up: the Tietê and Pinheiros rivers, the zonas). Your room and the padaria are in
    **Bela Vista**; the language school is on **Avenida Paulista**; Seu Antônio and Bia are in **Ibirapuera** park; Seu Wilson sells
@@ -65,6 +72,7 @@ The save is in the browser's localStorage (`estelar_vida_save`). "New game" keep
 |---|---|
 | `index.html` | the page; loads the content files, then the code |
 | `content/*.js` | **all** game text and numbers (items, prices, customer lines, replies, shift rules, cards, people and their talks, side jobs, the map, rent, clock words). Edit these, not the code |
+| `content/story.js` | the story chapters and goals, stats (energy costs, levels, XP), food, the crossing fee |
 | `content/help.js` | the ❔ Help grammar notes (talk answers can carry their own `note`) |
 | `content/REVIEW.md` | which content files still need a native speaker's review |
 | `js/numbers.js` | amounts ↔ Portuguese words ("seis e cinquenta"), reading typed answers; shared with the validator |

@@ -10,7 +10,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;'
 const cap = s => s ? s[0].toUpperCase() + s.slice(1) : s;
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 const wait = ms => new Promise(r => setTimeout(r, ms));
-const reais = r => 'R$ ' + r.toFixed(2).replace('.', ',');
+const reais = r => { const [i, c] = r.toFixed(2).split('.'); return 'R$ ' + i.replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ',' + c; };
 
 /* ---------- templates ---------- */
 // fill "{slot}" from an object; a slot that starts a sentence gets a capital letter

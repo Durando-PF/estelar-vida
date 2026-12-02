@@ -27,9 +27,9 @@
   // São Paulo, simplified: north is up. Districts are drawn as soft shapes (js/art.js mapArt); names are HTML labels, never in the art.
   // x/y: % of the map. Who is at a place, and when, is in content/people.js.
   DISTRICTS: [
-    { id: 'centro', pt: 'Centro', en: 'Downtown', x: 82, y: 17 },
+    { id: 'centro', pt: 'Centro', en: 'Downtown', x: 74, y: 7 },
     { id: 'belavista', pt: 'Bela Vista', en: 'the Bixiga', x: 38, y: 26 },
-    { id: 'liberdade', pt: 'Liberdade', en: 'Japanese quarter', x: 84, y: 25 },
+    { id: 'liberdade', pt: 'Liberdade', en: 'Japanese quarter', x: 86, y: 54 },
     { id: 'vilamadalena', pt: 'Vila Madalena', en: 'artsy, bars', x: 15, y: 30 },
     { id: 'paulista', pt: 'Av. Paulista', en: 'the big avenue', x: 24, y: 69 },
     { id: 'ibirapuera', pt: 'Ibirapuera', en: 'the big park', x: 80, y: 91 }
@@ -42,6 +42,7 @@
     { id: 'casa', district: 'belavista', icon: '🏠', pt: 'Casa', en: 'Your room', x: 58, y: 52 },
     { id: 'padaria', district: 'belavista', icon: '🥖', pt: 'Padaria', en: 'Your job', x: 44, y: 37, open: ['manha', 'tarde'], closed: { pt: 'A padaria já fechou.', en: 'The padaria has closed.' } },
     { id: 'mercadao', district: 'centro', icon: '🥪', pt: 'Mercadão', en: 'City market', x: 60, y: 17, open: ['manha', 'tarde'], closed: { pt: 'O Mercadão já fechou. Abre amanhã cedo.', en: 'The Mercadão has closed. It opens early tomorrow.' } },
+    { id: 'alfandega', district: 'centro', icon: '🏛️', pt: 'Alfândega', en: 'Customs office', x: 86, y: 19, open: ['manha', 'tarde'], closed: { pt: 'A Alfândega só abre de dia. Repartição, né?', en: "Customs only opens during the day. It's a government office." } },
     { id: 'feira', district: 'liberdade', icon: '🏮', pt: 'Feirinha', en: 'Street market', x: 84, y: 40, open: ['tarde', 'noite'], closed: { pt: 'A feirinha só abre à tarde.', en: 'The street market only opens in the afternoon.' } },
     { id: 'beco', district: 'vilamadalena', icon: '🎨', pt: 'Beco do Batman', en: 'Graffiti alley', x: 16, y: 42 },
     { id: 'escola', district: 'paulista', icon: '📚', pt: 'Escola', en: 'Language school', x: 30, y: 58 },
@@ -79,6 +80,10 @@
 
   // the journal names phrases met during the day; every chunk the game can show needs an English gloss here
   GLOSSARY: {
+    'Onde eu tô?': 'Where am I?', 'CPF': 'Brazilian tax ID number (you need it for everything)', 'Será que…?': 'I wonder if…', 'senha': 'ticket number (in a queue); also password',
+    'comprovante de residência': 'proof of address', 'conta de luz': 'electricity bill', 'Imagina!': 'Not at all! / Don\'t mention it', 'Qual é o seu nome?': 'What\'s your name?',
+    'registrado': 'on the books (formally employed)', 'Topo!': 'I\'m in!', 'Tô com vergonha': 'I\'m shy / embarrassed', 'Arrasou!': 'You nailed it!',
+    'Posso te contar um segredo?': 'Can I tell you a secret?', 'Tô sem energia': 'I\'ve got no energy',
     'Primeira vez?': 'First time?', 'dá pra dois': 'enough for two', 'Prova!': 'Try it!', 'Quer provar?': 'Want to try?',
     'Posso…?': 'Can I…?', 'E aí!': 'Hey! / What\'s up?', 'da hora': 'really cool (São Paulo slang)', 'mano': 'bro, dude (São Paulo)',
     'Quanto é…?': 'How much is…?', 'Quanto custa…?': 'How much does … cost?', 'Quanto que tá…?': 'How much is… (casual)',

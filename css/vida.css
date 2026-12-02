@@ -212,3 +212,16 @@ main#screen { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .contacts li { padding: 6px 0; border-bottom: 1px solid #e8dcc8; }
 .contacts small { display: block; color: var(--soft); margin-left: 22px; }
 .c-face { display: inline-block; width: 14px; height: 14px; border-radius: 50%; margin-right: 6px; vertical-align: -2px; border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.2); }
+
+/* stats and story */
+.hud .low { color: #ff9b8a; font-weight: 800; }
+.goals li.story { font-weight: 700; color: #6b4bb0; }
+.mapbar .goals li.story:first-child { color: #6b4bb0; }
+.stats { display: grid; gap: 6px; margin-bottom: 6px; font-size: 14px; }
+.stats > div { display: grid; grid-template-columns: 9.5em 1fr auto; align-items: center; gap: 8px; }
+.stats > div:nth-child(n+3) { grid-template-columns: 9.5em 1fr; }
+.stats b { font-weight: 700; } .stats .debt { color: var(--accent-d); }
+.bar { height: 10px; border-radius: 6px; background: #e8dcc8; overflow: hidden; }
+.bar i { display: block; height: 100%; border-radius: 6px; }
+.bar.en i { background: #e9b330; } .bar.xp i { background: #3d9a5b; }
+.newgoals { display: block; text-transform: none; letter-spacing: 0; font-weight: 600; color: #6b4bb0; margin-top: 6px; line-height: 1.5; }

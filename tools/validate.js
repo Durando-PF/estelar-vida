@@ -22,11 +22,11 @@ for (const s of scripts.filter(s => s.startsWith('content/') || s === 'js/number
   catch (e) { err(s, 'does not load: ' + e.message); }
 }
 const V = sandbox.VIDA || {}, C = V.content || {}, N = V.num;
-for (const k of ['items', 'numbers', 'customers', 'replies', 'shift', 'school', 'day', 'people', 'help']) if (!C[k]) err('content', `VIDA.content.${k} is missing`);
+for (const k of ['items', 'numbers', 'customers', 'replies', 'shift', 'school', 'day', 'people', 'help', 'story']) if (!C[k]) err('content', `VIDA.content.${k} is missing`);
 if (errors.length) finish();
 
 /* ---------- helpers ---------- */
-const SLOTS = ['o_item', 'esse', 'item', 'order', 'total', 'paid', 'said', 'right', 'missing', 'extra', 'obrigado', 'time', 'name', 'money', 'rent', 'fee', 'greet', 'greetEn', 'hello', 'helloEn'];
+const SLOTS = ['o_item', 'esse', 'item', 'order', 'total', 'paid', 'said', 'right', 'missing', 'extra', 'obrigado', 'time', 'name', 'money', 'rent', 'fee', 'greet', 'greetEn', 'hello', 'helloEn', 'price', 'left'];
 const TIMES = ['manha', 'tarde', 'noite'];
 function checkLine(where, l, opts) {
   opts = opts || {};
@@ -180,7 +180,7 @@ if (!D.RENT.replies.some(r => r.later && r.polite)) err('day.RENT.replies', 'nee
 // every phrase the journal can list has an English gloss
 const chunks = new Set();
 const collect = o => { if (Array.isArray(o)) o.forEach(collect); else if (o && typeof o === 'object') { if (typeof o.chunk === 'string') chunks.add(o.chunk); Object.values(o).forEach(collect); } };
-collect([C.customers, C.replies, C.school, D, C.people]);
+collect([C.customers, C.replies, C.school, D, C.people, C.story]);
 chunks.forEach(ch => { if (!D.GLOSSARY[ch]) err('day.GLOSSARY', `no English for the phrase "${ch}"`); });
 // places on the map
 const placeIds = new Set();
@@ -218,7 +218,7 @@ TIMES.forEach(t => { if (!(H.greet || {})[t]) err('help.greet', `missing ${t}`);
 /* ---------- people, talks, side jobs ---------- */
 const PE = C.people || {};
 {
-  const cardIdsAll = new Set(SC.CARDS.map(c => c.id)), taught = new Set(), offered = new Set(), talkIds = new Set();
+  const cardIdsAll = new Set(SC.CARDS.map(c => c.id)), taught = new Set(), offered = new Set(), talkIds = new Set(), flagsSet = new Set(), needs = [];
   for (const id in PE.WHO || {}) {
     const p = PE.WHO[id], w = `people.WHO.${id}`;
     if (!p.name || !['m', 'f'].includes(p.g)) err(w, 'needs name and g (m|f)');
@@ -229,8 +229,9 @@ const PE = C.people || {};
   }
   if (!(PE.WHO || {}).ivone) err('people.WHO', 'needs ivone (she collects the rent)');
   const stepCheck = (w, st) => {
-    const kinds = ['say', 'ask', 'amount', 'pick', 'clockNow', 'card', 'job'].filter(k => st[k] != null);
-    if (kinds.length !== 1) return err(w, `a step needs exactly one of say/ask/amount/pick/clockNow/card/job (has ${kinds.join(', ') || 'none'})`);
+    const kinds = ['say', 'ask', 'amount', 'pick', 'clockNow', 'card', 'job', 'flag', 'payDebt'].filter(k => st[k] != null);
+    if (kinds.length !== 1) return err(w, `a step needs exactly one of say/ask/amount/pick/clockNow/card/job/flag/payDebt (has ${kinds.join(', ') || 'none'})`);
+    if (kinds[0] === 'flag') flagsSet.add(st.flag);
     const k = kinds[0];
     if (k === 'say') { checkLine(w, st.say); if (/(Bom dia|Boa tarde|Boa noite)/i.test(st.say.pt)) err(w, 'a time-of-day greeting here is wrong at other times: use {hello}'); }
     if (k === 'ask') {
@@ -253,13 +254,17 @@ const PE = C.people || {};
   };
   for (const pid in PE.TALKS || {}) {
     if (!PE.WHO[pid]) err(`people.TALKS.${pid}`, 'no such person in WHO');
-    // the most friendship the talks before this one can give: a talk that needs more can never open
+    // the most friendship the person's other talks and side jobs can give: a talk that needs more can never open
+    // (a repeat talk that gives hearts can fill them all)
     const maxHearts = steps => (steps || []).reduce((n, st) => n + (st.hearts || 0) + (st.replies ? Math.max(0, ...st.replies.map(r => (r.hearts || 0) + maxHearts(r.then))) : 0), 0);
-    let reachable = 0;
-    (PE.TALKS[pid] || []).forEach((t, i) => {
+    const list = PE.TALKS[pid] || [];
+    const gives = t => t.repeat && maxHearts(t.steps) > 0 ? 5 : maxHearts(t.steps);
+    const jobHearts = Object.values(PE.JOBS || {}).filter(J => J.who === pid).reduce((n, J) => n + (J.hearts || 0), 0);
+    list.forEach((t, i) => {
       const w = `people.TALKS.${pid}[${i}] ${t.id}`;
-      if (t.need && t.need.hearts > reachable) err(w, `needs ${t.need.hearts} hearts but the talks before it give at most ${reachable}`);
-      reachable += maxHearts(t.steps);
+      const reachable = jobHearts + list.filter(o => o !== t && !(o.need && o.need.hearts >= ((t.need || {}).hearts || 0) && (o.need.hearts || 0) > 0)).reduce((n, o) => n + gives(o), 0);
+      if (t.need && t.need.hearts > reachable) err(w, `needs ${t.need.hearts} hearts but other talks and jobs give at most ${reachable}`);
+      if (t.need) needs.push([w, t.need]);
       if (!t.id || talkIds.has(t.id)) err(w, 'missing or duplicate id (ids are saved: never reuse one)'); talkIds.add(t.id);
       if (t.need && t.need.card && !cardIdsAll.has(t.need.card)) err(w, `needs unknown card ${t.need.card}`);
       if (!Array.isArray(t.steps) || !t.steps.length) err(w, 'needs steps');
@@ -267,6 +272,46 @@ const PE = C.people || {};
     });
   }
   cardIdsAll.forEach(id => { if (!taught.has(id)) err('school.CARDS', `nobody teaches the card ${id}`); });
+
+  /* ---------- the story (content/story.js) ---------- */
+  const SY = C.story || {}, chIds = (SY.CHAPTERS || []).map(c => c.id), ST = SY.STATS || {};
+  const maxLevel = (ST.levels || []).length;
+  needs.forEach(([w, n]) => {
+    if (n.chapter && !chIds.includes(n.chapter)) err(w, `needs unknown chapter ${n.chapter}`);
+    if (n.flag && !flagsSet.has(n.flag)) err(w, `needs flag ${n.flag}, but no talk sets it`);
+    if (n.level && !(n.level <= maxLevel)) err(w, `needs level ${n.level}; the top level is ${maxLevel}`);
+    if (n.slot && !TIMES.includes(n.slot)) err(w, `unknown slot ${n.slot}`);
+  });
+  if (!(ST.energyMax > 0) || !ST.cost || !(ST.nap > 0)) err('story.STATS', 'needs energyMax, cost and nap');
+  ['shift', ...new Set(Object.values(PE.JOBS || {}).map(J => J.kind))].forEach(k => { if (!((ST.cost || {})[k] > 0)) err('story.STATS.cost', `missing ⚡ cost for ${k}`); });
+  if (!Array.isArray(ST.levels) || ST.levels[0] !== 0 || ST.levels.some((x, i) => i && x <= ST.levels[i - 1])) err('story.STATS.levels', 'must start at 0 and go up');
+  for (const k of ['right', 'chunk', 'card', 'permanent', 'shift', 'cardUse', 'job']) if (!((ST.xp || {})[k] > 0)) err('story.STATS.xp', `missing ${k}`);
+  if (!(SY.DEBT && SY.DEBT.start > 0 && Array.isArray(SY.DEBT.pays))) err('story.DEBT', 'needs start and pays');
+  for (const pl in SY.FOOD || {}) {
+    if (!placeIds.has(pl)) err('story.FOOD', `unknown place ${pl}`);
+    SY.FOOD[pl].forEach(f => { if (!f.id || !f.pt || !f.en || !f.icon || !(f.price > 0) || !(f.energy > 0)) err(`story.FOOD.${pl}`, `${f.id}: needs id, pt, en, icon, price, energy`); });
+  }
+  checkLine('story.BUY.ask', (SY.BUY || {}).ask, { need: ['item'] });
+  lines('story.BUY.reply', (SY.BUY || {}).reply, { need: ['price'] });
+  checkLine('story.TIRED', SY.TIRED); checkLine('story.DEBT_PAID', SY.DEBT_PAID, { need: ['left'] });
+  const storyLine = (w, l) => { checkLine(w, l); if (l && l.who !== 'me' && !(PE.WHO || {})[l.who]) err(w, `unknown speaker ${l.who}`); };
+  (SY.CHAPTERS || []).forEach((ch, i) => {
+    const w = `story.CHAPTERS[${i}] ${ch.id}`;
+    if (!ch.pt || !ch.en) err(w, 'needs pt and en titles');
+    if (!Array.isArray(ch.goals) || !ch.goals.length) err(w, 'needs goals');
+    (ch.intro || []).forEach((l, j) => storyLine(`${w} intro ${j}`, l));
+    (ch.done || []).forEach((l, j) => storyLine(`${w} done ${j}`, l));
+    (ch.goals || []).forEach(g => {
+      const q = g.when || {}, gw = `${w} goal ${g.id}`;
+      if (!g.text) err(gw, 'needs text');
+      if (q.met && !(PE.WHO || {})[q.met]) err(gw, `unknown person ${q.met}`);
+      if (q.flag && !flagsSet.has(q.flag)) err(gw, `no talk sets the flag ${q.flag}`);
+      if (q.stat && !['shifts', 'rentPaid', 'jobs'].includes(q.stat)) err(gw, `unknown stat ${q.stat}`);
+      if (q.hearts) Object.keys(q.hearts).forEach(p => { if (!(PE.WHO || {})[p]) err(gw, `unknown person ${p}`); });
+      if (q.level && q.level > maxLevel) err(gw, `level ${q.level} is above the top level`);
+      if (!['met', 'flag', 'stat', 'hearts', 'level'].some(k => q[k] != null)) err(gw, 'unknown or missing "when"');
+    });
+  });
   for (const id in PE.JOBS || {}) {
     const J = PE.JOBS[id], w = `people.JOBS.${id}`;
     if (!PE.WHO[J.who]) err(w, `unknown person ${J.who}`);

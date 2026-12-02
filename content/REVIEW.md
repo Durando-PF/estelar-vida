@@ -11,6 +11,7 @@ of São Paulo Brazilian Portuguese** before it ships (plan §0, §5.11). Tick a 
 | `content/replies.js` | The player's greetings and goodbyes; which ones count as polite or curt | ☐ |
 | `content/shift.js` | The boss's intro and end-of-shift verdicts | ☐ |
 | `content/school.js` | Card names and what each card teaches | ☐ |
+| `content/story.js` | The story: the intro letter, chapter lines, food names, buying lines ("Me vê…"), the crossing-fee lines | ☐ |
 | `content/help.js` | The ❔ Help grammar notes: correct, short, and the way a teacher would put it | ☐ |
 | `content/people.js` | Everyone in the city (incl. Seu Wilson at the Mercadão, Dona Keiko in Liberdade, Duda at the Beco do Batman, and the grammar `note`s on answers): their talks, small talk, what they teach, the side jobs (Ivone's shopping list, Bia's flyer offers and reactions) | ☐ |
 | `content/day.js` | Clock words, district and place names, closed-place lines, home lines, Dona Ivone's rent lines and replies, journal glosses | ☐ |
@@ -25,3 +26,4 @@ Things a reviewer may want to decide:
 - Is "Me vê…" / "Quanto que tá…?" register right for each customer, or should older regulars be more formal?
 - Lines that talk *about* the player assume a man ("o novo inquilino", "Você é novo aqui"). The game has an obrigado/obrigada setting; should these lines follow it too?
 - Slang: is "da hora", "mano", "Ibira" (for Ibirapuera) and "Cê acostuma" natural for a young paulistana, and not dated?
+- The Alfândega scenes (Seu Osvaldo: "Pega uma senha", "comprovante de residência", "carimbo") and the sarau poem lines: natural and funny, not mocking?

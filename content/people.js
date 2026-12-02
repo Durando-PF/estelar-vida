@@ -10,8 +10,11 @@
      { pick: 'prompt', options: [...], answer, right: {pt,en}, wrong: {pt,en} }  you pick one (e.g. the right time)
      { clockNow: true, prompt, right, wrong }          they ask the time; you read the clock (counts for the "horas" card)
      { card: 'id' }                                    they give you a provisional grammar card
+     { flag: 'id' }                                    a story step happened (content/story.js goals)
+     { payDebt: true }                                 you can pay some of the crossing fee (the Alfândega)
      { job: 'id' }                                     they offer a side job (it then shows up at their place)
-   A talk may have need: { hearts: n } (friendship first) or need: { card: 'id' }.
+   A talk may have need: { hearts: n } (friendship first), { card: 'id' }, { chapter: 'id' } (that story chapter or later),
+   { flag: 'id' }, { level: n } (Portuguese level) and { slot: 'noite' } (only at that time); all must hold.
    repeat: true talks come back every day once the others are done; SMALL lines fill the gaps.
 
    JOBS: side jobs ("bicos"). Each uses one time slot. kind: errand (listen to a list, pick it from the shelf)
@@ -26,7 +29,8 @@
     helena: { name: 'Professora Helena', g: 'f', place: 'escola', when: ['manha'], look: { skin: '#e0b089', hair: 'long', hairColor: '#6b3a1e', shirt: '#2f7d6d' }, rate: 0.9, pitch: 1.05 },
     wilson: { name: 'Seu Wilson', g: 'm', place: 'mercadao', when: ['manha', 'tarde'], look: { skin: '#d9a77c', hair: 'short', hairColor: '#9a9a9a', shirt: '#b8322a' }, rate: 0.95, pitch: 0.8 },
     keiko: { name: 'Dona Keiko', g: 'f', place: 'feira', when: ['tarde', 'noite'], look: { skin: '#eac7a3', hair: 'bun', hairColor: '#3a3a3a', shirt: '#d9822b' }, rate: 0.9, pitch: 1.15 },
-    duda: { name: 'Duda', g: 'f', place: 'beco', when: ['manha', 'tarde', 'noite'], look: { skin: '#9c6644', hair: 'short', hairColor: '#7b3fa0', shirt: '#1aa68f' }, rate: 1.1, pitch: 1.2 }
+    duda: { name: 'Duda', g: 'f', place: 'beco', when: ['manha', 'tarde', 'noite'], look: { skin: '#9c6644', hair: 'short', hairColor: '#7b3fa0', shirt: '#1aa68f' }, rate: 1.1, pitch: 1.2 },
+    osvaldo: { name: 'Seu Osvaldo', g: 'm', place: 'alfandega', when: ['manha', 'tarde'], look: { skin: '#c99a76', hair: 'bald', hairColor: '#777', shirt: '#5d6d7e' }, rate: 0.85, pitch: 0.75 }
   },
 
   TALKS: {
@@ -50,6 +54,14 @@
       ] }
     ],
     ivone: [
+      { id: 'ivone-comprovante', need: { flag: 'alfandega' }, steps: [
+        { say: { pt: 'Comprovante de residência? Claro! Tá aqui: uma conta de luz no seu nome.', en: 'Proof of address? Of course! Here: an electricity bill in your name.', chunk: 'conta de luz' } },
+        { ask: 'Answer Dona Ivone', note: '"Muito obrigado/obrigada" = thank you very much. "Valeu" is casual, fine with friends, a bit short with your landlady.', replies: [
+          { pt: 'Muito {obrigado}, Dona Ivone!', en: 'Thank you so much, Dona Ivone!', hearts: 1, then: [{ say: { pt: 'Imagina! Boa sorte lá na repartição.', en: 'Not at all! Good luck at the office.', chunk: 'Imagina!' } }] },
+          { pt: 'Valeu.', en: 'Thanks.', hearts: 0 }
+        ] },
+        { flag: 'comprovante' }
+      ] },
       { id: 'ivone-oi', steps: [
         { say: { pt: 'Ah, você que é o novo inquilino! Eu sou a Ivone. Qualquer coisa, é só bater na minha porta.', en: "Ah, you're the new tenant! I'm Ivone. Anything you need, just knock on my door.", chunk: 'Qualquer coisa' } },
         { ask: 'Answer Dona Ivone', note: '"Prazer!" (short for "muito prazer") = nice to meet you. A bare "Tá." sounds cold.', replies: [
@@ -84,6 +96,31 @@
       ] }
     ],
     bia: [
+      { id: 'bia-convite', need: { chapter: 'sarau', hearts: 2 }, steps: [
+        { say: { pt: 'Ei! Hoje à noite tem sarau aqui no Ibira. Quer ler alguma coisa no palco?', en: "Hey! There's a sarau here in Ibira tonight. Want to read something on stage?" } },
+        { ask: 'Answer Bia', note: '"Topo!" = I\'m in! (from "topar", to agree to do something). "Tô com vergonha" = I\'m shy / embarrassed.', replies: [
+          { pt: 'Eu? Em português? Topo!', en: "Me? In Portuguese? I'm in!", hearts: 1, then: [{ say: { pt: 'Isso! Quando quiser, me procura aqui de noite.', en: 'Yes! Whenever you like, find me here in the evening.', chunk: 'Topo!' } }] },
+          { pt: 'Tô com vergonha…', en: "I'm shy…", hearts: 1, then: [{ say: { pt: 'Relaxa, todo mundo fica. Me procura aqui de noite quando quiser.', en: 'Relax, everyone is. Find me here in the evening whenever you want.', chunk: 'Tô com vergonha' } }] }
+        ] },
+        { flag: 'convite' }
+      ] },
+      { id: 'bia-palco', need: { flag: 'convite', level: 3, slot: 'noite' }, steps: [
+        { say: { pt: 'Chegou a hora! Gente, uma salva de palmas pra quem chegou agora no bairro!', en: "It's time! Everyone, a round of applause for the newcomer!" } },
+        { ask: 'Your poem, line 1', note: 'Poems love "eu" + a past verb: "caí" (I fell), "acordei" (I woke up). Both are the pretérito perfeito, for things that happened once.', replies: [
+          { pt: 'Eu caí do céu numa segunda-feira,', en: 'I fell from the sky on a Monday,', hearts: 1 },
+          { pt: 'Eu acordei numa cidade sem fim,', en: 'I woke up in a city without end,', hearts: 1 }
+        ] },
+        { ask: 'Line 2', replies: [
+          { pt: 'o ônibus lotado, o café na padaria,', en: 'the packed bus, coffee at the padaria,', hearts: 1 },
+          { pt: 'o aluguel, a senha, o pão de queijo,', en: 'the rent, the ticket number, the cheese bread,', hearts: 1 }
+        ] },
+        { ask: 'Line 3', note: '"Fica" = stay (an invitation). "Daqui" = de + aqui, from here.', replies: [
+          { pt: 'e São Paulo me disse: fica.', en: 'and São Paulo told me: stay.', hearts: 1 },
+          { pt: 'e agora eu sou daqui também.', en: "and now I'm from here too.", hearts: 1 }
+        ] },
+        { say: { pt: 'Uhuuu! Da hora! Arrasou! Viu? Você já fala português.', en: 'Woohoo! So cool! You nailed it! See? You already speak Portuguese.', chunk: 'Arrasou!' } },
+        { flag: 'sarau' }
+      ] },
       { id: 'bia-sarau', steps: [
         { say: { pt: 'Oi! Você é novo aqui, né? Eu sou a Bia. Tô distribuindo panfleto do sarau do Ibira.', en: "Hi! You're new here, right? I'm Bia. I'm handing out flyers for the sarau in Ibirapuera Park (the Ibira)." } },
         { ask: 'Answer Bia', note: '"O que é…?" = what is…? Asking a question back shows interest.', replies: [
@@ -102,6 +139,16 @@
       ] }
     ],
     lucas: [
+      { id: 'lucas-segredo', need: { flag: 'sarau' }, steps: [
+        { say: { pt: 'Eu tava no sarau. "Eu caí do céu"… Foi só um poema?', en: 'I was at the sarau. "I fell from the sky"… Was that just a poem?' } },
+        { say: { pt: 'Posso te contar um segredo? Eu também caí. De outra dimensão. Recebi a mesma carta da Alfândega.', en: 'Can I tell you a secret? I fell too. From another dimension. I got the same letter from Customs.', chunk: 'Posso te contar um segredo?' } },
+        { ask: 'Answer Lucas', replies: [
+          { pt: 'Sério?! Você também?', en: 'Seriously?! You too?', hearts: 1 },
+          { pt: 'Eu sabia!', en: 'I knew it!', hearts: 1 }
+        ] },
+        { say: { pt: 'Acho que tem mais gente como a gente aqui. A gente precisa descobrir quem.', en: 'I think there are more people like us here. We need to find out who.' } },
+        { flag: 'lucas' }
+      ] },
       { id: 'lucas-oi', steps: [
         { say: { pt: 'Ei! Você também é da turma de português? Eu sou o Lucas. Cheguei aqui faz pouco tempo… de muito longe.', en: "Hey! Are you in the Portuguese class too? I'm Lucas. I got here not long ago… from very far away." } },
         { ask: 'Answer Lucas', note: '"Eu também!" = me too! "Também" goes after the person: "eu também", "ela também".', replies: [
@@ -172,6 +219,30 @@
           { pt: 'Que estranho.', en: "That's weird.", hearts: 0, then: [{ say: { pt: 'Cê acostuma.', en: "You'll get used to it." } }] }
         ] }
       ] }
+    ],
+    osvaldo: [
+      { id: 'osvaldo-senha', need: { chapter: 'cpf' }, steps: [
+        { say: { pt: '{hello}. Pega uma senha ali na maquininha e aguarda.', en: '{helloEn}. Take a ticket from the machine over there and wait.', chunk: 'senha' } },
+        { say: { pt: 'Senha setenta e quatro! Setenta e quatro!', en: 'Ticket seventy-four! Seventy-four!' } },
+        { pick: 'Your ticket says 47. He called 74. What do you say?', note: 'Listen to the order: "setenta e quatro" = 70 + 4 = 74. "Quarenta e sete" = 40 + 7 = 47. Tens first, then "e", then the units.', options: ['Não é a minha. A minha é quarenta e sete.', 'É a minha!'], answer: 'Não é a minha. A minha é quarenta e sete.',
+          right: { pt: 'Ah, é verdade. Senha quarenta e sete! Agora sim.', en: "Ah, that's right. Ticket forty-seven! Now it's you." }, wrong: { pt: 'Hmm, não. Confere o papel: "{right}"', en: 'Hmm, no. Check your ticket: "{right}"' }, hearts: 1 },
+        { say: { pt: 'Pois não? Ah, CPF interdimensional. Preciso de um comprovante de residência.', en: 'Yes? Ah, an interdimensional CPF. I need a proof of address.', chunk: 'comprovante de residência' } },
+        { say: { pt: 'Sem comprovante, sem CPF. Volta quando tiver.', en: 'No proof, no CPF. Come back when you have it.' } },
+        { flag: 'alfandega' }
+      ] },
+      { id: 'osvaldo-cpf', need: { flag: 'comprovante' }, steps: [
+        { say: { pt: 'Voltou! Comprovante… conta de luz… carimbo, carimbo, carimbo. Qual é o seu nome completo?', en: "You're back! Proof… electricity bill… stamp, stamp, stamp. What's your full name?", chunk: 'Qual é o seu nome?' } },
+        { ask: 'Answer Seu Osvaldo', note: '"Meu nome é…" = my name is… "Pode…" + a verb = you can… / please…: "Pode escrever" = you can write.', replies: [
+          { pt: 'Meu nome é… complicado. Pode escrever "Cadete".', en: 'My name is… complicated. You can write "Cadet".', hearts: 1, then: [{ say: { pt: 'Cadete. Já vi de tudo nessa repartição.', en: "Cadet. I've seen everything in this office." } }] },
+          { pt: 'Precisa mesmo?', en: 'Do you really need it?', hearts: 0, then: [{ say: { pt: 'Precisa. Tudo aqui precisa.', en: 'Yes. Everything here needs it.' } }] }
+        ] },
+        { say: { pt: 'Pronto: CPF interdimensional. Agora você pode trabalhar registrado e pagar a taxa de travessia aqui.', en: 'Done: interdimensional CPF. Now you can work on the books and pay the crossing fee here.', chunk: 'registrado' } },
+        { flag: 'cpf' }
+      ] },
+      { id: 'osvaldo-taxa', repeat: true, need: { flag: 'cpf' }, steps: [
+        { say: { pt: 'Veio pagar a taxa de travessia?', en: 'Here to pay the crossing fee?' } },
+        { payDebt: true }
+      ] }
     ]
   },
 
@@ -185,6 +256,7 @@
     helena: [{ pt: 'Bons estudos!', en: 'Happy studying!' }],
     wilson: [{ pt: 'Vai um pastel hoje?', en: 'Fancy a pastel today?' }, { pt: 'O Mercadão tá cheio hoje!', en: 'The Mercadão is packed today!' }],
     keiko: [{ pt: 'Volta sempre, viu?', en: 'Come back anytime, OK?' }],
+    osvaldo: [{ pt: 'Próximo!', en: 'Next!' }, { pt: 'Aguarda a sua senha, por favor.', en: 'Wait for your number, please.' }],
     duda: [{ pt: 'Tô pintando um mural novo.', en: "I'm painting a new mural." }, { pt: 'Passa aqui de noite, tem música.', en: 'Come by at night, there\'s music.' }]
   },
 

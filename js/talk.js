@@ -1,6 +1,6 @@
 /* Estelar Vida: runs a conversation from content/people.js, one step at a time, on the talk screen.
    Teaching happens here: a person explains a phrase, you try it once or twice, and they give you a grammar card.
-   ctx: { slot, now() → [h, m], has(card), card(id), useCard(id), heart(pid, n), job(id), word(kind, value) } */
+   ctx: { slot, xp(n), flag(id), payDebt() → Promise, now() → [h, m], has(card), card(id), useCard(id), heart(pid, n), job(id), word(kind, value) } */
 'use strict';
 const Talk = (() => {
   const N = VIDA.num;
@@ -11,7 +11,7 @@ const Talk = (() => {
   }
   const cardName = id => (C.school.CARDS.find(c => c.id === id) || {}).pt || id;
   async function react(ok, st, P, pid, ctx, right, rightEn) {
-    if (ok) { sfx('coin'); UI.setMood('happy'); if (st.hearts) ctx.heart(pid, st.hearts); }
+    if (ok) { sfx('coin'); UI.setMood('happy'); if (st.hearts) ctx.heart(pid, st.hearts); if (ctx.xp) ctx.xp(C.story.STATS.xp.right); }
     else { sfx('soft'); UI.setMood('neutral'); }
     await UI.talk(line(ok ? st.right : st.wrong, { right, obrigado: thanks(P.g) }, { right: rightEn || right }), ok ? 0 : 600);
     UI.setMood('happy');
@@ -61,6 +61,8 @@ const Talk = (() => {
       return;
     }
     if (st.card) { ctx.card(st.card); await cardPanel(st.card); return; }
+    if (st.flag) { if (ctx.flag) ctx.flag(st.flag); return; }
+    if (st.payDebt) { if (ctx.payDebt) await ctx.payDebt(P); return; }
     if (st.job) { ctx.job(st.job); const j = C.people.JOBS[st.job]; showToast(`💼 New side job: ${j.title}`); return; }
   }
   function cardPanel(id) {

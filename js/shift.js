@@ -277,7 +277,7 @@ const Shift = (() => {
     const share = max ? got / max : 0;
     const v = CFG().verdict.find(x => share >= x.from);
     const result = {
-      wage: CFG().wage, tips: Math.round(S.tips * 100) / 100, earned: Math.round((CFG().wage + S.tips) * 100) / 100,
+      wage: S.opts.wage || CFG().wage, tips: Math.round(S.tips * 100) / 100, earned: Math.round(((S.opts.wage || CFG().wage) + S.tips) * 100) / 100,
       share, log, hintsUsed: U.hintsUsed, cardUses: S.cardUses,
       words: { items: [...S.words.items], chunks: [...S.words.chunks], amounts: [...S.words.amounts] }
     };
