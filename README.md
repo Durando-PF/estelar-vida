@@ -29,7 +29,8 @@ Tap **Start day 1** (or **Continue**). One day takes about 15–20 minutes:
    the district on hover and on the place screen. Buses and motoboys drive along the avenue; the evening tints it to dusk. Your room and the padaria are in
    **Bela Vista**; the language school is on **Avenida Paulista**; Seu Antônio and Bia are in **Ibirapuera** park; Seu Wilson sells
    mortadella sandwiches at the **Mercadão** (Centro); Dona Keiko has a gyoza stall at the **Liberdade** street market (afternoon and
-   evening); Duda paints at the **Beco do Batman** (Vila Madalena). Each pin shows who is there now; **!** = something new. Desktop: keys 1–8.
+   evening); Duda paints at the **Beco do Batman** (Vila Madalena). Each place is a small round marker (dots = who is there, orange dot = something new). Point at it (desktop) or tap it once
+   (phone) to see its name, district and who's there, with the rest of the map dimmed; click or tap again to go in. Keys 1–8.
    📱 **The phone** (top right) lists today's goals and your contacts (where and when to find them). The top goals are under the map.
    ❔ **Help** on every answer shows the English under each answer and a short grammar tip. It's free.
 3. **Three slots: manhã, tarde, noite.** Walking and talking are free. Working uses the slot:

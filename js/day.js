@@ -184,21 +184,54 @@ const Day = (() => {
     setClock(...s.time);
     $('#sign').textContent = 'São Paulo'; $('#hud-shift').innerHTML = ''; $('#hud-day').hidden = false;
     U.keys = {}; U.skip = null;
-    const pins = D().PLACES.map((p, i) => {
+    // the map stays clean: a small round marker per place. Hover (desktop) or a first tap (phone) shows its card and
+    // spotlights the building; a click, a second tap or the card goes in. Keys 1–8 go straight in.
+    const hover = matchMedia('(hover: hover)').matches;
+    const info = p => {
       const who = here(p.id, s.id);
-      const news = who.some(hasNews) || jobsAt(p.id, s.id).length;
-      const faces = who.map(id => `<i class="face" style="background:${PP().WHO[id].look.shirt}" title="${esc(PP().WHO[id].name)}"></i>`).join('');
-      return `<button class="pin${news ? ' news' : ''}${isOpen(p, s.id) ? '' : ' shut'}" data-id="${p.id}" style="left:${p.x}%;top:${p.y}%" title="${esc(D().DISTRICTS.find(d => d.id === p.district).pt)}">
-        <span class="pin-top"><span class="pin-ic">${p.icon}</span><span class="pin-name">${esc(p.pt)}</span></span><span class="pin-sub">${esc(p.en)}</span>${isOpen(p, s.id) ? '' : '<span class="pin-closed">closed</span>'}
-        <span class="faces">${faces}</span>${who.some(hasNews) ? '<b class="bang">!</b>' : ''}<kbd>${i + 1}</kbd></button>`;
+      return { who, open: isOpen(p, s.id), news: who.some(hasNews) || jobsAt(p.id, s.id).length > 0 };
+    };
+    const faces = who => who.map(id => `<i class="face" style="background:${PP().WHO[id].look.shirt}"></i>`).join('');
+    const pins = D().PLACES.map((p, i) => {
+      const f = info(p);
+      return `<button class="pin${f.news ? ' news' : ''}${f.open ? '' : ' shut'}" data-id="${p.id}" style="left:${p.x}%;top:${p.y}%" aria-label="${esc(p.pt)}, ${esc(p.en)}">
+        <span class="pin-ic">${p.icon}</span>${f.news ? '<b class="dot"></b>' : ''}<span class="faces">${faces(f.who)}</span><kbd>${i + 1}</kbd></button>`;
     }).join('');
     $('#screen').innerHTML = `<div class="mapscreen">
-      <div class="map ${s.id}"><div class="board">${mapArt()}${pins}</div></div>
+      <div class="map ${s.id}"><div class="board">${mapArt()}<div class="spot"></div>${pins}<div class="cardlayer"></div></div></div>
       <div class="mapbar"><b>${esc(s.pt)}</b> · ${esc(s.en)} · ${3 - G.slot} slot${3 - G.slot > 1 ? 's' : ''} left
         ${goalList(goals().slice(0, 3))}
-        <span class="hint">Talking and walking are free. A shift, a side job or a nap uses the ${esc(s.en.toLowerCase())}. 📱 = all goals.</span></div></div>`;
-    $('#screen').querySelectorAll('.pin').forEach(b => b.onclick = () => { sfx('tap'); place(b.dataset.id); });
-    D().PLACES.forEach((p, i) => U.keys[String(i + 1)] = () => { sfx('tap'); place(p.id); });
+        <span class="hint">${hover ? 'Point at a place to see it, click to go in.' : 'Tap a place to see it, tap again to go in.'} Talking and walking are free. 📱 = all goals.</span></div></div>`;
+    const board = $('#screen').querySelector('.board'), layer = board.querySelector('.cardlayer');
+    let sel = null;
+    const go = id => { sfx('tap'); place(id); };
+    const show = id => {
+      sel = id;
+      const p = D().PLACES.find(x => x.id === id), f = info(p);
+      const dist = D().DISTRICTS.find(d => d.id === p.district).pt;
+      const names = f.who.map(w => esc(PP().WHO[w].name)).join(', ');
+      const below = p.y < 66;
+      layer.innerHTML = `<button class="placecard${below ? '' : ' above'}" style="left:${Math.min(80, Math.max(20, p.x))}%;top:${p.y}%">
+        <b>${p.icon} ${esc(p.pt)}</b><small>${esc(p.en)}${dist === p.pt ? '' : ' · ' + esc(dist)}</small>
+        ${f.who.length ? `<span class="here"><span class="faces">${faces(f.who)}</span>${names}</span>` : ''}
+        ${f.open ? '' : '<span class="pin-closed">Closed now</span>'}${f.news ? '<span class="newline">❗ Something new here</span>' : ''}
+        ${hover ? '' : '<span class="go">Entrar ›</span>'}</button>`;
+      layer.firstChild.onclick = e => { e.stopPropagation(); go(id); };
+      // keep the card inside the picture
+      const cr = layer.firstChild.getBoundingClientRect(), br = board.getBoundingClientRect();
+      const shift = Math.max(0, br.left + 4 - cr.left) - Math.max(0, cr.right - br.right + 4);
+      if (shift) layer.firstChild.style.marginLeft = shift + 'px';
+      board.style.setProperty('--fx', p.x + '%'); board.style.setProperty('--fy', (p.y - 7) + '%');
+      board.classList.add('focus');
+      board.querySelectorAll('.pin').forEach(b => b.classList.toggle('on', b.dataset.id === id));
+    };
+    const hide = () => { sel = null; layer.innerHTML = ''; board.classList.remove('focus'); board.querySelectorAll('.pin.on').forEach(b => b.classList.remove('on')); };
+    board.querySelectorAll('.pin').forEach(b => {
+      b.onclick = e => { e.stopPropagation(); if (hover || sel === b.dataset.id) go(b.dataset.id); else { sfx('tap'); show(b.dataset.id); } };
+      if (hover) { b.onmouseenter = () => show(b.dataset.id); b.onmouseleave = hide; }
+    });
+    board.onclick = hide;
+    D().PLACES.forEach((p, i) => U.keys[String(i + 1)] = () => go(p.id));
   }
 
   /* ---------- a place ---------- */
