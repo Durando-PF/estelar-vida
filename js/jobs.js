@@ -45,7 +45,7 @@ const Jobs = (() => {
       const wrongT = { l: line(pick(J.offer), { greet: wrongG.pt }, { greetEn: wrongG.en }), kind: 'time', said: wrongG.pt.replace('!', '') };
       const curt = { l: line(pick(J.curt), {}), kind: 'curt' };
       const opts = shuffle([right, wrongT, curt]);
-      const c = await UI.choices(`${i + 1}/${people.length} · ${p.name} walks by. Offer a flyer`, opts.map(o => ({ label: o.l.pt })));
+      const c = await UI.choices(`${i + 1}/${people.length} · ${p.name} walks by. Offer a flyer`, opts.map(o => ({ label: o.l.pt, en: o.l.en })), { note: C.help.greetAll });
       const o = opts[c];
       UI.you(o.l.pt);
       if (o.kind === 'curt') { UI.setMood('neutral'); sfx('soft'); await UI.talk(line(pick(J.refused), {})); }

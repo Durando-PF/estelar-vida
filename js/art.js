@@ -91,15 +91,31 @@ function park(slot) {
     <rect x="196" y="60" width="5" height="90" fill="#444"/><circle cx="198" cy="58" r="8" fill="${slot === 'noite' ? '#ffe08a' : '#ddd'}"/>
   </svg>`;
 }
-// the bairro map: streets and blocks; place pins are drawn on top by the game (with their names)
+// the São Paulo map (simplified, north up): the Tietê and Pinheiros rivers, the districts, Avenida Paulista, Ibirapuera Park.
+// No text here: district and place names are drawn on top by the game (content/day.js DISTRICTS, PLACES).
 function mapArt(slot) {
   const night = slot === 'noite';
-  const g = night ? '#2c3a2e' : '#9fcf8f', st = night ? '#4a4f63' : '#e9e4d8', bl = night ? ['#3d3550', '#45405a'] : ['#f0c9a0', '#e5b9b0'];
-  const blocks = [[6, 6, 36, 34], [50, 4, 44, 26], [6, 50, 34, 44], [48, 38, 22, 18], [74, 36, 22, 20], [48, 62, 46, 32]];
+  const c = night
+    ? { land: '#3a3550', grid: '#4a4566', river: '#3f6f9c', centro: '#5a4a5e', bela: '#5e4658', lib: '#663f4f', vila: '#4f4568', paul: '#55586e', road: '#8a8fa8', park: '#2d4a36', tree: '#24402c', lake: '#36608a' }
+    : { land: '#ede6d6', grid: '#e0d7c3', river: '#7fb3db', centro: '#f2d3a6', bela: '#f4c6b4', lib: '#efb3b3', vila: '#dcc8ee', paul: '#d9dde8', road: '#9aa0b4', park: '#a7d695', tree: '#6fb26a', lake: '#8cc3e6' };
+  const ns = 'vector-effect="non-scaling-stroke"';
+  const grid = [];
+  for (let i = 8; i < 100; i += 9) grid.push(`M${i} 0 V100`, `M0 ${i} H100`);
+  const trees = [[44, 76], [50, 90], [78, 74], [84, 86], [58, 72], [40, 84], [74, 93]];
   return `<svg viewBox="0 0 100 100" preserveAspectRatio="none" class="map-svg" aria-hidden="true">
-    <rect width="100" height="100" fill="${st}"/>
-    ${blocks.map(([x, y, w, h], i) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2" fill="${i === 3 || i === 4 ? g : bl[i % 2]}"/>`).join('')}
-    <circle cx="61" cy="46" r="4" fill="${night ? '#2f5a3a' : '#5fae66'}"/><circle cx="84" cy="44" r="4" fill="${night ? '#2f5a3a' : '#5fae66'}"/>
-    <path d="M0 45 H100 M45 0 V100" stroke="${night ? '#5a5f75' : '#d6cfbf'}" stroke-width="1.2" stroke-dasharray="2 2"/>
+    <rect width="100" height="100" fill="${c.land}"/>
+    <path d="${grid.join(' ')}" stroke="${c.grid}" stroke-width="1" ${ns} fill="none"/>
+    <polygon points="46,11 94,11 92,27 70,31 50,27" fill="${c.centro}"/>
+    <polygon points="28,29 68,31 72,57 50,61 27,49" fill="${c.bela}"/>
+    <polygon points="72,29 99,27 99,51 76,53" fill="${c.lib}"/>
+    <polygon points="11,24 30,27 29,53 15,57 11,40" fill="${c.vila}"/>
+    <polygon points="4,60 60,47 64,58 6,73" fill="${c.paul}"/>
+    <path d="M5 66 L62 52" stroke="${c.road}" stroke-width="9" ${ns} stroke-linecap="round"/>
+    <path d="M5 66 L62 52" stroke="#fff" stroke-opacity=".7" stroke-width="1.5" stroke-dasharray="6 6" ${ns}/>
+    <polygon points="34,70 88,66 94,88 72,99 38,94" fill="${c.park}"/>
+    <ellipse cx="64" cy="84" rx="9" ry="4" fill="${c.lake}"/>
+    ${trees.map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="2.2" ry="1.6" fill="${c.tree}"/>`).join('')}
+    <path d="M0 9 C18 5, 36 12, 56 8 S86 4, 100 8" stroke="${c.river}" stroke-width="8" ${ns} fill="none" stroke-linecap="round"/>
+    <path d="M5 13 C8 30, 2 46, 7 62 S14 86, 24 100" stroke="${c.river}" stroke-width="8" ${ns} fill="none" stroke-linecap="round"/>
   </svg>`;
 }

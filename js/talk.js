@@ -24,7 +24,7 @@ const Talk = (() => {
     }
     if (st.ask) {
       const me = { obrigado: thanks(SET.playerG) };
-      const i = await UI.choices(st.ask, st.replies.map(r => ({ label: fill(r.pt, me), sub: null, locked: r.requires && !ctx.has(r.requires) ? cardName(r.requires) : null })));
+      const i = await UI.choices(st.ask, st.replies.map(r => ({ label: fill(r.pt, me), en: fill(r.en, { obrigado: 'thank you' }), locked: r.requires && !ctx.has(r.requires) ? cardName(r.requires) : null })), { note: st.note || C.help.talk });
       const r = st.replies[i];
       UI.you(fill(r.pt, me));
       if (r.hearts) { ctx.heart(pid, r.hearts); UI.setMood('happy'); } else UI.setMood('neutral');
@@ -34,7 +34,7 @@ const Talk = (() => {
       return;
     }
     if (st.amount != null) {
-      const a = await UI.amountPanel(st.prompt, st.amount);
+      const a = await UI.amountPanel(st.prompt, st.amount, null, st.note);
       UI.you(cap(N.money(a.cents)) + '.');
       const ok = a.cents === st.amount;
       if (ok) ctx.useCard('numeros');
@@ -44,7 +44,7 @@ const Talk = (() => {
     }
     if (st.pick) {
       const opts = shuffle(st.options);
-      const i = await UI.choices(st.pick, opts.map(o => ({ label: o })));
+      const i = await UI.choices(st.pick, opts.map(o => ({ label: o })), { note: st.note || C.help.clock });
       UI.you(opts[i] + '.');
       await react(opts[i] === st.answer, st, P, pid, ctx, st.answer);
       return;
@@ -53,7 +53,7 @@ const Talk = (() => {
       const [h, m] = ctx.now(), right = VIDA.clockWords(h, m);
       const wrong = [VIDA.clockWords(h, (m + 15) % 60), VIDA.clockWords((h + 1) % 24, m), VIDA.clockWords((h + 11) % 24, m)];
       const opts = shuffle([right, ...[...new Set(wrong)].filter(w => w !== right).slice(0, 2)]);
-      const i = await UI.choices(st.prompt, opts.map(o => ({ label: o })));
+      const i = await UI.choices(st.prompt, opts.map(o => ({ label: o })), { note: st.note || C.help.clock });
       UI.you(opts[i] + '.');
       const ok = opts[i] === right;
       if (ok) ctx.useCard('horas');

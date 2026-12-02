@@ -71,32 +71,44 @@ const UI = (() => {
 
   /* ---------- panels: each resolves with the player's one decision ---------- */
   function setPanel(html, keys) { const p = $('#panel'); p.classList.remove('wait'); p.innerHTML = html; p.scrollTop = 0; U.keys = keys || {}; return p; }
-  // opts: [{label, sub, locked: 'card name', bonus, disabled: 'why'}]
-  function choices(prompt, opts) {
+  // the ❔ Help button: shows the English under each answer and one grammar note (always free; key H)
+  function helpBtn(help) { return help ? `<button class="helpbtn" id="helpbtn" aria-label="Help: English and grammar">❔ Help</button>` : ''; }
+  function helpNote(help) { return help && help.note ? `<p class="help-note">💡 ${esc(help.note)}</p>` : ''; }
+  function wireHelp(p, help) {
+    if (!help) return;
+    const t = () => { p.classList.toggle('help-on'); sfx('tap'); };
+    $('#helpbtn').onclick = t; U.keys.h = t; U.keys.H = t; U.keys['?'] = t;
+  }
+  // opts: [{label, sub, en, locked: 'card name', bonus, disabled: 'why'}]; help: {note} or true (shows a ❔ button when any option has en)
+  function choices(prompt, opts, help) {
+    if (help === true || (help == null && opts.some(o => o.en))) help = {};
     return new Promise(res => {
-      const p = setPanel(`<p class="prompt">${prompt}</p><div class="choices">${opts.map((o, i) => {
+      const p = setPanel(`<div class="prompt-row"><p class="prompt">${prompt}</p>${helpBtn(help)}</div>${helpNote(help)}<div class="choices">${opts.map((o, i) => {
         const off = o.locked || o.disabled;
         return `<button class="choice${off ? ' locked' : ''}${o.bonus ? ' bonus' : ''}" data-i="${i}" ${off ? 'disabled' : ''}>
-          <span class="k">${o.icon || i + 1}</span><span class="t">${esc(o.label)}${o.sub ? `<small>${esc(o.sub)}</small>` : ''}${o.locked ? `<small>(Requires: ${esc(o.locked)})</small>` : ''}${o.disabled ? `<small>${esc(o.disabled)}</small>` : ''}</span></button>`;
+          <span class="k">${o.icon || i + 1}</span><span class="t">${esc(o.label)}${o.en ? `<small class="opt-en">${esc(o.en)}</small>` : ''}${o.sub ? `<small>${esc(o.sub)}</small>` : ''}${o.locked ? `<small>(Requires: ${esc(o.locked)})</small>` : ''}${o.disabled ? `<small>${esc(o.disabled)}</small>` : ''}</span></button>`;
       }).join('')}</div>`);
       const go = i => { if (opts[i] && !opts[i].locked && !opts[i].disabled) { sfx('tap'); U.keys = {}; res(i); } };
       p.querySelectorAll('.choice').forEach(b => b.onclick = () => go(+b.dataset.i));
       opts.forEach((o, i) => U.keys[String(i + 1)] = () => go(i));
+      wireHelp(p, help);
     });
   }
-  // say an amount: 3 choices (words, or prices in digits with show:'digits') or type it in words
-  function amountPanel(prompt, right, show) {
-    const N = VIDA.num;
+  // say an amount: 3 choices (words, or prices in digits with show:'digits') or type it in words. note: extra grammar help
+  function amountPanel(prompt, right, show, note) {
+    const N = VIDA.num, help = { note: note || (C.help && C.help.money) };
     return new Promise(res => {
       const opts = shuffle([right, ...N.distractors(right, 2)]);
       const label = c => show === 'digits' ? N.digits(c) : cap(N.money(c));
-      const p = setPanel(`<p class="prompt">${prompt}</p>
-        <div class="choices">${opts.map((c, i) => `<button class="choice" data-c="${c}"><span class="k">${i + 1}</span><span class="t">${label(c)}</span></button>`).join('')}</div>
+      const en = c => show === 'digits' ? cap(N.money(c)) : N.digits(c);
+      const p = setPanel(`<div class="prompt-row"><p class="prompt">${prompt}</p>${helpBtn(help)}</div>${helpNote(help)}
+        <div class="choices">${opts.map((c, i) => `<button class="choice" data-c="${c}"><span class="k">${i + 1}</span><span class="t">${label(c)}<small class="opt-en">${en(c)}</small></span></button>`).join('')}</div>
         ${show === 'digits' ? '' : `<button class="linkbtn" id="typeit">⌨ Type it instead</button>
         <form class="typeform" id="typeform" hidden><input id="typed" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="e.g. seis e cinquenta"><button class="primary">OK</button></form>
         <p class="hint" id="typehint" hidden></p>`}`);
       const done = (c, typed) => { U.keys = {}; sfx('tap'); res({ cents: c, typed }); };
       p.querySelectorAll('.choice').forEach((b, i) => { b.onclick = () => done(+b.dataset.c, false); U.keys[String(i + 1)] = () => done(+b.dataset.c, false); });
+      wireHelp(p, help);
       if (show === 'digits') return;
       $('#typeit').onclick = () => { $('#typeform').hidden = false; $('#typeit').hidden = true; U.keys = {}; $('#typed').focus(); };
       $('#typeform').onsubmit = e => {

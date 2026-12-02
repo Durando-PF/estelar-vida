@@ -22,7 +22,7 @@ for (const s of scripts.filter(s => s.startsWith('content/') || s === 'js/number
   catch (e) { err(s, 'does not load: ' + e.message); }
 }
 const V = sandbox.VIDA || {}, C = V.content || {}, N = V.num;
-for (const k of ['items', 'numbers', 'customers', 'replies', 'shift', 'school', 'day', 'people']) if (!C[k]) err('content', `VIDA.content.${k} is missing`);
+for (const k of ['items', 'numbers', 'customers', 'replies', 'shift', 'school', 'day', 'people', 'help']) if (!C[k]) err('content', `VIDA.content.${k} is missing`);
 if (errors.length) finish();
 
 /* ---------- helpers ---------- */
@@ -193,6 +193,27 @@ const placeIds = new Set();
 });
 if (!placeIds.has('casa')) err('day.PLACES', 'needs casa (home: naps, bed)');
 if (!placeIds.has('padaria')) err('day.PLACES', 'needs padaria (shifts)');
+// districts of the São Paulo map: every place sits in one; closed places say so
+const distIds = new Set();
+(D.DISTRICTS || []).forEach((d, i) => {
+  const w = `day.DISTRICTS[${i}] ${d.id}`;
+  if (distIds.has(d.id)) err(w, 'duplicate id'); distIds.add(d.id);
+  if (!d.pt || !d.en) err(w, 'needs pt and en');
+  if (!(d.x >= 0 && d.x <= 100 && d.y >= 0 && d.y <= 100)) err(w, 'x and y must be 0–100');
+});
+(D.ZONES || []).forEach((z, i) => { if (!z.pt || !(z.x >= 0 && z.x <= 100 && z.y >= 0 && z.y <= 100)) err(`day.ZONES[${i}]`, 'needs pt and x/y 0–100'); });
+(D.PLACES || []).forEach(p => {
+  if (!distIds.has(p.district)) err(`day.PLACES ${p.id}`, `unknown district ${p.district}`);
+  if (p.open && p.open.length < 3) checkLine(`day.PLACES ${p.id}.closed`, p.closed);
+});
+// pins must not sit on top of each other (a pin is about 24% wide and 13% tall on a phone)
+(D.PLACES || []).forEach((a, i) => (D.PLACES || []).slice(i + 1).forEach(b => {
+  if (Math.abs(a.x - b.x) < 24 && Math.abs(a.y - b.y) < 13) warn('day.PLACES', `pins ${a.id} and ${b.id} overlap on a phone`);
+}));
+// help: the ❔ notes
+const H = C.help || {};
+for (const k of ['money', 'change', 'clock', 'greetAll', 'polite', 'bye', 'rent', 'talk']) if (typeof H[k] !== 'string' || H[k].length < 10) err('help.' + k, 'missing note');
+TIMES.forEach(t => { if (!(H.greet || {})[t]) err('help.greet', `missing ${t}`); });
 
 /* ---------- people, talks, side jobs ---------- */
 const PE = C.people || {};

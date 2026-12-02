@@ -23,7 +23,10 @@
     antonio: { name: 'Seu Antônio', g: 'm', place: 'praca', when: ['manha', 'tarde'], look: { skin: '#c58c5c', hair: 'bald', hairColor: '#ddd', shirt: '#4a6fa5' }, rate: 0.8, pitch: 0.8 },
     bia: { name: 'Bia', g: 'f', place: 'praca', when: ['tarde', 'noite'], look: { skin: '#7a4a2c', hair: 'curly', hairColor: '#e0a03c', shirt: '#e2683c' }, rate: 1.1, pitch: 1.2 },
     lucas: { name: 'Lucas', g: 'm', place: 'escola', when: ['manha', 'tarde'], look: { skin: '#f0d4b8', hair: 'short', hairColor: '#c9b8e8', shirt: '#3a3f6b' }, rate: 1.0, pitch: 1.05 },
-    helena: { name: 'Professora Helena', g: 'f', place: 'escola', when: ['manha'], look: { skin: '#e0b089', hair: 'long', hairColor: '#6b3a1e', shirt: '#2f7d6d' }, rate: 0.9, pitch: 1.05 }
+    helena: { name: 'Professora Helena', g: 'f', place: 'escola', when: ['manha'], look: { skin: '#e0b089', hair: 'long', hairColor: '#6b3a1e', shirt: '#2f7d6d' }, rate: 0.9, pitch: 1.05 },
+    wilson: { name: 'Seu Wilson', g: 'm', place: 'mercadao', when: ['manha', 'tarde'], look: { skin: '#d9a77c', hair: 'short', hairColor: '#9a9a9a', shirt: '#b8322a' }, rate: 0.95, pitch: 0.8 },
+    keiko: { name: 'Dona Keiko', g: 'f', place: 'feira', when: ['tarde', 'noite'], look: { skin: '#eac7a3', hair: 'bun', hairColor: '#3a3a3a', shirt: '#d9822b' }, rate: 0.9, pitch: 1.15 },
+    duda: { name: 'Duda', g: 'f', place: 'beco', when: ['manha', 'tarde', 'noite'], look: { skin: '#9c6644', hair: 'short', hairColor: '#7b3fa0', shirt: '#1aa68f' }, rate: 1.1, pitch: 1.2 }
   },
 
   TALKS: {
@@ -39,7 +42,7 @@
       ] },
       { id: 'ze-bairro', need: { hearts: 1 }, steps: [
         { say: { pt: 'E aí, tá gostando do bairro?', en: 'So, are you liking the neighbourhood?' } },
-        { ask: 'Answer Seu Zé', replies: [
+        { ask: 'Answer Seu Zé', note: '"Tô" is how everyone says "estou" (I am) out loud: "Tô adorando" = I\'m loving it. "Gente boa" = good people, nice.', replies: [
           { pt: 'Tô adorando! O pessoal é muito gente boa.', en: "I love it! People are really nice.", hearts: 1, then: [{ say: { pt: 'É isso aí. Aqui todo mundo se conhece.', en: 'That\'s right. Everyone knows each other here.', chunk: 'gente boa' } }] },
           { pt: 'É legal, mas o aluguel é caro…', en: "It's nice, but the rent is expensive…", hearts: 1, then: [{ say: { pt: 'Ha! Bem-vindo a São Paulo!', en: 'Ha! Welcome to São Paulo!' } }] },
           { pt: 'Mais ou menos.', en: 'So-so.', hearts: 0, then: [{ say: { pt: 'Hmm. Dá um tempo, você acostuma.', en: 'Hmm. Give it time, you\'ll get used to it.' } }] }
@@ -49,7 +52,7 @@
     ivone: [
       { id: 'ivone-oi', steps: [
         { say: { pt: 'Ah, você que é o novo inquilino! Eu sou a Ivone. Qualquer coisa, é só bater na minha porta.', en: "Ah, you're the new tenant! I'm Ivone. Anything you need, just knock on my door.", chunk: 'Qualquer coisa' } },
-        { ask: 'Answer Dona Ivone', replies: [
+        { ask: 'Answer Dona Ivone', note: '"Prazer!" (short for "muito prazer") = nice to meet you. A bare "Tá." sounds cold.', replies: [
           { pt: 'Prazer, Dona Ivone!', en: 'Nice to meet you, Dona Ivone!', hearts: 1, then: [{ say: { pt: 'Que simpatia! O prazer é meu.', en: 'How sweet of you! The pleasure is mine.', chunk: 'Prazer!' } }] },
           { pt: 'Tá.', en: 'OK.', hearts: 0, then: [{ say: { pt: 'Hmm… tá bom, então.', en: 'Hmm… alright then.' } }] }
         ] }
@@ -63,7 +66,7 @@
     antonio: [
       { id: 'antonio-horas', steps: [
         { say: { pt: '{hello}, jovem! Senta aqui. Você sabe dizer as horas em português?', en: '{helloEn}, young one! Sit here. Can you tell the time in Portuguese?' } },
-        { ask: 'Answer Seu Antônio', replies: [
+        { ask: 'Answer Seu Antônio', note: '"Me ensina?" = will you teach me? In Brazil "me" usually comes before the verb when you talk.', replies: [
           { pt: 'Me ensina?', en: 'Will you teach me?', hearts: 1 },
           { pt: 'Mais ou menos…', en: 'Sort of…', hearts: 0 }
         ] },
@@ -77,13 +80,13 @@
       ] },
       { id: 'antonio-relogio', repeat: true, need: { card: 'horas' }, steps: [
         { say: { pt: 'Que horas são, jovem? Esqueci meu relógio em casa.', en: 'What time is it, young one? I left my watch at home.', chunk: 'Que horas são?' } },
-        { clockNow: true, prompt: 'Look at the clock at the top and tell him', right: { pt: 'Ah, {right}. {obrigado}!', en: 'Ah, {right}. Thank you!' }, wrong: { pt: 'Hmm? Ali no relógio da praça diz: {right}.', en: 'Hmm? The square\'s clock says: {right}.' }, hearts: 1 }
+        { clockNow: true, prompt: 'Look at the clock at the top and tell him', right: { pt: 'Ah, {right}. {obrigado}!', en: 'Ah, {right}. Thank you!' }, wrong: { pt: 'Hmm? Ali no relógio do parque diz: {right}.', en: 'Hmm? The park\'s clock says: {right}.' }, hearts: 1 }
       ] }
     ],
     bia: [
       { id: 'bia-sarau', steps: [
-        { say: { pt: 'Oi! Você é novo aqui, né? Eu sou a Bia. Tô distribuindo panfleto do sarau da praça.', en: "Hi! You're new here, right? I'm Bia. I'm handing out flyers for the sarau in the square." } },
-        { ask: 'Answer Bia', replies: [
+        { say: { pt: 'Oi! Você é novo aqui, né? Eu sou a Bia. Tô distribuindo panfleto do sarau do Ibira.', en: "Hi! You're new here, right? I'm Bia. I'm handing out flyers for the sarau in Ibirapuera Park (the Ibira)." } },
+        { ask: 'Answer Bia', note: '"O que é…?" = what is…? Asking a question back shows interest.', replies: [
           { pt: 'Que legal! O que é um sarau?', en: "Cool! What's a sarau?", hearts: 1, then: [{ say: { pt: 'É uma noite de poesia e música. Todo mundo pode participar!', en: "It's a night of poetry and music. Anyone can join in!", chunk: 'sarau' } }] },
           { pt: 'Hmm, tá.', en: 'Hmm, OK.', hearts: 0 }
         ] },
@@ -92,7 +95,7 @@
       ] },
       { id: 'bia-papo', need: { hearts: 1 }, steps: [
         { say: { pt: 'E aí, de onde você é?', en: 'So, where are you from?', chunk: 'De onde você é?' } },
-        { ask: 'Answer Bia', replies: [
+        { ask: 'Answer Bia', note: '"De onde você é?" = where are you from? Answer with "Sou de…" (I\'m from…), or keep it vague.', replies: [
           { pt: 'É complicado… de muito longe.', en: "It's complicated… from very far away.", hearts: 1, then: [{ say: { pt: 'Misterioso, hein? Gostei.', en: 'Mysterious, huh? I like it.' } }] },
           { pt: 'Prefiro não falar.', en: "I'd rather not say.", hearts: 0, then: [{ say: { pt: 'Tranquilo, sem problema.', en: 'No worries, no problem.' } }] }
         ] }
@@ -101,7 +104,7 @@
     lucas: [
       { id: 'lucas-oi', steps: [
         { say: { pt: 'Ei! Você também é da turma de português? Eu sou o Lucas. Cheguei aqui faz pouco tempo… de muito longe.', en: "Hey! Are you in the Portuguese class too? I'm Lucas. I got here not long ago… from very far away." } },
-        { ask: 'Answer Lucas', replies: [
+        { ask: 'Answer Lucas', note: '"Eu também!" = me too! "Também" goes after the person: "eu também", "ela também".', replies: [
           { pt: 'Eu também! De muito, muito longe.', en: 'Me too! From very, very far away.', hearts: 1, then: [{ say: { pt: 'Sério? Que coincidência… A gente conversa depois.', en: "Really? What a coincidence… We'll talk later." } }] },
           { pt: 'Legal.', en: 'Cool.', hearts: 0 }
         ] }
@@ -114,9 +117,59 @@
     helena: [
       { id: 'helena-oi', steps: [
         { say: { pt: '{hello}! As aulas começam semana que vem. Mas a gente aprende muito na rua, viu? Conversa com o pessoal do bairro!', en: '{helloEn}! Classes start next week. But you learn a lot out on the street, you know? Talk to the people in the neighbourhood!' } },
-        { ask: 'Answer the teacher', replies: [
-          { pt: 'Pode deixar, professora!', en: 'Will do, teacher!', hearts: 1, then: [{ say: { pt: 'Isso! Ah, o Seu Antônio da praça adora ensinar as horas.', en: 'Great! Oh, Seu Antônio in the square loves teaching how to tell the time.' } }] },
+        { ask: 'Answer the teacher', note: '"Pode deixar!" = leave it to me / will do. Teachers are often called "professora" / "professor" directly.', replies: [
+          { pt: 'Pode deixar, professora!', en: 'Will do, teacher!', hearts: 1, then: [{ say: { pt: 'Isso! Ah, o Seu Antônio do Ibirapuera adora ensinar as horas.', en: 'Great! Oh, Seu Antônio in Ibirapuera Park loves teaching how to tell the time.' } }] },
           { pt: 'Tá bom.', en: 'OK.', hearts: 0 }
+        ] }
+      ] }
+    ],
+    wilson: [
+      { id: 'wilson-mortadela', steps: [
+        { say: { pt: '{hello}! Primeira vez no Mercadão? Aqui o sanduíche de mortadela é famoso.', en: '{helloEn}! First time at the Mercadão? The mortadella sandwich here is famous.', chunk: 'Primeira vez?' } },
+        { ask: 'Answer Seu Wilson', note: '"Quanto custa?" and "Quanto é?" both ask the price. "Nossa!" = wow.', replies: [
+          { pt: 'Quanto custa?', en: 'How much is it?', hearts: 1, then: [{ say: { pt: 'Trinta e dois reais. Mas dá pra dois, viu?', en: 'Thirty-two reais. But it feeds two, you know?', chunk: 'dá pra dois' } }] },
+          { pt: 'Nossa, que enorme!', en: "Wow, it's huge!", hearts: 1, then: [{ say: { pt: 'É muita mortadela! Ninguém sai com fome daqui.', en: 'Loads of mortadella! Nobody leaves here hungry.' } }] },
+          { pt: 'Não gosto de mortadela.', en: "I don't like mortadella.", hearts: 0, then: [{ say: { pt: 'Não? Então prova o pastel de bacalhau.', en: 'No? Then try the salt-cod pastel.' } }] }
+        ] },
+        { amount: 3200, prompt: 'Seu Wilson tests you: say R$ 32,00', right: { pt: 'Isso aí! Aprende rápido, hein?', en: 'That\'s it! You learn fast, huh?' }, wrong: { pt: 'Quase! É {right}.', en: 'Almost! It\'s {right}.' }, hearts: 1 }
+      ] },
+      { id: 'wilson-fruta', need: { hearts: 2 }, steps: [
+        { say: { pt: 'Ó, prova essa fruta. É caqui. Tá docinho!', en: "Here, try this fruit. It's a persimmon. Nice and sweet!", chunk: 'Prova!' } },
+        { ask: 'Answer Seu Wilson', note: '"Que delícia!" = delicious! "Que…!" + a noun or adjective = what a…! / how…!: "Que legal!", "Que estranho!"', replies: [
+          { pt: 'Que delícia!', en: 'Delicious!', hearts: 1, then: [{ say: { pt: 'Falei! Aqui só tem coisa boa.', en: 'Told you! Only good stuff here.' } }] },
+          { pt: 'Hmm, não curti muito.', en: "Hmm, I didn't really like it.", hearts: 0, then: [{ say: { pt: 'Cada um, cada um!', en: 'To each their own!' } }] }
+        ] }
+      ] }
+    ],
+    keiko: [
+      { id: 'keiko-guioza', steps: [
+        { say: { pt: '{hello}! Guioza fresquinho! Quer provar?', en: '{helloEn}! Fresh gyoza! Want to try some?', chunk: 'Quer provar?' } },
+        { ask: 'Answer Dona Keiko', note: '"Posso…?" + a verb = "Can I…?": "Posso provar?" (can I try?), "Posso pagar amanhã?" (can I pay tomorrow?).', replies: [
+          { pt: 'Posso provar?', en: 'Can I try some?', hearts: 1, then: [{ say: { pt: 'Pode, pode! Experimenta.', en: 'Go ahead! Try it.', chunk: 'Posso…?' } }] },
+          { pt: 'Quanto é?', en: 'How much is it?', hearts: 1, then: [{ say: { pt: 'A porção é quinze reais.', en: 'A portion is fifteen reais.' } }] },
+          { pt: 'Não, {obrigado}.', en: 'No, thank you.', hearts: 0, then: [{ say: { pt: 'Tudo bem! Volta depois.', en: 'No problem! Come back later.' } }] }
+        ] },
+        { say: { pt: 'A Liberdade é o bairro japonês de São Paulo. Tem muita coisa gostosa aqui.', en: "Liberdade is São Paulo's Japanese neighbourhood. Lots of tasty things here." } }
+      ] },
+      { id: 'keiko-conta', need: { hearts: 1 }, steps: [
+        { say: { pt: 'Me ajuda aqui? O moço levou duas porções de quinze. Quanto deu?', en: 'Help me out? The young man took two portions at fifteen. How much is that?', chunk: 'Quanto deu?' } },
+        { amount: 3000, prompt: 'Two portions at R$ 15. Say the total', right: { pt: 'Isso! Trinta. Muito {obrigado}!', en: 'Yes! Thirty. Thank you so much!' }, wrong: { pt: 'Hmm… quinze mais quinze, {right}.', en: 'Hmm… fifteen plus fifteen, {right}.' }, hearts: 1 }
+      ] }
+    ],
+    duda: [
+      { id: 'duda-grafite', steps: [
+        { say: { pt: 'E aí! Curtiu o grafite?', en: 'Hey! Like the graffiti?', chunk: 'E aí!' } },
+        { ask: 'Answer Duda', note: '"Da hora" is São Paulo slang for "really cool". "Curtir" = to like / enjoy.', replies: [
+          { pt: 'Que da hora!', en: "That's so cool!", hearts: 1, then: [{ say: { pt: 'Né? "Da hora" é bem paulistano. Quer dizer "muito legal".', en: 'Right? "Da hora" is very São Paulo. It means "really cool".', chunk: 'da hora' } }] },
+          { pt: 'É bonito.', en: "It's pretty.", hearts: 1, then: [{ say: { pt: 'Valeu! Fui eu que pintei aquele ali.', en: 'Thanks! I painted that one.' } }] },
+          { pt: 'Hmm.', en: 'Hmm.', hearts: 0 }
+        ] }
+      ] },
+      { id: 'duda-mano', need: { hearts: 1 }, steps: [
+        { say: { pt: 'Mano, sabia que aqui em São Paulo a gente fala "mano" pra tudo?', en: 'Dude, did you know here in São Paulo we say "mano" (bro) for everything?', chunk: 'mano' } },
+        { ask: 'Answer Duda', note: '"Mano" = bro, very São Paulo; people use it for anyone. "Sério?" = seriously?', replies: [
+          { pt: 'Sério, mano?', en: 'Seriously, bro?', hearts: 1, then: [{ say: { pt: 'Ha! Já virou paulistano!', en: "Ha! You're a paulistano already!" } }] },
+          { pt: 'Que estranho.', en: "That's weird.", hearts: 0, then: [{ say: { pt: 'Cê acostuma.', en: "You'll get used to it." } }] }
         ] }
       ] }
     ]
@@ -129,7 +182,10 @@
     antonio: [{ pt: 'Antigamente isso aqui era tudo mato.', en: 'Back in the day this was all fields.' }],
     bia: [{ pt: 'Aparece no sarau!', en: 'Come to the sarau!' }],
     lucas: [{ pt: 'A gente se vê na aula.', en: 'See you in class.' }],
-    helena: [{ pt: 'Bons estudos!', en: 'Happy studying!' }]
+    helena: [{ pt: 'Bons estudos!', en: 'Happy studying!' }],
+    wilson: [{ pt: 'Vai um pastel hoje?', en: 'Fancy a pastel today?' }, { pt: 'O Mercadão tá cheio hoje!', en: 'The Mercadão is packed today!' }],
+    keiko: [{ pt: 'Volta sempre, viu?', en: 'Come back anytime, OK?' }],
+    duda: [{ pt: 'Tô pintando um mural novo.', en: "I'm painting a new mural." }, { pt: 'Passa aqui de noite, tem música.', en: 'Come by at night, there\'s music.' }]
   },
 
   JOBS: {

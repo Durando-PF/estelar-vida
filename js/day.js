@@ -1,5 +1,6 @@
 /* Estelar Vida: a day in the bairro.
-   WAKE (your room) → the MAP: tap a place (Casa, Padaria, Praça, Escola) → a PLACE page with the people there now.
+   WAKE (your room) → the MAP of São Paulo: tap a place (Casa, Padaria, Ibirapuera, Escola, Mercadão…) → a PLACE page with the people there now.
+   📱 The phone (header) shows today's goals and your contacts: where and when to find them.
    Talking and walking are free; a padaria shift, a side job or a nap uses one time slot (morning, afternoon, evening).
    After the evening (or going to bed) Dona Ivone comes for the rent → JOURNAL → sleep. Saves after every step. */
 'use strict';
@@ -49,9 +50,50 @@ const Day = (() => {
   const jobsAt = (placeId, s) => Object.keys(G.jobs).filter(id => { const J = PP().JOBS[id]; return J.place === placeId && J.when.includes(s) && !G.jobsToday[id]; });
   const hearts = pid => '❤️'.repeat(Math.min(5, G.hearts[pid] || 0)) || '🤍';
 
+  /* ---------- goals and the phone ---------- */
+  const placeOf = id => D().PLACES.find(p => p.id === id);
+  const isOpen = (P, s) => !P.open || P.open.includes(s);
+  const met = pid => (G.hearts[pid] || 0) > 0 || (PP().TALKS[pid] || []).some(t => G.done[t.id]);
+  // what to do next, most useful first; the map shows the top ones, the phone shows them all
+  function goals() {
+    const s = slot().id, out = [], need = due() - G.money, inDay = G.slot < 3;
+    out.push(need > 0 ? { icon: '🏠', text: `Earn ${reais(need)} more before tonight's rent (${reais(due())})` } : { icon: '✅', text: `Rent covered (${reais(due())})`, done: true });
+    if (!inDay) return out;
+    Object.keys(PP().WHO).forEach(pid => {
+      const W = PP().WHO[pid];
+      if (W.when.includes(s) && hasNews(pid)) out.push({ icon: '💬', text: `${met(pid) ? `${W.name} has something new` : `Meet ${W.name}`} · ${placeOf(W.place).pt}` });
+    });
+    Object.keys(G.jobs).forEach(jid => {
+      const J = PP().JOBS[jid];
+      if (J.when.includes(s) && !G.jobsToday[jid]) out.push({ icon: '💼', text: `Side job: ${J.title} · ${placeOf(J.place).pt}` });
+    });
+    if (need > 0 && isOpen(placeOf('padaria'), s)) out.push({ icon: '🥖', text: `Work a shift at the Padaria (R$ ${C.shift.wage} + tips)` });
+    Object.keys(G.cards).forEach(id => {
+      const c = G.cards[id], d = cardOf(id);
+      if (c.state === 'provisional') out.push({ icon: '📇', text: `Use "${d.pt}" right ${d.uses - c.uses} more time${d.uses - c.uses > 1 ? 's' : ''}` });
+    });
+    return out;
+  }
+  const goalList = list => `<ul class="goals">${list.map(g => `<li class="${g.done ? 'done' : ''}"><span>${g.icon}</span>${esc(g.text)}</li>`).join('')}</ul>`;
+  function phone() {
+    const sh = $('#phone-sheet'), slots = D().SLOTS;
+    const contacts = Object.keys(PP().WHO).filter(met).map(pid => {
+      const W = PP().WHO[pid], P = placeOf(W.place);
+      return `<li><span class="c-face" style="background:${W.look.shirt}"></span><b>${esc(W.name)}</b> ${hearts(pid)}
+        <small>📍 ${esc(P.pt)} (${esc(D().DISTRICTS.find(d => d.id === P.district).pt)}) · ${W.when.map(w => slots.find(x => x.id === w).pt).join(', ')}</small></li>`;
+    }).join('');
+    sh.innerHTML = `<div class="sheet-card phone-card"><h3>📱 Hoje · Today</h3>${goalList(goals())}
+      <h3>👥 Contatos · Contacts</h3>${contacts ? `<ul class="contacts">${contacts}</ul>` : '<p class="hint">Nobody yet. Walk around and talk to people!</p>'}
+      <button class="primary wide" id="phone-close">Close</button></div>`;
+    sh.hidden = false;
+    const close = () => { sh.hidden = true; };
+    $('#phone-close').onclick = close; sh.onclick = e => { if (e.target === sh) close(); };
+  }
+
   /* ---------- wake ---------- */
   function resume(g, quit) {
     G = g; onQuit = quit; hud();
+    $('#phone').hidden = false; $('#phone').onclick = phone;
     ({ wake, map, place: () => place(G.at), night, journal }[G.phase] || wake)();
   }
   async function wake() {
@@ -72,22 +114,23 @@ const Day = (() => {
     G.phase = 'map'; store();
     const s = slot();
     setClock(...s.time);
-    $('#sign').textContent = 'Bairro'; $('#hud-shift').innerHTML = ''; $('#hud-day').hidden = false;
+    $('#sign').textContent = 'São Paulo'; $('#hud-shift').innerHTML = ''; $('#hud-day').hidden = false;
     U.keys = {}; U.skip = null;
     const pins = D().PLACES.map((p, i) => {
       const who = here(p.id, s.id);
-      const news = who.some(hasNews) || jobsAt(p.id, s.id).length || (p.id === 'padaria' && (p.open || []).includes(s.id));
+      const news = who.some(hasNews) || jobsAt(p.id, s.id).length;
       const faces = who.map(id => `<i class="face" style="background:${PP().WHO[id].look.shirt}" title="${esc(PP().WHO[id].name)}"></i>`).join('');
-      return `<button class="pin${news ? ' news' : ''}" data-id="${p.id}" style="left:${p.x}%;top:${p.y}%">
-        <span class="pin-ic">${p.icon}</span><span class="pin-name">${esc(p.pt)}</span><span class="pin-sub">${esc(p.en)}</span>
+      return `<button class="pin${news ? ' news' : ''}${isOpen(p, s.id) ? '' : ' shut'}" data-id="${p.id}" style="left:${p.x}%;top:${p.y}%">
+        <span class="pin-ic">${p.icon}</span><span class="pin-name">${esc(p.pt)}</span><span class="pin-sub">${esc(p.en)}</span>${isOpen(p, s.id) ? '' : '<span class="pin-closed">closed</span>'}
         <span class="faces">${faces}</span>${who.some(hasNews) ? '<b class="bang">!</b>' : ''}<kbd>${i + 1}</kbd></button>`;
     }).join('');
-    const need = due() - G.money;
+    const labels = D().DISTRICTS.map(d => `<span class="district" style="left:${d.x}%;top:${d.y}%">${esc(d.pt)}<small>${esc(d.en)}</small></span>`).join('')
+      + D().ZONES.map(z => `<span class="zone" style="left:${z.x}%;top:${z.y}%">${esc(z.pt)}</span>`).join('');
     $('#screen').innerHTML = `<div class="mapscreen">
-      <div class="map">${mapArt(s.id)}${pins}</div>
+      <div class="map">${mapArt(s.id)}${labels}${pins}</div>
       <div class="mapbar"><b>${esc(s.pt)}</b> · ${esc(s.en)} · ${3 - G.slot} slot${3 - G.slot > 1 ? 's' : ''} left
-        <span class="need">${need > 0 ? `Rent tonight ${reais(due())}: you need ${reais(need)} more` : `Rent tonight ${reais(due())}: covered ✓`}</span>
-        <span class="hint">Talking is free. A shift, a side job or a nap uses the ${esc(s.en.toLowerCase())}.</span></div></div>`;
+        ${goalList(goals().slice(0, 3))}
+        <span class="hint">Talking and walking are free. A shift, a side job or a nap uses the ${esc(s.en.toLowerCase())}. 📱 = all goals.</span></div></div>`;
     $('#screen').querySelectorAll('.pin').forEach(b => b.onclick = () => { sfx('tap'); place(b.dataset.id); });
     D().PLACES.forEach((p, i) => U.keys[String(i + 1)] = () => { sfx('tap'); place(p.id); });
   }
@@ -106,7 +149,7 @@ const Day = (() => {
       const W = PP().WHO[pid];
       opts.push({ icon: '💬', label: `Talk to ${W.name}`, sub: `${hearts(pid)}${hasNews(pid) ? ' · something new' : G.talked[pid] ? ' · talked just now' : ''}`, go: () => talk(pid) });
     });
-    if (id === 'padaria' && (P.open || []).includes(s.id))
+    if (id === 'padaria' && isOpen(P, s.id))
       opts.push({ icon: '🥖', label: 'Work a shift', sub: `R$ ${C.shift.wage} + tips · uses the ${s.en.toLowerCase()}${hasCard('numeros') ? ' · cash customers too' : ''}`, go: shift });
     jobsAt(id, s.id).forEach(jid => {
       const J = PP().JOBS[jid];
@@ -115,11 +158,11 @@ const Day = (() => {
     if (id === 'casa' && G.slot < 2) opts.push({ icon: '😴', label: 'Take a nap', sub: `Skip the ${s.en.toLowerCase()}`, go: nap });
     if (id === 'casa' && G.slot === 2) opts.push({ icon: '🛏️', label: 'Go to bed', sub: 'Rent, journal, sleep', go: night });
     opts.push({ icon: '🗺️', label: 'Back to the map', go: map });
-    const c = await UI.choices(`${esc(P.pt)} · ${esc(s.en)}`, opts);
+    const c = await UI.choices(`${esc(P.pt)} · ${esc(D().DISTRICTS.find(d => d.id === P.district).pt)} · ${esc(s.en)}`, opts);
     opts[c].go();
   }
-  const emptyLine = (id, s) => id === 'padaria' && s === 'noite' ? 'A padaria já fechou.' : id === 'escola' ? 'A escola tá vazia agora.' : 'Não tem ninguém aqui agora.';
-  const emptyLineEn = (id, s) => id === 'padaria' && s === 'noite' ? 'The padaria has closed.' : id === 'escola' ? 'The school is empty now.' : "There's nobody here right now.";
+  const emptyLine = (id, s) => { const P = placeOf(id); return !isOpen(P, s) && P.closed ? P.closed.pt : 'Não tem ninguém aqui agora.'; };
+  const emptyLineEn = (id, s) => { const P = placeOf(id); return !isOpen(P, s) && P.closed ? P.closed.en : "There's nobody here right now."; };
 
   async function talk(pid) {
     const W = PP().WHO[pid];
@@ -187,8 +230,8 @@ const Day = (() => {
     const R = D().RENT, rent = due(), words = N.money(N.toCents(rent));
     UI.setWho(PP().WHO.ivone, 'happy'); UI.enter(); sfx('soft');
     UI.speak(line(R.knock, { rent: words }, { rent: reais(rent) }));
-    const opts = R.replies.map(r => ({ label: fill(r.pt, { rent: words }), disabled: r.pay && G.money < rent ? `You have ${reais(G.money)}` : null }));
-    const c = await UI.choices(`Rent: ${reais(rent)} · you have ${reais(G.money)}`, opts);
+    const opts = R.replies.map(r => ({ label: fill(r.pt, { rent: words }), en: fill(r.en, { rent: reais(rent) }), disabled: r.pay && G.money < rent ? `You have ${reais(G.money)}` : null }));
+    const c = await UI.choices(`Rent: ${reais(rent)} · you have ${reais(G.money)}`, opts, { note: C.help.rent });
     const r = R.replies[c];
     if (r.chunk) word('chunks', r.chunk);
     UI.you(fill(r.pt, { rent: words }));

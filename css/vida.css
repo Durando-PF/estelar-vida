@@ -183,3 +183,32 @@ main#screen { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .mapbar .need { display: block; color: var(--accent-d); font-weight: 600; margin-top: 2px; }
 .mapbar .hint { display: block; }
 .who-name:empty { display: none; }
+
+/* ❔ help on answer panels: English under each answer + one grammar note */
+.prompt-row { display: flex; align-items: center; gap: 8px; }
+.prompt-row .prompt { flex: 1; }
+.helpbtn { flex: none; border: 2px solid #3a2f52; background: var(--paper); border-radius: 999px; padding: 4px 10px; font: 700 13px system-ui; color: #3a2f52; }
+.help-on .helpbtn { background: #3a2f52; color: #fff; }
+.opt-en, .help-note { display: none; }
+.help-on .opt-en { display: block; color: #4b6b9a; font-style: italic; }
+.help-on .help-note { display: block; margin: 0 0 8px; padding: 8px 10px; background: #fff7df; border: 1px solid #ecd9a4; border-radius: 10px; font-size: 14px; line-height: 1.35; }
+
+/* São Paulo map: district and zone labels (HTML over the art), compact pins, goals */
+.district { position: absolute; transform: translate(-50%, -50%); font: 800 12px system-ui; color: rgba(58,47,82,.75); text-transform: uppercase; letter-spacing: .06em; text-align: center; pointer-events: none; line-height: 1.1; }
+.district small { display: block; font-weight: 500; text-transform: none; letter-spacing: 0; font-size: 10px; }
+.zone { position: absolute; transform: translate(-50%, -50%); font: 700 10px system-ui; color: rgba(58,47,82,.4); pointer-events: none; white-space: nowrap; }
+.map .pin { min-width: 74px; padding: 4px 7px 4px; border-radius: 13px; }
+.map .pin-ic { font-size: 22px; } .map .pin-name { font-size: 13px; max-width: 80px; line-height: 1.05; text-align: center; } .map .pin-sub { font-size: 10px; white-space: nowrap; }
+.pin.shut { opacity: .6; }
+.pin-closed { font-size: 10px; font-weight: 700; color: #8a3a2a; }
+.goals { list-style: none; margin: 6px 0 4px; padding: 0; }
+.goals li { display: flex; gap: 6px; align-items: baseline; font-size: 14px; padding: 2px 0; }
+.goals li.done { color: #3d7a3d; }
+.mapbar .goals li:first-child { font-weight: 700; color: var(--accent-d); }
+.mapbar .goals li.done:first-child { color: #3d7a3d; }
+.phone-card { max-height: 85vh; overflow: auto; }
+.phone-card h3 { margin: 10px 0 4px; }
+.contacts { list-style: none; padding: 0; margin: 0 0 12px; }
+.contacts li { padding: 6px 0; border-bottom: 1px solid #e8dcc8; }
+.contacts small { display: block; color: var(--soft); margin-left: 22px; }
+.c-face { display: inline-block; width: 14px; height: 14px; border-radius: 50%; margin-right: 6px; vertical-align: -2px; border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.2); }

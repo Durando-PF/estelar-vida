@@ -13,13 +13,17 @@ it says which voice it found. On Windows, add one under Settings → Time & lang
 
 ## What to test
 
-### The bairro: one day on the map (the main test)
+### São Paulo: one day on the map (the main test)
 
 Tap **Start day 1** (or **Continue**). One day takes about 15–20 minutes:
 
 1. **Casa, 6:30.** The alarm rings; the clock in the header is always in Portuguese ("São seis e meia"). Tap it to hear it.
-2. **The map.** Four places: 🏠 **Casa**, 🥖 **Padaria**, 🌳 **Praça**, 🏫 **Escola**. Each pin shows who is there right now;
-   a **!** means someone has something new to say. Desktop: keys 1–4.
+2. **The map of São Paulo** (simplified, north up: the Tietê and Pinheiros rivers, the zonas). Your room and the padaria are in
+   **Bela Vista**; the language school is on **Avenida Paulista**; Seu Antônio and Bia are in **Ibirapuera** park; Seu Wilson sells
+   mortadella sandwiches at the **Mercadão** (Centro); Dona Keiko has a gyoza stall at the **Liberdade** street market (afternoon and
+   evening); Duda paints at the **Beco do Batman** (Vila Madalena). Each pin shows who is there now; **!** = something new. Desktop: keys 1–7.
+   📱 **The phone** (top right) lists today's goals and your contacts (where and when to find them). The top goals are under the map.
+   ❔ **Help** on every answer shows the English under each answer and a short grammar tip. It's free.
 3. **Three slots: manhã, tarde, noite.** Walking and talking are free. Working uses the slot:
    a padaria shift (morning or afternoon, R$ 45 + tips), a side job, or a nap at home.
 4. **People teach you.** No classes. Seu Zé (padaria) teaches you to say prices and gives you the 📇 card
@@ -61,6 +65,7 @@ The save is in the browser's localStorage (`estelar_vida_save`). "New game" keep
 |---|---|
 | `index.html` | the page; loads the content files, then the code |
 | `content/*.js` | **all** game text and numbers (items, prices, customer lines, replies, shift rules, cards, people and their talks, side jobs, the map, rent, clock words). Edit these, not the code |
+| `content/help.js` | the ❔ Help grammar notes (talk answers can carry their own `note`) |
 | `content/REVIEW.md` | which content files still need a native speaker's review |
 | `js/numbers.js` | amounts ↔ Portuguese words ("seis e cinquenta"), reading typed answers; shared with the validator |
 | `js/core.js` | helpers, templates, agreement (o/a, um/uma, dois/duas), sound effects, text-to-speech |

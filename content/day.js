@@ -24,11 +24,28 @@
   lateFee: 5,
 
   // the bairro map: x, y in % of the map; open = slots when you can do something there besides talking
+  // São Paulo, simplified: north is up. Districts are drawn as soft shapes (js/art.js mapArt); names are HTML labels, never in the art.
+  // x/y: % of the map. Who is at a place, and when, is in content/people.js.
+  DISTRICTS: [
+    { id: 'centro', pt: 'Centro', en: 'Downtown', x: 82, y: 17 },
+    { id: 'belavista', pt: 'Bela Vista', en: 'the Bixiga', x: 38, y: 26 },
+    { id: 'liberdade', pt: 'Liberdade', en: 'Japanese quarter', x: 84, y: 25 },
+    { id: 'vilamadalena', pt: 'Vila Madalena', en: 'artsy, bars', x: 15, y: 30 },
+    { id: 'paulista', pt: 'Av. Paulista', en: 'the big avenue', x: 24, y: 69 },
+    { id: 'ibirapuera', pt: 'Ibirapuera', en: 'the big park', x: 80, y: 91 }
+  ],
+  ZONES: [
+    { pt: 'Zona Norte', x: 30, y: 2 }, { pt: 'Zona Leste', x: 95, y: 62 },
+    { pt: 'Zona Sul', x: 36, y: 97 }, { pt: 'Zona Oeste', x: 5, y: 58 }
+  ],
   PLACES: [
-    { id: 'casa', icon: '🏠', pt: 'Casa', en: 'Your room', x: 22, y: 72 },
-    { id: 'padaria', icon: '🥖', pt: 'Padaria', en: 'Your job', x: 26, y: 26, open: ['manha', 'tarde'] },
-    { id: 'praca', icon: '🌳', pt: 'Praça', en: 'The square', x: 66, y: 52 },
-    { id: 'escola', icon: '📚', pt: 'Escola', en: 'Language school', x: 74, y: 18 }
+    { id: 'casa', district: 'belavista', icon: '🏠', pt: 'Casa', en: 'Your room', x: 58, y: 52 },
+    { id: 'padaria', district: 'belavista', icon: '🥖', pt: 'Padaria', en: 'Your job', x: 44, y: 37, open: ['manha', 'tarde'], closed: { pt: 'A padaria já fechou.', en: 'The padaria has closed.' } },
+    { id: 'mercadao', district: 'centro', icon: '🥪', pt: 'Mercadão', en: 'City market', x: 60, y: 17, open: ['manha', 'tarde'], closed: { pt: 'O Mercadão já fechou. Abre amanhã cedo.', en: 'The Mercadão has closed. It opens early tomorrow.' } },
+    { id: 'feira', district: 'liberdade', icon: '🏮', pt: 'Feirinha', en: 'Street market', x: 84, y: 40, open: ['tarde', 'noite'], closed: { pt: 'A feirinha só abre à tarde.', en: 'The street market only opens in the afternoon.' } },
+    { id: 'beco', district: 'vilamadalena', icon: '🎨', pt: 'Beco do Batman', en: 'Graffiti alley', x: 16, y: 42 },
+    { id: 'escola', district: 'paulista', icon: '📚', pt: 'Escola', en: 'Language school', x: 30, y: 58 },
+    { id: 'praca', district: 'ibirapuera', icon: '🌳', pt: 'Ibirapuera', en: 'The park', x: 58, y: 80 }
   ],
 
   PEOPLE: {
@@ -62,6 +79,8 @@
 
   // the journal names phrases met during the day; every chunk the game can show needs an English gloss here
   GLOSSARY: {
+    'Primeira vez?': 'First time?', 'dá pra dois': 'enough for two', 'Prova!': 'Try it!', 'Quer provar?': 'Want to try?',
+    'Posso…?': 'Can I…?', 'E aí!': 'Hey! / What\'s up?', 'da hora': 'really cool (São Paulo slang)', 'mano': 'bro, dude (São Paulo)',
     'Quanto é…?': 'How much is…?', 'Quanto custa…?': 'How much does … cost?', 'Quanto que tá…?': 'How much is… (casual)',
     'Me vê…': 'Can I get… (padaria ordering)', 'Vou querer…': "I'll have…", 'Me dá…': 'Give me…', 'Queria…': "I'd like…",
     'pra viagem': 'to go / takeaway', 'Quanto deu?': 'How much did it come to?', 'Quanto ficou?': 'How much was it?',

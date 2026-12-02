@@ -14,11 +14,13 @@
     <span class="clock" id="clock"></span>
     <span class="hud" id="hud-shift"></span>
     <span class="hud" id="hud-day"></span>
+    <button class="tool" id="phone" aria-label="Phone: goals and contacts" hidden>📱</button>
     <button class="tool" id="gear" aria-label="Settings">⚙</button>
   </header>
   <main id="screen"></main>
 </div>
 <div class="sheet" id="settings" hidden></div>
+<div class="sheet" id="phone-sheet" hidden></div>
 
 <!-- content: pure data, edit these (run: node tools/validate.js) -->
 <script src="content/items.js"></script>
@@ -29,6 +31,7 @@
 <script src="content/school.js"></script>
 <script src="content/day.js"></script>
 <script src="content/people.js"></script>
+<script src="content/help.js"></script>
 <!-- code -->
 <script src="js/numbers.js"></script>
 <script src="js/clock.js"></script>

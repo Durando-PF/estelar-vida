@@ -26,14 +26,14 @@ $('#gear').onclick = settings;
 
 function title() {
   hush(); U.keys = {}; U.skip = null;
-  $('#hud-shift').innerHTML = ''; $('#hud-day').innerHTML = ''; $('#hud-day').hidden = false; $('#clock').textContent = ''; $('#sign').textContent = 'Estelar Vida';
+  $('#hud-shift').innerHTML = ''; $('#hud-day').innerHTML = ''; $('#hud-day').hidden = false; $('#clock').textContent = ''; $('#sign').textContent = 'Estelar Vida'; $('#phone').hidden = true;
   const g = Save.load();
   $('#screen').innerHTML = `<div class="title">
     <div class="title-art">${backdrop('manha')}</div>
     <h1>Um dia no bairro</h1>
-    <p class="lead">Gameplay prototype: life in a São Paulo bairro.</p>
+    <p class="lead">Gameplay prototype: a new life in São Paulo.</p>
     <ul class="howto">
-      <li>🗺️ Walk around the bairro: your room, the padaria, the praça, the escola.</li>
+      <li>🗺️ Walk around São Paulo: your room in Bela Vista, the padaria, Ibirapuera Park, Avenida Paulista, Liberdade, the Mercadão…</li><li>❔ Stuck on an answer? Tap Help for the English and a grammar tip. 📱 Your phone shows what to do next.</li>
       <li>💬 Talk to people. They teach you phrases and offer side jobs.</li>
       <li>🥖 A shift, a side job or a nap uses the morning, afternoon or evening.</li>
       <li>🏠 Rent at night: R$ ${C.day.rent}. You start with R$ ${C.day.startMoney}.</li>

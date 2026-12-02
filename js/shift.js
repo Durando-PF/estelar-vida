@@ -137,7 +137,7 @@ const Shift = (() => {
     const hello = pick(CU().HELLO[S.slot]); speak(line(hello, P(person)));
     const G = C.replies.GREET, other = ['manha', 'tarde', 'noite'].filter(s => s !== S.slot);
     const gOpts = shuffle([pick(G.filter(r => r.slot === S.slot)), pick(G.filter(r => other.includes(r.slot))), pick(G.filter(r => !r.polite))]);
-    const gi = await choices('Greet them', gOpts.map(r => ({ label: fill(r.pt, P({ g: S.playerG })) })));
+    const gi = await choices('Greet them', gOpts.map(r => ({ label: fill(r.pt, P({ g: S.playerG })), en: fill(r.en, { obrigado: 'thank you' }) })), { note: C.help.greetAll + ' ' + C.help.polite });
     const g = gOpts[gi]; R.polite[0] = g.polite; you(g.pt); if (g.chunk) S.words.chunks.add(g.chunk);
     if (g.polite === 1) { setMood('neutral'); const l = line(pick(CU().REACT.wrongTime[S.slot]), { said: g.pt.split('!')[0] }); speak(l); await pause(readMs(l)); setMood('happy'); }
     else if (g.polite === 0) { setMood('neutral'); const l = line(pick(CU().REACT.curt), {}); speak(l); await pause(readMs(l)); }
@@ -209,8 +209,9 @@ const Shift = (() => {
     const bl = line(pick(CU().REACT[happy ? 'byeHappy' : 'bye']), P(person)); speak(bl);
     const bi = await choices('Say goodbye', bOpts.map(r => ({
       label: fill(r.pt, { obrigado: thanks(S.playerG), total: r.requires && !S.cards[r.requires] ? '…' : N.money(total) }), bonus: r.bonus,
+      en: fill(r.en, { obrigado: 'thank you', total: r.requires && !S.cards[r.requires] ? '…' : N.digits(total) }),
       locked: r.requires && !S.cards[r.requires] ? cardName(r.requires) : null
-    })));
+    })), { note: C.help.bye + ' ' + C.help.polite });
     const b = bOpts[bi]; R.polite[1] = b.polite; if (b.chunk) S.words.chunks.add(b.chunk);
     you(fill(b.pt, { obrigado: thanks(S.playerG), total: N.money(total) }));
     if (b.bonus) { R.bonus = true; cardUse(b.requires); S.words.amounts.add(N.money(total)); }

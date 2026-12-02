@@ -11,8 +11,9 @@ of São Paulo Brazilian Portuguese** before it ships (plan §0, §5.11). Tick a 
 | `content/replies.js` | The player's greetings and goodbyes; which ones count as polite or curt | ☐ |
 | `content/shift.js` | The boss's intro and end-of-shift verdicts | ☐ |
 | `content/school.js` | Card names and what each card teaches | ☐ |
-| `content/people.js` | Everyone in the bairro: their talks, small talk, what they teach, the side jobs (Ivone's shopping list, Bia's flyer offers and reactions) | ☐ |
-| `content/day.js` | Clock words, place names, home lines, Dona Ivone's rent lines and replies, journal glosses | ☐ |
+| `content/help.js` | The ❔ Help grammar notes: correct, short, and the way a teacher would put it | ☐ |
+| `content/people.js` | Everyone in the city (incl. Seu Wilson at the Mercadão, Dona Keiko in Liberdade, Duda at the Beco do Batman, and the grammar `note`s on answers): their talks, small talk, what they teach, the side jobs (Ivone's shopping list, Bia's flyer offers and reactions) | ☐ |
+| `content/day.js` | Clock words, district and place names, closed-place lines, home lines, Dona Ivone's rent lines and replies, journal glosses | ☐ |
 | `js/clock.js` | How times are said: "São oito e meia", "É uma hora", "É meio-dia e meia", "São sete horas da noite" | ☐ |
 | `js/numbers.js` | How amounts are said out loud: "seis e cinquenta", "doze reais", "cinquenta centavos", "um real e cinco centavos" | ☐ |
 
@@ -23,3 +24,4 @@ Things a reviewer may want to decide:
 - Flyers: "Bom dia! Quer um panfleto do sarau?" and the passers-by's reactions: natural on a São Paulo praça?
 - Is "Me vê…" / "Quanto que tá…?" register right for each customer, or should older regulars be more formal?
 - Lines that talk *about* the player assume a man ("o novo inquilino", "Você é novo aqui"). The game has an obrigado/obrigada setting; should these lines follow it too?
+- Slang: is "da hora", "mano", "Ibira" (for Ibirapuera) and "Cê acostuma" natural for a young paulistana, and not dated?
