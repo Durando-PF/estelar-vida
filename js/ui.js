@@ -54,12 +54,15 @@ const UI = (() => {
     en.hidden = false; hints();
   }
   function you(text) { const y = $('#you'); y.textContent = text; y.hidden = !text; y.classList.remove('pop'); void y.offsetWidth; y.classList.add('pop'); }
-  // wait a moment (longer for longer lines); a tap on the scene, Space or Enter skips
+  // wait a moment (longer for longer lines) and until the voice has finished; a tap on the scene, Space or Enter skips
   function pause(ms) {
     return new Promise(res => {
       const tn = $('#tapnext'); tn.hidden = false; $('#panel').classList.add('wait');
-      const done = () => { clearTimeout(t); U.skip = null; tn.hidden = true; res(); };
-      const t = setTimeout(done, ms); U.skip = done;
+      let over = false, timeUp = false, voiceUp = false;
+      const done = () => { if (over) return; over = true; clearTimeout(t); U.skip = null; tn.hidden = true; res(); };
+      const t = setTimeout(() => { timeUp = true; if (voiceUp) done(); }, ms);
+      TTS.done.then(() => setTimeout(() => { voiceUp = true; if (timeUp) done(); }, 250));
+      U.skip = done;
     });
   }
   const readMs = l => 1200 + Math.min(3200, (l && l.pt ? l.pt.length : 20) * 45);

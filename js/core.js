@@ -72,16 +72,20 @@ function loadVoices() {
   TTS.voice = vs[0] || null;
 }
 if (TTS.ok) { loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; }
-// say a Portuguese line. who: a person ({rate, pitch}) to vary the voice a little
+// say a Portuguese line. who: a person ({rate, pitch}) to vary the voice a little.
+// TTS.done resolves when the voice has finished (or at once with voices off), so pauses can wait for it.
+TTS.done = Promise.resolve();
 function say(text, who, slow) {
-  if (!TTS.ok || !TTS.on || !text) return;
+  if (!TTS.ok || !TTS.on || !text) { TTS.done = Promise.resolve(); return; }
   try {
-    if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text);
     u.lang = TTS.voice ? TTS.voice.lang : 'pt-BR'; if (TTS.voice) u.voice = TTS.voice;
     u.rate = TTS.rate * ((who && who.rate) || 1) * (slow ? 0.7 : 1);
     u.pitch = (who && who.pitch) || 1;
-    speechSynthesis.speak(u);
-  } catch (e) { }
+    TTS.done = new Promise(res => { u.onend = u.onerror = res; setTimeout(res, 12000); });
+    // Chrome often clips or drops a line spoken straight after cancel(), so leave a short gap after interrupting
+    if (speechSynthesis.speaking || speechSynthesis.pending) { speechSynthesis.cancel(); setTimeout(() => speechSynthesis.speak(u), 80); }
+    else speechSynthesis.speak(u);
+  } catch (e) { TTS.done = Promise.resolve(); }
 }
 const hush = () => { try { if (TTS.ok) speechSynthesis.cancel(); } catch (e) { } };

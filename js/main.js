@@ -44,12 +44,11 @@ function title() {
   let armed = false;
   $('#newg').onclick = () => {
     if (g && !armed) { armed = true; $('#newg').textContent = 'Tap again to start over (your save is kept as a backup)'; return; }
-    primeSpeech(); if (g) Save.clear(); Day.resume(Save.fresh(), title);
+    if (g) Save.clear(); Day.resume(Save.fresh(), title);
   };
-  if (g) $('#cont').onclick = () => { primeSpeech(); Day.resume(g, title); };
-  $('#quick').onclick = () => { primeSpeech(); quickShift(); };
+  if (g) $('#cont').onclick = () => { Day.resume(g, title); };
+  $('#quick').onclick = () => { quickShift(); };
 }
-function primeSpeech() { try { if (TTS.ok) { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } } catch (e) { } }
 function quickShift() {
   Shift.start({ slot: SET.slot, types: [1, 2, 3], cards: { numeros: true }, playerG: SET.playerG, doneLabel: 'Back to the title screen', done: () => title() });
 }
