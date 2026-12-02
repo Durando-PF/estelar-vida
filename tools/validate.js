@@ -1,0 +1,191 @@
+#!/usr/bin/env node
+/* Content validator for Estelar Vida. Run from the repo folder:  node tools/validate.js
+   Loads every content file the way the browser does (plus js/numbers.js) and checks that the data
+   is complete and that the game can use it: ids, translations, slots, prices, number words, change, cards.
+   Prints problems and exits with code 1 if there are any. */
+'use strict';
+const fs = require('fs'), path = require('path'), vm = require('vm');
+const ROOT = path.join(__dirname, '..');
+const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+const scripts = [...html.matchAll(/<script src="([^"]+)"/g)].map(m => m[1]);
+const sandbox = { console }; sandbox.window = sandbox; sandbox.globalThis = sandbox;
+vm.createContext(sandbox);
+const errors = [], warnings = [];
+const err = (where, msg) => errors.push(`${where}: ${msg}`);
+const warn = (where, msg) => warnings.push(`${where}: ${msg}`);
+
+// every content/*.js file must be loaded by index.html
+for (const f of fs.readdirSync(path.join(ROOT, 'content')).filter(f => f.endsWith('.js')))
+  if (!scripts.includes('content/' + f)) err('index.html', `content/${f} is not loaded`);
+for (const s of scripts.filter(s => s.startsWith('content/') || s === 'js/numbers.js')) {
+  try { vm.runInContext(fs.readFileSync(path.join(ROOT, s), 'utf8'), sandbox, { filename: s }); }
+  catch (e) { err(s, 'does not load: ' + e.message); }
+}
+const V = sandbox.VIDA || {}, C = V.content || {}, N = V.num;
+for (const k of ['items', 'numbers', 'customers', 'replies', 'shift', 'school']) if (!C[k]) err('content', `VIDA.content.${k} is missing`);
+if (errors.length) finish();
+
+/* ---------- helpers ---------- */
+const SLOTS = ['o_item', 'esse', 'item', 'order', 'total', 'paid', 'said', 'right', 'missing', 'extra', 'obrigado', 'time', 'name', 'money', 'rent'];
+const TIMES = ['manha', 'tarde', 'noite'];
+function checkLine(where, l, opts) {
+  opts = opts || {};
+  if (!l || typeof l !== 'object') return err(where, 'not a line object');
+  for (const k of ['pt', 'en']) {
+    if (typeof l[k] !== 'string' || !l[k].trim()) { err(where, `missing ${k}`); continue; }
+    const t = l[k];
+    if ((t.match(/\{/g) || []).length !== (t.match(/\}/g) || []).length) err(where, `${k} has unbalanced braces: ${t}`);
+    for (const m of t.matchAll(/\{(\w*)\}/g)) if (!SLOTS.includes(m[1])) err(where, `${k} uses unknown slot {${m[1]}}`);
+    if (/\s{2,}/.test(t)) warn(where, `${k} has double spaces`);
+    if (t !== t.trim()) warn(where, `${k} has spaces at the ends`);
+  }
+  if (opts.need) for (const s of opts.need) if (!(l.pt || '').includes('{' + s + '}')) err(where, `pt should use {${s}}`);
+  if ('chunk' in l && !(typeof l.chunk === 'string' && l.chunk.trim())) err(where, 'empty chunk');
+}
+function lines(where, arr, opts) {
+  if (!Array.isArray(arr) || !arr.length) return err(where, 'needs at least one line');
+  arr.forEach((l, i) => checkLine(`${where}[${i}]`, l, opts));
+}
+function uniqueIds(where, arr) {
+  const seen = new Set();
+  arr.forEach((x, i) => {
+    if (!x.id || typeof x.id !== 'string') err(`${where}[${i}]`, 'missing id');
+    else if (seen.has(x.id)) err(`${where}[${i}]`, `duplicate id ${x.id}`);
+    else seen.add(x.id);
+  });
+  return seen;
+}
+
+/* ---------- numbers ---------- */
+const NUM = C.numbers;
+for (let i = 0; i <= 20; i++) if (!NUM.SAY[i]) err('numbers.SAY', `no word for ${i}`);
+for (let i = 30; i <= 90; i += 10) if (!NUM.SAY[i]) err('numbers.SAY', `no word for ${i}`);
+const known = new Set([...Object.values(NUM.SAY), ...Object.keys(NUM.ALSO)].map(N.strip));
+NUM.CONFUSABLE.forEach((p, i) => p.forEach(w => { if (!known.has(N.strip(w))) err(`numbers.CONFUSABLE[${i}]`, `"${w}" is not a number word`); }));
+// every amount the till can show (5 centavos to R$ 500) reads back from its own words, both ways of saying it
+let bad = 0;
+for (let c = 5; c <= 50000; c += 5) {
+  for (const say of [N.money, N.moneyLong]) {
+    const w = say(c);
+    if (N.parse(w) !== c && bad++ < 5) err('numbers', `"${w}" reads back as ${N.parse(w)}, not ${c}`);
+  }
+}
+for (const [txt, want] of [['seis e cinquenta', 650], ['é seis e cinquenta', 650], ['seis reais e cinquenta centavos', 650], ['6,50', 650], ['R$ 12', 1200], ['doze conto', 1200], ['vinte e cinco', 2500], ['cinquenta centavos', 50], ['um e cinquenta', 150], ['catorze', 1400], ['quatorze reais', 1400], ['tres e quinze', 315], ['banana', null]])
+  if (N.parse(txt) !== want) err('numbers', `typed "${txt}" should read as ${want}, got ${N.parse(txt)}`);
+
+/* ---------- items ---------- */
+const IT = C.items, cats = uniqueIds('items.CATS', IT.CATS);
+IT.CATS.forEach((c, i) => checkLine(`items.CATS[${i}]`, c));
+const itemIds = uniqueIds('items.ITEMS', IT.ITEMS);
+IT.ITEMS.forEach((it, i) => {
+  const w = `items.ITEMS[${i}] ${it.id}`;
+  for (const k of ['pt', 'plural', 'en', 'enPlural', 'icon']) if (typeof it[k] !== 'string' || !it[k].trim()) err(w, `missing ${k}`);
+  if (!['m', 'f'].includes(it.gender)) err(w, 'gender must be m or f');
+  if (!cats.has(it.cat)) err(w, `unknown cat ${it.cat}`);
+  if (!(it.price > 0) || Math.abs(it.price * 20 - Math.round(it.price * 20)) > 1e-9) err(w, `price ${it.price} must be a positive multiple of 0.05`);
+  else if (N.distractors(N.toCents(it.price), 2).length < 2) err(w, 'cannot make 2 wrong price choices');
+  if (it.pt === it.plural) warn(w, 'plural equals singular');
+});
+if (IT.ITEMS.length < 20 || IT.ITEMS.length > 30) warn('items', `${IT.ITEMS.length} items (plan: 20–30)`);
+
+/* ---------- customers ---------- */
+const CU = C.customers;
+uniqueIds('customers.PEOPLE', CU.PEOPLE).size;
+CU.PEOPLE.forEach((p, i) => {
+  const w = `customers.PEOPLE[${i}] ${p.id}`;
+  if (!p.name) err(w, 'missing name');
+  if (!['m', 'f'].includes(p.g)) err(w, 'g must be m or f');
+  for (const k of ['skin', 'hairColor', 'shirt']) if (!/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(p[k] || '')) err(w, `${k} must be a #rgb or #rrggbb colour`);
+  if (!['short', 'long', 'bun', 'curly', 'cap', 'bald'].includes(p.hair)) err(w, `unknown hair ${p.hair}`);
+});
+if (CU.PEOPLE.length < (C.shift.customers || 0)) warn('customers.PEOPLE', 'fewer people than customers per shift: someone comes twice');
+TIMES.forEach(t => lines(`customers.HELLO.${t}`, CU.HELLO[t]));
+lines('customers.PRICE', CU.PRICE);
+CU.PRICE.forEach((l, i) => { if (!/\{(o_item|esse|item)\}/.test(l.pt)) err(`customers.PRICE[${i}]`, 'must name or point at the item ({o_item}, {esse} or {item})'); });
+lines('customers.ORDER', CU.ORDER, { need: ['order'] });
+lines('customers.TOTAL', CU.TOTAL);
+lines('customers.PAY', CU.PAY, { need: ['paid'] });
+const REACT_NEED = { curt: [], priceRight: [], priceWrong: ['right'], orderRight: [], orderMissing: ['missing'], orderExtra: ['extra'], orderGiveUp: [],
+  totalRight: [], totalWrong: ['right'], changeRight: [], changeShort: ['right'], changeOver: ['right'], bye: [], byeHappy: [], byeCurt: [] };
+for (const k in REACT_NEED) lines(`customers.REACT.${k}`, CU.REACT[k], { need: REACT_NEED[k] });
+TIMES.forEach(t => lines(`customers.REACT.wrongTime.${t}`, CU.REACT.wrongTime && CU.REACT.wrongTime[t], { need: ['said'] }));
+
+/* ---------- replies ---------- */
+const RE = C.replies, cardIds = new Set((C.school.CARDS || []).map(c => c.id));
+for (const k of ['GREET', 'BYE']) {
+  uniqueIds('replies.' + k, RE[k]);
+  RE[k].forEach((r, i) => {
+    const w = `replies.${k}[${i}] ${r.id}`;
+    checkLine(w, r);
+    if (![0, 1, 2].includes(r.polite)) err(w, 'polite must be 0, 1 or 2');
+    if (r.slot && !TIMES.includes(r.slot)) err(w, `unknown slot ${r.slot}`);
+    if (r.requires && !cardIds.has(r.requires)) err(w, `requires unknown card ${r.requires}`);
+    if (r.for && !r.for.every(t => [1, 2, 3].includes(t))) err(w, 'for must list customer types 1–3');
+  });
+  if (!RE[k].some(r => r.polite === 0)) err('replies.' + k, 'needs a curt reply (polite 0)');
+}
+TIMES.forEach(t => {
+  if (!RE.GREET.some(r => r.polite === 2 && r.slot === t)) err('replies.GREET', `no polite greeting for ${t}`);
+  if (!RE.GREET.some(r => r.polite === 2 && r.slot && r.slot !== t)) err('replies.GREET', `no wrong-time greeting to offer in the ${t}`);
+  if (!RE.BYE.some(r => r.polite === 2 && !r.bonus && (!r.slot || r.slot === t))) err('replies.BYE', `no polite goodbye for ${t}`);
+});
+RE.GREET.filter(r => r.slot).forEach(r => { if (!r.pt.includes('!')) err(`replies.GREET ${r.id}`, 'needs "!" after the greeting (the customer quotes the part before it)'); });
+
+/* ---------- shift ---------- */
+const SH = C.shift;
+if (!(SH.customers >= 5 && SH.customers <= 8)) warn('shift.customers', `${SH.customers} (plan: 5–8)`);
+[1, 2, 3].forEach(t => { const s = SH.speed[t]; if (!s || !(s.fast > 0) || !(s.patience > s.fast)) err('shift.speed', `type ${t} needs fast < patience`); if (!(SH.mix[t] > 0)) err('shift.mix', `type ${t} needs a weight`); });
+for (const g of ['orderItems', 'changeItems']) {
+  const o = SH[g];
+  if (!(o.min >= 1 && o.max >= o.min)) err('shift.' + g, 'needs 1 <= min <= max');
+  if (o.cats) { o.cats.forEach(c => { if (!cats.has(c)) err('shift.' + g, `unknown cat ${c}`); }); if (IT.ITEMS.filter(it => o.cats.includes(it.cat)).length < o.max) err('shift.' + g, 'not enough items in those cats'); }
+}
+// the drawer can pay out any change in 5-centavo steps
+const units = [...SH.notes, ...SH.coins].map(N.toCents).sort((a, b) => b - a);
+if (!units.includes(5)) err('shift.coins', 'needs a 0.05 coin so any change can be made');
+if (!SH.verdict.some(v => v.from === 0)) err('shift.verdict', 'needs a line with from: 0');
+SH.verdict.forEach((v, i) => checkLine(`shift.verdict[${i}]`, v));
+checkLine('shift.intro', SH.intro);
+
+/* ---------- school ---------- */
+const SC = C.school;
+uniqueIds('school.CARDS', SC.CARDS);
+SC.CARDS.forEach((c, i) => { const w = `school.CARDS[${i}] ${c.id}`; if (!c.name || !c.pt) err(w, 'needs name and pt'); if (!(c.uses > 0)) err(w, 'uses must be > 0'); });
+(SC.LESSONS || []).forEach((l, i) => {
+  const w = `school.LESSONS[${i}] ${l.id}`;
+  if (!cardIds.has(l.card)) err(w, `gives unknown card ${l.card}`);
+  if (!Array.isArray(l.pages) || !l.pages.length) err(w, 'needs pages');
+  (l.pages || []).forEach((p, j) => { if (!p.title || !p.body) err(`${w} page ${j}`, 'needs title and body'); (p.examples || []).forEach((e, k) => checkLine(`${w} page ${j} example ${k}`, e)); });
+  if (!Array.isArray(l.quiz) || l.quiz.length < 3) err(w, 'needs a quiz of 3+ questions');
+  (l.quiz || []).forEach((q, j) => {
+    const qw = `${w} quiz ${j}`;
+    if (!q.q) err(qw, 'missing q');
+    if (q.cents != null) { if (!(q.cents > 0)) err(qw, 'cents must be > 0'); else if (N.distractors(q.cents, 2).length < 2) err(qw, 'cannot make wrong choices'); }
+    else {
+      if (!Array.isArray(q.options) || q.options.length < 2) err(qw, 'needs options (or cents)');
+      else if (!q.options.includes(q.answer)) err(qw, `answer "${q.answer}" is not among the options`);
+    }
+  });
+  if (!(l.pass > 0 && l.pass <= (l.quiz || []).length)) err(w, 'pass must be between 1 and the number of questions');
+});
+
+/* ---------- day (step 2) ---------- */
+if (C.day) {
+  const D = C.day;
+  if (D.clock) {
+    for (let h = 0; h < 24; h++) for (const m of [0, 15, 30, 45]) {
+      try { const t = V.clockWords ? V.clockWords(h, m) : null; if (t === '') err('day.clock', `no words for ${h}:${m}`); } catch (e) { err('day.clock', `${h}:${m} throws ${e.message}`); }
+    }
+  }
+  (D.SLOTS || []).forEach((s, i) => { if (!TIMES.includes(s.id)) err(`day.SLOTS[${i}]`, `unknown slot ${s.id}`); });
+  if (D.rent != null && !(D.rent > 0)) err('day.rent', 'must be > 0');
+}
+
+finish();
+function finish() {
+  warnings.forEach(w => console.log('warning  ' + w));
+  errors.forEach(e => console.log('ERROR    ' + e));
+  const n = C.items ? C.items.ITEMS.length : 0;
+  console.log(errors.length ? `\n${errors.length} error(s), ${warnings.length} warning(s).` : `\nContent OK: ${n} items, ${warnings.length} warning(s).`);
+  process.exit(errors.length ? 1 : 0);
+}

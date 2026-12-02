@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2b2340">
+<title>Estelar Vida (prototype)</title>
+<link rel="stylesheet" href="css/vida.css">
+</head>
+<body>
+<div id="app">
+  <header id="top">
+    <span class="sign" id="sign">Estelar Vida</span>
+    <span class="clock" id="clock"></span>
+    <span class="hud" id="hud-shift"></span>
+    <span class="hud" id="hud-day"></span>
+    <button class="tool" id="gear" aria-label="Settings">⚙</button>
+  </header>
+  <main id="screen"></main>
+</div>
+<div class="sheet" id="settings" hidden></div>
+
+<!-- content: pure data, edit these (run: node tools/validate.js) -->
+<script src="content/items.js"></script>
+<script src="content/numbers.js"></script>
+<script src="content/customers.js"></script>
+<script src="content/replies.js"></script>
+<script src="content/shift.js"></script>
+<script src="content/school.js"></script>
+<!-- code -->
+<script src="js/numbers.js"></script>
+<script src="js/core.js"></script>
+<script src="js/art.js"></script>
+<script src="js/shift.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
