@@ -309,7 +309,7 @@ main#screen { flex: 1; min-height: 0; display: flex; flex-direction: column; }
   #app:has(.mapscreen) { max-width: min(1300px, calc(100vw - 32px)); }
   .mapscreen { flex-direction: row; }
   .mapscreen .mapbar { flex: none; width: 260px; box-sizing: border-box; overflow: auto; border-top: 0; border-left: 1px solid #e2d6c2; padding-top: 16px; }
-  .map { min-width: 0; }
+  .map { min-width: 0; overflow-x: hidden; } .board { width: 100%; }
   .map .pin { width: 52px; height: 52px; } .map .pin-ic { font-size: 28px; }
   .map .pin .dot { width: 16px; height: 16px; } .map .face { width: 13px; height: 13px; }
   .spot { background: radial-gradient(circle at var(--fx, 50%) var(--fy, 50%), transparent 0 100px, rgba(25,15,50,.55) 200px); }

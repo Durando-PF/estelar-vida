@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#2b2340">
 <title>Estelar Vida (prototype)</title>
-<link rel="stylesheet" href="css/vida.css">
+<!-- ?v= makes the browser fetch the newest files instead of its saved copies, so an update shows after one reload -->
+<script>window.V = '?v=' + Date.now(); document.write('<link rel="stylesheet" href="css/vida.css' + V + '">');</script>
 </head>
 <body>
 <div id="app">
@@ -22,6 +23,7 @@
 <div class="sheet" id="settings" hidden></div>
 <div class="sheet" id="phone-sheet" hidden></div>
 
+<template id="files">
 <!-- content: pure data, edit these (run: node tools/validate.js) -->
 <script src="content/items.js"></script>
 <script src="content/numbers.js"></script>
@@ -47,5 +49,13 @@
 <script src="js/day.js"></script>
 <script src="js/intro.js"></script>
 <script src="js/main.js"></script>
+</template>
+<script>
+document.getElementById('files').content.querySelectorAll('script').forEach(t => {
+  const s = document.createElement('script');
+  s.src = t.getAttribute('src') + V; s.async = false; // in the order listed above
+  document.body.append(s);
+});
+</script>
 </body>
 </html>
