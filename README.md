@@ -83,6 +83,7 @@ The save is in the browser's localStorage (`estelar_vida_save`). "New game" keep
 | `js/art.js` | placeholder portraits and the bairro backdrop, drawn as shapes; the map picture and its moving traffic (no text in images) |
 | `art/people/*.webp` | painted portraits (AI-generated, background cut out), set as `look.img` in `content/people.js`. Every character has one; without `img` a character falls back to the shape portrait |
 | `art/map.webp` | the map picture (AI-generated, 1024×1536, no text in it). Each place's `x`/`y` in `content/day.js` is its door, in % of this picture: move them if the picture changes |
+| `art/room.webp` | the player's room (AI-generated, supplied by the owner); dimmed at night in `css/vida.css` |
 | `js/clock.js` | the time in Portuguese ("São oito e meia"); shared with the validator |
 | `js/ui.js` | the talk screen shared by every place: portrait, speech bubble, one-decision panel, amount picker |
 | `js/shift.js` | the padaria shift |

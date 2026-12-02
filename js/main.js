@@ -41,7 +41,8 @@ function title() {
     </ul>
     ${g ? `<button class="primary wide" id="cont">Continue · day ${g.day}</button><button class="ghost wide" id="newg">New game</button>`
       : '<button class="primary wide" id="newg">Start day 1</button>'}
-    <button class="linkbtn" id="quick">Just play one shift (test)</button></div>`;
+    <button class="linkbtn" id="quick">Just play one shift (test)</button>
+    <a class="linkbtn backlink" href="https://patrickcharlesflynn.com/estelar-pt/">◂ Back to Estelar: Português</a></div>`;
   let armed = false;
   $('#newg').onclick = () => {
     if (g && !armed) { armed = true; $('#newg').textContent = 'Tap again to start over (your save is kept as a backup)'; return; }
