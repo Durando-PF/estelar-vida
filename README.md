@@ -88,6 +88,7 @@ The save is in the browser's localStorage (`estelar_vida_save`). "New game" keep
 | `art/people/*.webp` | painted portraits (AI-generated, background cut out), set as `look.img` in `content/people.js`. Every character has one; without `img` a character falls back to the shape portrait |
 | `art/map.webp` | the map picture (AI-generated, 1024×1536, no text in it). Each place's `x`/`y` in `content/day.js` is its door, in % of this picture: move them if the picture changes |
 | `art/traffic/*.webp` | vehicles cut out of the map picture (they drive along its lanes), plus the bus stop and trees they pass behind. A new map picture needs new cut-outs and lanes (`css/vida.css`) |
+| `art/walkers/*.webp` | people who walk on the map (AI-generated, supplied by the owner): 4 steps in a row, facing right. Sizes and who walks where in `js/art.js`, routes in `css/vida.css` |
 | `art/room.webp` | the player's room (AI-generated, supplied by the owner); dimmed at night in `css/vida.css` |
 | `art/intro/*.webp` | the intro's ship (copied from Estelar: Português, `art/hub/rocket.webp`) and warp (AI-generated, supplied by the owner) |
 | `js/intro.js` | plays the opening intro: stars, ship, warp, eyes opening, sounds |

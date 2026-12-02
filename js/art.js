@@ -95,6 +95,8 @@ const VEHICLES = {
   motoor: [62, 77, [12.5, 64, 5.4, 6.6], [50, 61, 5.4, 6.6]], bike: [78, 79, [15.5, 62.3, 10, 10.6], [62.5, 53, 10, 10.6]],
   bus: [242, 128, [85.3, 113.3, 6.4, 7.4], [202, 92.3, 6.4, 7.4]],
 };
+// walking people: art/walkers/*.webp, 4 frames in a row, facing right. [frame width, frame height, where the head is across the frame]
+const WALKERS = { woman: [78, 144, .368], office: [81, 144, .442], lady: [78, 144, .418], teen: [80, 144, .432], jogger: [105, 144, .516], dogman: [116, 144, .357] };
 function mapArt() {
   // turning spokes drawn over each painted wheel
   const wheel = (n, [x, y, a, b]) => {
@@ -107,12 +109,19 @@ function mapArt() {
     return `<div class="ride ${lane}" style="animation-delay:-${secs}s"><div class="veh ${n}" style="width:${(w / 10.24).toFixed(2)}%"><img src="art/traffic/${n}.webp" alt="" draggable="false"><svg viewBox="0 0 ${w} ${h}">${wheels.map(v => wheel(n, v)).join('')}</svg></div></div>`;
   };
   const still = (n, x, y, w) => `<img class="still" src="art/traffic/${n}.webp" alt="" draggable="false" style="left:${(x / 10.24).toFixed(3)}%;top:${(y / 15.36).toFixed(3)}%;width:${(w / 10.24).toFixed(3)}%">`;
+  // tall: height in pixels of the 1024-wide picture; routes are in css/vida.css (there and back, except the jogger's)
+  const walk = (n, route, tall, secs, start) => {
+    const [w, h, head] = WALKERS[n], wide = tall * w / h, t = `animation-duration:${secs}s;animation-delay:-${start}s`;
+    return `<div class="walk ${route}" style="${t}"><div class="walker ${n}" style="width:${(wide / 10.24).toFixed(2)}%;left:${(-head * wide / 10.24).toFixed(2)}%;aspect-ratio:${w}/${h};transform-origin:${head * 100}% 100%;${t}"><i style="background-image:url(art/walkers/${n}.webp)"></i></div></div>`;
+  };
   return `<img class="map-img" src="art/map.webp" alt="" draggable="false">
     <div class="traffic" aria-hidden="true">
+      ${walk('teen', 'market', 42, 13, 3)}${walk('dogman', 'padaria', 50, 19, 2)}${walk('lady', 'alf', 46, 41, 24)}
+      ${walk('office', 'masp', 50, 62, 8)}${walk('woman', 'masp', 48, 68, 44)}
       ${ride('red', 'far', 13)}${ride('gray', 'far', 1)}${ride('motoor', 'busway', 20)}${ride('bus', 'busway', 7)}
       ${still('stop', 583, 891, 197)}
       ${ride('white', 'near', 12.5)}${ride('motored', 'near', 1.5)}${ride('silver', 'near', 7)}${ride('dark', 'near', 18)}
-      ${ride('bike', 'cycle', 34)}
+      ${ride('bike', 'cycle', 34)}${walk('jogger', 'run', 56, 52, 20)}
       ${still('trees', 0, 1015, 1024)}
     </div>`;
 }

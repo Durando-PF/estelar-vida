@@ -215,10 +215,24 @@ main#screen { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 @keyframes bus-lane { -0.0% { transform: translate(113.28%, 59.11%); } 11.3% { transform: translate(99.02%, 61.39%); } 59.0% { transform: translate(38.96%, 70.83%); } 100.0% { transform: translate(-12.70%, 77.02%); } }
 @keyframes near-lane { 0.0% { transform: translate(-12.70%, 80.01%); } 29.9% { transform: translate(25.00%, 75.33%); } 56.7% { transform: translate(58.69%, 71.09%); } 86.4% { transform: translate(96.19%, 65.36%); } 100.0% { transform: translate(113.28%, 62.76%); } }
 @keyframes cycle-lane { 0.0% { transform: translate(-12.70%, 82.16%); } 24.3% { transform: translate(17.87%, 78.26%); } 44.7% { transform: translate(43.65%, 75.00%); } 60.2% { transform: translate(63.18%, 72.27%); } 78.1% { transform: translate(85.64%, 69.34%); } 100.0% { transform: translate(113.28%, 65.43%); } }
-.map.manha .traffic img, .map.manha .veh svg { filter: brightness(1.05) saturate(.92) hue-rotate(-6deg); }
-.map.noite .traffic img, .map.noite .veh svg { filter: brightness(.5) saturate(.75) hue-rotate(12deg) contrast(1.05); }
+.map.manha .traffic img, .map.manha .veh svg, .map.manha .walker i { filter: brightness(1.05) saturate(.92) hue-rotate(-6deg); }
+.map.noite .traffic img, .map.noite .veh svg, .map.noite .walker i { filter: brightness(.5) saturate(.75) hue-rotate(12deg) contrast(1.05); }
+/* people walking on the sidewalks: .walk slides along a route, .walker faces the way they go, its i shows the 4 steps */
+.walk { position: absolute; inset: 0; will-change: transform; animation: to-masp 60s linear infinite; }
+.walk.masp { animation-name: to-masp; } .walk.alf { animation-name: to-alf; } .walk.market { animation-name: to-market; } .walk.padaria { animation-name: to-padaria; } .walk.run { animation-name: cycle-lane; top: .5%; }
+.walker { position: absolute; top: 0; translate: 0 -100%; animation: face 60s step-end infinite; }
+.run .walker { animation: none; }
+.walker::before { content: ''; position: absolute; left: 8%; right: 8%; bottom: -2%; height: 7%; border-radius: 50%; background: rgba(50,30,70,.28); }
+.walker i { position: absolute; inset: 0; background-size: 400% 100%; animation: steps4 1.5s steps(4) infinite; }
+.walker.jogger i { animation-duration: .95s; }
+@keyframes face { 0% { transform: none; } 50%, 100% { transform: scaleX(-1); } }
+@keyframes steps4 { from { background-position: 0 0; } to { background-position: 133.333% 0; } }
+@keyframes to-masp { 0.0% { transform: translate(39.06%, 63.02%); } 7.5% { transform: translate(48.83%, 61.59%); } 15.0% { transform: translate(58.59%, 60.03%); } 33.7% { transform: translate(83.01%, 57.16%); } 50.0% { transform: translate(104.49%, 54.88%); } 66.3% { transform: translate(83.01%, 57.16%); } 85.0% { transform: translate(58.59%, 60.03%); } 92.5% { transform: translate(48.83%, 61.59%); } 100.0% { transform: translate(39.06%, 63.02%); } }
+@keyframes to-alf { 0.0% { transform: translate(-2.93%, 46.35%); } 13.5% { transform: translate(8.79%, 47.01%); } 26.6% { transform: translate(20.21%, 46.81%); } 37.0% { transform: translate(29.30%, 46.29%); } 50.0% { transform: translate(40.53%, 45.31%); } 63.0% { transform: translate(29.30%, 46.29%); } 73.4% { transform: translate(20.21%, 46.81%); } 86.5% { transform: translate(8.79%, 47.01%); } 100.0% { transform: translate(-2.93%, 46.35%); } }
+@keyframes to-market { 0% { transform: translate(81.05%, 20.77%); } 28% { transform: translate(88.18%, 21.88%); } 50% { transform: translate(93.75%, 22.59%); } 72% { transform: translate(88.18%, 21.88%); } 100% { transform: translate(81.05%, 20.77%); } }
+@keyframes to-padaria { 0.0% { transform: translate(5.08%, 21.48%); } 14.5% { transform: translate(10.74%, 22.27%); } 41.4% { transform: translate(21.48%, 22.98%); } 50.0% { transform: translate(24.90%, 22.85%); } 58.6% { transform: translate(21.48%, 22.98%); } 85.5% { transform: translate(10.74%, 22.27%); } 100.0% { transform: translate(5.08%, 21.48%); } }
 /* Settings → Moving traffic. The owner chose On by default, even when the device asks for less motion */
-.traffic-off .ride, .traffic-off .spin { animation-play-state: paused; }
+.traffic-off .ride, .traffic-off .spin, .traffic-off .walk, .traffic-off .walker, .traffic-off .walker i { animation-play-state: paused; }
 .pin { position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; background: var(--paper); border: 2px solid #3a2f52; border-radius: 16px; padding: 6px 10px 5px; min-width: 92px; box-shadow: 0 4px 0 rgba(0,0,0,.18); }
 .pin:active { transform: translate(-50%, -46%); box-shadow: 0 1px 0 rgba(0,0,0,.18); }
 .pin.news { border-color: var(--accent); }
