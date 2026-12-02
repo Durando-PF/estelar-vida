@@ -50,7 +50,7 @@
   ],
 
   PEOPLE: {
-    me: { name: 'Você', g: 'm', skin: '#d9a77c', hair: 'short', hairColor: '#3b2a1a', shirt: '#3a5ba0' }
+    me: { name: 'Você', g: 'm', img: 'art/people/me.webp', skin: '#d9a77c', hair: 'short', hairColor: '#3b2a1a', shirt: '#3a5ba0' }
   },
 
   HOME: {
