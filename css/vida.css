@@ -201,7 +201,8 @@ main#screen { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 @keyframes cycle-lane { 0.0% { transform: translate(-12.70%, 82.16%); } 24.3% { transform: translate(17.87%, 78.26%); } 44.7% { transform: translate(43.65%, 75.00%); } 60.2% { transform: translate(63.18%, 72.27%); } 78.1% { transform: translate(85.64%, 69.34%); } 100.0% { transform: translate(113.28%, 65.43%); } }
 .map.manha .traffic img { filter: brightness(1.05) saturate(.92) hue-rotate(-6deg); }
 .map.noite .traffic img { filter: brightness(.5) saturate(.75) hue-rotate(12deg) contrast(1.05); }
-@media (prefers-reduced-motion: reduce) { .ride { animation-play-state: paused; } }
+/* Settings → Moving traffic. The owner chose On by default, even when the device asks for less motion */
+.traffic-off .ride { animation-play-state: paused; }
 .pin { position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; background: var(--paper); border: 2px solid #3a2f52; border-radius: 16px; padding: 6px 10px 5px; min-width: 92px; box-shadow: 0 4px 0 rgba(0,0,0,.18); }
 .pin:active { transform: translate(-50%, -46%); box-shadow: 0 1px 0 rgba(0,0,0,.18); }
 .pin.news { border-color: var(--accent); }

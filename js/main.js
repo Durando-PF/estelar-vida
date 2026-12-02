@@ -1,8 +1,8 @@
 /* Estelar Vida: title screen and settings. Starts the day (step 2) or a single test shift (step 1). */
 'use strict';
 const SET_KEY = 'estelar_vida_settings';
-const SET = Object.assign({ sound: true, voice: true, playerG: 'm', slot: 'manha', motion: 'auto' }, JSON.parse(localStorage.getItem(SET_KEY) || '{}'));
-function applySettings() { SFX.on = SET.sound; TTS.on = SET.voice; localStorage.setItem(SET_KEY, JSON.stringify(SET)); }
+const SET = Object.assign({ sound: true, voice: true, playerG: 'm', slot: 'manha', motion: 'auto', traffic: true }, JSON.parse(localStorage.getItem(SET_KEY) || '{}'));
+function applySettings() { SFX.on = SET.sound; TTS.on = SET.voice; document.body.classList.toggle('traffic-off', !SET.traffic); localStorage.setItem(SET_KEY, JSON.stringify(SET)); }
 applySettings();
 
 function settings() {
@@ -14,6 +14,7 @@ function settings() {
     ${row('Voices', 'voice', [[true, 'On'], [false, 'Off']])}
     ${row('I say “thank you” as', 'playerG', [['m', 'obrigado'], ['f', 'obrigada']])}
     ${row('Intro animation', 'motion', [['auto', 'Auto'], ['full', 'Full'], ['calm', 'Calm']])}
+    ${row('Moving traffic', 'traffic', [[true, 'On'], [false, 'Off']])}
     ${row('Test shift time of day', 'slot', [['manha', 'Morning'], ['tarde', 'Afternoon'], ['noite', 'Evening']])}
     <p class="hint">${TTS.ok ? (TTS.voice ? 'Voice: ' + esc(TTS.voice.name) : 'No Portuguese voice found on this device.') : 'This browser has no text-to-speech.'}</p>
     <button class="primary wide" id="set-close">Done</button></div>`;

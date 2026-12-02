@@ -29,7 +29,7 @@ Tap **Start day 1** (or **Continue**). One day takes about 15–20 minutes:
    level (XP from right answers, new phrases, cards and work), and 🧾 the crossing fee (pay any amount at the Alfândega, never required).
 1. **Casa, 6:30.** The alarm rings; the clock in the header is always in Portuguese ("São seis e meia"). Tap it to hear it.
 2. **The map of São Paulo**: one picture (`art/map.webp`) with a building for each place; not geographic, so each name tag says
-   the district on hover and on the place screen. Buses and motoboys drive along the avenue; the evening tints it to dusk. Your room and the padaria are in
+   the district on hover and on the place screen. Buses and motoboys drive along the avenue (⚙ Moving traffic turns that off); the evening tints it to dusk. Your room and the padaria are in
    **Bela Vista**; the language school is on **Avenida Paulista**; Seu Antônio and Jú are in **Ibirapuera** park; Seu Wilson sells
    mortadella sandwiches at the **Mercadão** (Centro); Dona Keiko has a gyoza stall at the **Liberdade** street market (afternoon and
    evening); Duda paints at the **Beco do Batman** (Vila Madalena). Each place is a small round marker (dots = who is there, orange dot = something new). Point at it (desktop) or tap it once
