@@ -13,21 +13,25 @@ it says which voice it found. On Windows, add one under Settings → Time & lang
 
 ## What to test
 
-### Step 2: one day (the main test)
+### The bairro: one day on the map (the main test)
 
-Tap **Start day 1** (or **Continue**). One day takes about 10–15 minutes:
+Tap **Start day 1** (or **Continue**). One day takes about 15–20 minutes:
 
 1. **Casa, 6:30.** The alarm rings; the clock in the header is always in Portuguese ("São seis e meia"). Tap it to hear it.
-2. **Morning and afternoon.** Each slot, choose one: 🥖 **Padaria** (a shift: R$ 45 + tips) or 📚 **Escola** (a 3-minute
-   class on numbers and prices with a 6-question quiz). The planner shows how much you still need for tonight's rent.
-3. **Passing the class** gives a provisional grammar card 📇. With it, the padaria sends cash customers (you make change),
-   and the goodbye "Deu…" (telling an ordering customer their total, bigger tip) is no longer greyed out as
-   "(Requires: Números e preços)". 8 correct uses at the counter make the card permanent ★.
-4. **Evening, 19:00.** Dona Ivone knocks for the rent: R$ 95. You start with R$ 40. Pay, or ask "Posso pagar amanhã?"
-   (a small fee goes onto tomorrow's rent; never a game over).
-5. **Journal.** Every item, phrase and amount you met today, with English. Tap to hear. **Dormir** saves and starts day 2.
+2. **The map.** Four places: 🏠 **Casa**, 🥖 **Padaria**, 🌳 **Praça**, 🏫 **Escola**. Each pin shows who is there right now;
+   a **!** means someone has something new to say. Desktop: keys 1–4.
+3. **Three slots: manhã, tarde, noite.** Walking and talking are free. Working uses the slot:
+   a padaria shift (morning or afternoon, R$ 45 + tips), a side job, or a nap at home.
+4. **People teach you.** No classes. Seu Zé (padaria) teaches you to say prices and gives you the 📇 card
+   *Números e preços*; Seu Antônio (praça) teaches you to tell the time (📇 *As horas*), then asks you the time
+   whenever you meet. Using a card at the counter or with people makes it permanent ★. Talks build friendship ♥.
+5. **Side jobs (bicos).** Dona Ivone asks you to fetch her shopping (listen to her list, pick it from the shelf, R$ 15).
+   Bia at the praça pays you to hand out sarau flyers to passers-by, greeting each one right for the time of day (R$ 10 + R$ 2 a flyer).
+6. **Night.** Dona Ivone knocks for the rent: R$ 110. You start with R$ 40. A shift alone isn't enough; a shift plus a side job is.
+   Or ask "Posso pagar amanhã?": she takes what you have and the rest, plus a R$ 5 fee, goes onto tomorrow (never a game over).
+7. **Journal.** Cards, friends, and every item, phrase and amount you met today, with English. Tap to hear. **Dormir** saves and starts the next day.
 
-The question to feel: **class or shift?** Two shifts pay the rent easily. Class + one shift pays it only if the shift goes well.
+The question to feel: **does the bairro make you want to come back tomorrow?**
 
 ### Step 1: one shift on its own
 
@@ -44,10 +48,10 @@ The question to feel: **class or shift?** Two shifts pay the rent easily. Class 
 - Desktop: keys 1–4 pick a choice, Enter hands over or gives change, Space skips a pause.
 - ⚙ Settings: sound, voices, obrigado / obrigada, and the time of day for the test shift.
 
-Questions for the playtest: Did you want to play day 2? Did "class or shift?" feel like a real choice?
+Questions for the playtest: Did you want to play day 2? Was there always something you wanted to do next?
 Which customer type was most fun, which a chore? Was anything confusing, too slow or too fast?
 
-Tuning lives in the content files: rent and starting money in `content/day.js`, wage, tips and speed in `content/shift.js`.
+Tuning lives in the content files: rent, starting money and the map in `content/day.js`; people, talks and side jobs in `content/people.js`; wage, tips and speed in `content/shift.js`.
 
 The save is in the browser's localStorage (`estelar_vida_save`). "New game" keeps the old save as a backup key.
 
@@ -56,7 +60,7 @@ The save is in the browser's localStorage (`estelar_vida_save`). "New game" keep
 | Path | What it is |
 |---|---|
 | `index.html` | the page; loads the content files, then the code |
-| `content/*.js` | **all** game text and numbers (items, prices, customer lines, replies, shift rules, cards, the lesson, the day, rent, clock words). Edit these, not the code |
+| `content/*.js` | **all** game text and numbers (items, prices, customer lines, replies, shift rules, cards, people and their talks, side jobs, the map, rent, clock words). Edit these, not the code |
 | `content/REVIEW.md` | which content files still need a native speaker's review |
 | `js/numbers.js` | amounts ↔ Portuguese words ("seis e cinquenta"), reading typed answers; shared with the validator |
 | `js/core.js` | helpers, templates, agreement (o/a, um/uma, dois/duas), sound effects, text-to-speech |
@@ -64,8 +68,9 @@ The save is in the browser's localStorage (`estelar_vida_save`). "New game" keep
 | `js/clock.js` | the time in Portuguese ("São oito e meia"); shared with the validator |
 | `js/ui.js` | the talk screen shared by every place: portrait, speech bubble, one-decision panel, amount picker |
 | `js/shift.js` | the padaria shift |
-| `js/lesson.js` | a class: pages, quiz, the provisional card |
-| `js/day.js` | the day: wake, two slots, rent, journal, sleep |
+| `js/talk.js` | a conversation with someone in the bairro: lines, replies, practice, cards, job offers |
+| `js/jobs.js` | the side jobs: Dona Ivone's shopping, Bia's flyers |
+| `js/day.js` | the day: wake, the map, places, three slots, rent, journal, sleep |
 | `js/save.js` | the versioned save (unknown versions are backed up, never deleted) |
 | `js/main.js` | title screen and settings |
 | `css/vida.css` | styles, phone-first |
@@ -80,4 +85,5 @@ node tools/validate.js
 It loads the content like the browser does and checks ids, translations, template slots, genders, prices,
 that every amount from R$ 0,05 to R$ 500 reads back from its own words, that the drawer can make any change,
 that every reply's required card exists, that the clock has words for every time, that every journal phrase
-has an English gloss, and that rent vs. one shift still makes "class or shift?" a choice. It must print `Content OK`.
+has an English gloss, that places, people, talks and side jobs fit together (every card is taught by someone,
+every job is offered in a talk), and that one shift alone doesn't cover the rent but a shift plus a side job can. It must print `Content OK`.

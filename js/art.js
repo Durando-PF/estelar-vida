@@ -76,3 +76,30 @@ function classroom() {
     <rect x="200" y="140" width="80" height="10" fill="#8a5a3b"/><rect x="300" y="140" width="80" height="10" fill="#8a5a3b"/>
   </svg>`;
 }
+// the praça: trees, benches, a path, sky by time of day
+function park(slot) {
+  const sky = { manha: ['#ffd9a8', '#9fd3f0'], tarde: ['#8ec9ef', '#5aa7de'], noite: ['#1d2a4a', '#3a3f6b'] }[slot || 'manha'];
+  const tree = (x, s) => `<rect x="${x - 4}" y="${110 - 10 * s}" width="8" height="${50 + 10 * s}" fill="#6d4329"/><circle cx="${x}" cy="${100 - 12 * s}" r="${26 + 6 * s}" fill="${slot === 'noite' ? '#2f5a3a' : '#4f9a5a'}"/><circle cx="${x + 16}" cy="${110 - 12 * s}" r="${18 + 4 * s}" fill="${slot === 'noite' ? '#284d32' : '#5fae66'}"/>`;
+  return `<svg viewBox="0 0 400 200" preserveAspectRatio="xMidYMid slice" class="backdrop-svg" aria-hidden="true">
+    <defs><linearGradient id="psky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sky[1]}"/><stop offset="1" stop-color="${sky[0]}"/></linearGradient></defs>
+    <rect width="400" height="200" fill="url(#psky)"/>
+    ${slot === 'noite' ? '<circle cx="330" cy="30" r="12" fill="#f5f0d0"/>' : ''}
+    <rect x="0" y="120" width="400" height="80" fill="${slot === 'noite' ? '#35593c' : '#7cc07a'}"/>
+    <path d="M150 200 Q200 140 260 120 L300 120 Q240 150 230 200Z" fill="#e2cfa3"/>
+    ${tree(40, 1)}${tree(120, 0)}${tree(330, 1)}
+    <rect x="250" y="130" width="70" height="8" fill="#8a5a3b"/><rect x="256" y="138" width="5" height="16" fill="#555"/><rect x="310" y="138" width="5" height="16" fill="#555"/>
+    <rect x="196" y="60" width="5" height="90" fill="#444"/><circle cx="198" cy="58" r="8" fill="${slot === 'noite' ? '#ffe08a' : '#ddd'}"/>
+  </svg>`;
+}
+// the bairro map: streets and blocks; place pins are drawn on top by the game (with their names)
+function mapArt(slot) {
+  const night = slot === 'noite';
+  const g = night ? '#2c3a2e' : '#9fcf8f', st = night ? '#4a4f63' : '#e9e4d8', bl = night ? ['#3d3550', '#45405a'] : ['#f0c9a0', '#e5b9b0'];
+  const blocks = [[6, 6, 36, 34], [50, 4, 44, 26], [6, 50, 34, 44], [48, 38, 22, 18], [74, 36, 22, 20], [48, 62, 46, 32]];
+  return `<svg viewBox="0 0 100 100" preserveAspectRatio="none" class="map-svg" aria-hidden="true">
+    <rect width="100" height="100" fill="${st}"/>
+    ${blocks.map(([x, y, w, h], i) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2" fill="${i === 3 || i === 4 ? g : bl[i % 2]}"/>`).join('')}
+    <circle cx="61" cy="46" r="4" fill="${night ? '#2f5a3a' : '#5fae66'}"/><circle cx="84" cy="44" r="4" fill="${night ? '#2f5a3a' : '#5fae66'}"/>
+    <path d="M0 45 H100 M45 0 V100" stroke="${night ? '#5a5f75' : '#d6cfbf'}" stroke-width="1.2" stroke-dasharray="2 2"/>
+  </svg>`;
+}

@@ -63,9 +63,9 @@ const Shift = (() => {
 
   /* ---------- panels ---------- */
   // pick the order from the shelf into the tray
-  function shelfPanel(prompt, tray) {
+  function shelfPanel(prompt, tray, only) {
     return new Promise(res => {
-      const cats = C.items.CATS.map(c => `<h4>${esc(c.pt)}</h4><div class="shelf">${C.items.ITEMS.filter(it => it.cat === c.id).map(it =>
+      const cats = C.items.CATS.filter(c => !only || only.includes(c.id)).map(c => `<h4>${esc(c.pt)}</h4><div class="shelf">${C.items.ITEMS.filter(it => it.cat === c.id).map(it =>
         `<button class="item" data-id="${it.id}"><span class="ic">${it.icon}</span><span class="nm">${esc(it.pt)}</span></button>`).join('')}</div>`).join('');
       const p = setPanel(`<div class="trayhead"><p class="prompt">${prompt}</p><div class="tray" id="tray"></div>
         <button class="primary wide" id="deliver">Hand it over ✓</button></div><div class="shelves">${cats}</div>`, { Enter: () => deliver() });
@@ -304,5 +304,5 @@ const Shift = (() => {
     };
     frame(); run();
   }
-  return { start, planTypes, orderDiff, payWith };
+  return { start, planTypes, orderDiff, payWith, shelfPanel, makeOrder, orderPt, orderEn };
 })();

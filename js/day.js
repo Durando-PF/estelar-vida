@@ -1,42 +1,61 @@
-/* Estelar Vida: one day in the bairro (prototype step 2).
-   WAKE (home) → morning: padaria or escola → afternoon: padaria or escola → EVENING (home: rent, journal) → sleep.
-   The game saves after every step; sleeping starts the next day. */
+/* Estelar Vida: a day in the bairro.
+   WAKE (your room) → the MAP: tap a place (Casa, Padaria, Praça, Escola) → a PLACE page with the people there now.
+   Talking and walking are free; a padaria shift, a side job or a nap uses one time slot (morning, afternoon, evening).
+   After the evening (or going to bed) Dona Ivone comes for the rent → JOURNAL → sleep. Saves after every step. */
 'use strict';
 const Day = (() => {
-  const D = () => C.day;
+  const D = () => C.day, PP = () => C.people;
   const N = VIDA.num;
   let G = null, onQuit = null;
 
-  /* ---------- header: clock and money ---------- */
+  /* ---------- header ---------- */
   function setClock(h, m) {
     const w = VIDA.clockWords(h, m, h >= 18);
     $('#clock').innerHTML = `<button class="clockbtn" id="clockbtn" title="Hear the time">🕗 ${esc(w)} <small>${VIDA.clockDigits(h, m)}</small></button>`;
     $('#clockbtn').onclick = () => say(w);
+    G.now = [h, m];
     return w;
-  }
-  function hud() {
-    const c = G.cards.numeros;
-    $('#hud-day').innerHTML = `<span title="Money">💰 ${reais(G.money)}</span>${c ? `<span title="Grammar card: ${esc(cardOf('numeros').pt)} (${c.state})">📇${c.state === 'provisional' ? '<sup>' + c.uses + '/' + cardOf('numeros').uses + '</sup>' : '★'}</span>` : ''}`;
   }
   const cardOf = id => C.school.CARDS.find(c => c.id === id);
   const hasCard = id => !!G.cards[id];
+  function hud() {
+    const cards = Object.keys(G.cards).map(id => {
+      const c = G.cards[id], d = cardOf(id);
+      return `<span title="${esc(d.pt)} (${c.state})">📇${c.state === 'provisional' ? `<sup>${c.uses}/${d.uses}</sup>` : '★'}</span>`;
+    }).join('');
+    $('#hud-day').innerHTML = `<span title="Money">💰 ${reais(G.money)}</span>${cards}`;
+  }
   const due = () => D().rent + G.owed;
+  const slot = () => D().SLOTS[Math.min(G.slot, 2)];
   const me = () => Object.assign({}, D().PEOPLE.me, { g: SET.playerG });
   function store() { Save.save(G); hud(); }
-  // home, bairro and rent lines: translation is free, and their phrases go into today's journal
-  function bind() { U.hints = 99; const b = $('#b-hints'); if (b) b.textContent = ''; U.onHud = null; U.onChunk = c => { if (!G.today.chunks.includes(c)) G.today.chunks.push(c); }; }
-  function addWords(w) {
-    const T = G.today;
-    for (const k of ['items', 'chunks', 'amounts']) (w[k] || []).forEach(x => { if (!T[k].includes(x)) T[k].push(x); });
+  const word = (kind, v) => { const T = G.today[kind]; if (T && !T.includes(v)) T.push(v); };
+  // home, map and conversations: translation is free, and their phrases go into today's journal
+  function bind() { U.hints = 99; const b = $('#b-hints'); if (b) b.textContent = ''; U.onHud = null; U.onChunk = c => word('chunks', c); }
+  function useCard(id, n) {
+    const c = G.cards[id]; if (!c || !n) return;
+    c.uses += n;
+    if (c.state === 'provisional' && c.uses >= cardOf(id).uses) { c.state = 'permanent'; showToast(`📇 ${cardOf(id).pt} is now a permanent card!`); }
   }
 
-  /* ---------- the day ---------- */
+  /* ---------- people and what they have for you ---------- */
+  const here = (placeId, s) => Object.keys(PP().WHO).filter(id => PP().WHO[id].place === placeId && PP().WHO[id].when.includes(s));
+  function nextTalk(pid) {
+    const ok = t => (!t.need || ((t.need.hearts || 0) <= (G.hearts[pid] || 0) && (!t.need.card || hasCard(t.need.card))));
+    const list = PP().TALKS[pid] || [];
+    return list.find(t => !t.repeat && !G.done[t.id] && ok(t)) || list.find(t => t.repeat && ok(t)) || null;
+  }
+  const hasNews = pid => !G.talked[pid] && !!nextTalk(pid);
+  const jobsAt = (placeId, s) => Object.keys(G.jobs).filter(id => { const J = PP().JOBS[id]; return J.place === placeId && J.when.includes(s) && !G.jobsToday[id]; });
+  const hearts = pid => '❤️'.repeat(Math.min(5, G.hearts[pid] || 0)) || '🤍';
+
+  /* ---------- wake ---------- */
   function resume(g, quit) {
-    G = g; onQuit = quit; $('#hud-shift').innerHTML = ''; hud();
-    ({ wake, plan, evening, journal }[G.phase] || wake)();
+    G = g; onQuit = quit; hud();
+    ({ wake, map, place: () => place(G.at), night, journal }[G.phase] || wake)();
   }
   async function wake() {
-    G.phase = 'wake'; store();
+    G.phase = 'wake'; G.at = 'casa'; store();
     UI.frame({ place: 'Casa · Dia ' + G.day, backdrop: room('manha') }); bind();
     UI.setWho(me(), 'neutral');
     const t = setClock(...D().WAKE);
@@ -44,97 +63,149 @@ const Day = (() => {
     await UI.talk(line(D().HOME.alarm, { time: t }));
     UI.setMood('happy');
     UI.speak(line(D().HOME.wake, {}));
-    await UI.choices(G.owed ? `Rent tonight: ${reais(due())} (includes yesterday's)` : `Day ${G.day}. Rent is due tonight: ${reais(due())}`, [{ label: 'Levantar', sub: 'Get up', icon: '☀️' }]);
-    G.slot = 0; plan();
+    await UI.choices(`Day ${G.day}. Rent tonight: ${reais(due())}${G.owed ? ' (includes yesterday’s)' : ''}`, [{ label: 'Levantar', sub: 'Get up', icon: '☀️' }]);
+    G.slot = 0; map();
   }
-  async function plan() {
-    G.phase = 'plan'; store();
-    const slot = D().SLOTS[G.slot];
-    UI.frame({ place: 'Bairro', slot: slot.id }); bind();
-    UI.setWho(me(), 'happy');
-    const t = setClock(...slot.time);
-    UI.speak(line(D().HOME.plan, { time: t }));
-    const lesson = C.school.LESSONS[0], card = cardOf(lesson.card);
+
+  /* ---------- the map ---------- */
+  function map() {
+    G.phase = 'map'; store();
+    const s = slot();
+    setClock(...s.time);
+    $('#sign').textContent = 'Bairro'; $('#hud-shift').innerHTML = ''; $('#hud-day').hidden = false;
+    U.keys = {}; U.skip = null;
+    const pins = D().PLACES.map((p, i) => {
+      const who = here(p.id, s.id);
+      const news = who.some(hasNews) || jobsAt(p.id, s.id).length || (p.id === 'padaria' && (p.open || []).includes(s.id));
+      const faces = who.map(id => `<i class="face" style="background:${PP().WHO[id].look.shirt}" title="${esc(PP().WHO[id].name)}"></i>`).join('');
+      return `<button class="pin${news ? ' news' : ''}" data-id="${p.id}" style="left:${p.x}%;top:${p.y}%">
+        <span class="pin-ic">${p.icon}</span><span class="pin-name">${esc(p.pt)}</span><span class="pin-sub">${esc(p.en)}</span>
+        <span class="faces">${faces}</span>${who.some(hasNews) ? '<b class="bang">!</b>' : ''}<kbd>${i + 1}</kbd></button>`;
+    }).join('');
     const need = due() - G.money;
-    const opts = [
-      { label: D().PLACES[0].pt, icon: D().PLACES[0].icon, sub: fill(D().UI.padariaSub, { wage: C.shift.wage }) + (hasCard('numeros') ? ' · cash customers today' : '') },
-      { label: D().PLACES[1].pt, icon: D().PLACES[1].icon, sub: hasCard(lesson.card) ? D().UI.escolaDone : fill(D().UI.escolaSub, { lesson: lesson.pt, unlock: card.unlocks[0].toLowerCase() }) }
-    ];
-    const left = D().FREE_SLOTS - G.slot;
-    const c = await UI.choices(`${D().UI.planPrompt[slot.id] || 'Where to?'} <span class="need">${need > 0 ? `Rent tonight ${reais(due())}: you need ${reais(need)} more` : `Rent tonight ${reais(due())}: covered ✓`} · ${left} slot${left > 1 ? 's' : ''} left</span>`, opts);
-    G.today.did.push(c === 0 ? 'padaria' : 'escola'); store();
-    if (c === 0) shift(slot.id); else school(slot.id);
+    $('#screen').innerHTML = `<div class="mapscreen">
+      <div class="map">${mapArt(s.id)}${pins}</div>
+      <div class="mapbar"><b>${esc(s.pt)}</b> · ${esc(s.en)} · ${3 - G.slot} slot${3 - G.slot > 1 ? 's' : ''} left
+        <span class="need">${need > 0 ? `Rent tonight ${reais(due())}: you need ${reais(need)} more` : `Rent tonight ${reais(due())}: covered ✓`}</span>
+        <span class="hint">Talking is free. A shift, a side job or a nap uses the ${esc(s.en.toLowerCase())}.</span></div></div>`;
+    $('#screen').querySelectorAll('.pin').forEach(b => b.onclick = () => { sfx('tap'); place(b.dataset.id); });
+    D().PLACES.forEach((p, i) => U.keys[String(i + 1)] = () => { sfx('tap'); place(p.id); });
   }
-  function shift(slotId) {
+
+  /* ---------- a place ---------- */
+  const backdropFor = (id, s) => id === 'casa' ? room(s) : id === 'praca' ? park(s) : id === 'escola' ? classroom() : backdrop(s);
+  async function place(id) {
+    G.phase = 'place'; G.at = id; store();
+    const P = D().PLACES.find(p => p.id === id), s = slot();
+    UI.frame({ place: P.pt, backdrop: backdropFor(id, s.id) }); bind();
+    setClock(...s.time);
+    const who = here(id, s.id);
+    if (who.length) { UI.setWho(PP().WHO[who[0]], 'happy'); UI.enter(); } else UI.speak({ pt: emptyLine(id, s.id), en: emptyLineEn(id, s.id) });
+    const opts = [];
+    who.forEach(pid => {
+      const W = PP().WHO[pid];
+      opts.push({ icon: '💬', label: `Talk to ${W.name}`, sub: `${hearts(pid)}${hasNews(pid) ? ' · something new' : G.talked[pid] ? ' · talked just now' : ''}`, go: () => talk(pid) });
+    });
+    if (id === 'padaria' && (P.open || []).includes(s.id))
+      opts.push({ icon: '🥖', label: 'Work a shift', sub: `R$ ${C.shift.wage} + tips · uses the ${s.en.toLowerCase()}${hasCard('numeros') ? ' · cash customers too' : ''}`, go: shift });
+    jobsAt(id, s.id).forEach(jid => {
+      const J = PP().JOBS[jid];
+      opts.push({ icon: '💼', label: J.title, sub: `${J.sub} · uses the ${s.en.toLowerCase()}`, go: () => job(jid) });
+    });
+    if (id === 'casa' && G.slot < 2) opts.push({ icon: '😴', label: 'Take a nap', sub: `Skip the ${s.en.toLowerCase()}`, go: nap });
+    if (id === 'casa' && G.slot === 2) opts.push({ icon: '🛏️', label: 'Go to bed', sub: 'Rent, journal, sleep', go: night });
+    opts.push({ icon: '🗺️', label: 'Back to the map', go: map });
+    const c = await UI.choices(`${esc(P.pt)} · ${esc(s.en)}`, opts);
+    opts[c].go();
+  }
+  const emptyLine = (id, s) => id === 'padaria' && s === 'noite' ? 'A padaria já fechou.' : id === 'escola' ? 'A escola tá vazia agora.' : 'Não tem ninguém aqui agora.';
+  const emptyLineEn = (id, s) => id === 'padaria' && s === 'noite' ? 'The padaria has closed.' : id === 'escola' ? 'The school is empty now.' : "There's nobody here right now.";
+
+  async function talk(pid) {
+    const W = PP().WHO[pid];
+    UI.setWho(W, 'happy');
+    const t = G.talked[pid] ? null : nextTalk(pid);
+    if (!t) { await UI.talk(line(pick(PP().SMALL[pid]), {})); return place(G.at); }
+    G.talked[pid] = true;
+    await Talk.run(pid, t, {
+      slot: C.day.SLOTS[Math.min(G.slot, 2)].id, now: () => G.now, has: hasCard,
+      card: id => { if (!G.cards[id]) G.cards[id] = { state: 'provisional', uses: 0, day: G.day }; store(); },
+      useCard: id => useCard(id, 1),
+      heart: (p, n) => { G.hearts[p] = Math.min(5, (G.hearts[p] || 0) + n); },
+      job: id => { G.jobs[id] = true; },
+      word
+    });
+    if (!t.repeat) G.done[t.id] = true;
+    store();
+    place(G.at);
+  }
+
+  /* ---------- things that use a slot ---------- */
+  function shift() {
     Shift.start({
-      slot: slotId, types: hasCard('numeros') ? [1, 2, 3] : [1, 2], cards: { numeros: hasCard('numeros') }, playerG: SET.playerG,
-      doneLabel: 'Back to the bairro',
+      slot: slot().id, types: hasCard('numeros') ? [1, 2, 3] : [1, 2], cards: { numeros: hasCard('numeros') }, playerG: SET.playerG,
+      doneLabel: 'Back to the map',
       done: r => {
         G.money = Math.round((G.money + r.earned) * 100) / 100; G.today.earned += r.earned;
-        addWords(r.words);
-        const toast = useCard('numeros', (r.cardUses || {}).numeros || 0);
-        $('#hud-shift').innerHTML = '';
-        next(toast);
+        ['items', 'chunks', 'amounts'].forEach(k => (r.words[k] || []).forEach(v => word(k, v)));
+        useCard('numeros', (r.cardUses || {}).numeros || 0);
+        G.today.did.push('padaria');
+        advance();
       }
     });
   }
-  // correct uses make a provisional card permanent
-  function useCard(id, n) {
-    const c = G.cards[id]; if (!c || !n) return null;
-    c.uses += n;
-    if (c.state === 'provisional' && c.uses >= cardOf(id).uses) { c.state = 'permanent'; return `📇 ${cardOf(id).pt} is now a permanent card!`; }
-    return null;
+  async function job(jid) {
+    const J = PP().JOBS[jid];
+    G.jobsToday[jid] = true; store();
+    UI.frame({ place: D().PLACES.find(p => p.id === J.place).pt + ' · bico', backdrop: backdropFor(J.place, slot().id) }); bind();
+    setClock(...slot().time);
+    const r = await Jobs.run(jid, { slot: slot().id, word });
+    G.money = Math.round((G.money + r.earned) * 100) / 100; G.today.earned += r.earned;
+    if (r.ok) G.hearts[J.who] = Math.min(5, (G.hearts[J.who] || 0) + (J.hearts || 0));
+    G.today.did.push(jid);
+    showToast(`+ ${reais(r.earned)}${r.ok ? ` · ${PP().WHO[J.who].name} ❤️` : ''}`);
+    advance();
   }
-  function school(slotId) {
-    const lesson = C.school.LESSONS[0];
-    Lesson.start({
-      lesson, slot: slotId, hasCard: hasCard(lesson.card),
-      done: r => {
-        addWords(r.words);
-        if (r.newCard) G.cards[r.newCard] = { state: 'provisional', uses: 0, day: G.day };
-        next();
-      }
-    });
-  }
-  function next(toast) {
-    G.slot++;
-    store();
-    if (G.slot >= D().FREE_SLOTS) evening(toast); else plan().then(() => { });
-    if (toast && G.slot < D().FREE_SLOTS) showToast(toast);
-  }
-  function showToast(text) { const t = el('div', 'toast', esc(text)); document.body.appendChild(t); sfx('done'); setTimeout(() => t.remove(), 3200); }
-
-  /* ---------- evening: rent ---------- */
-  async function evening(toast) {
-    G.phase = 'evening'; store();
-    const slot = D().SLOTS[D().FREE_SLOTS];
-    UI.frame({ place: 'Casa · Dia ' + G.day, backdrop: room(slot.id) }); bind();
-    if (toast) showToast(toast);
+  async function nap() {
     UI.setWho(me(), 'happy');
-    const t = setClock(...slot.time);
-    await UI.talk(line(D().HOME.evening, { time: t }));
-    // the landlady knocks
+    await UI.talk(line(D().HOME.nap, {}));
+    advance();
+  }
+  function advance() {
+    G.slot++; G.talked = {};
+    store();
+    if (G.slot >= 3) night(true); else { showToast(`${slot().pt} · ${slot().en}`); map(); }
+  }
+
+  /* ---------- night: rent ---------- */
+  async function night(forced) {
+    G.phase = 'night'; G.at = 'casa'; G.slot = 3; store();
+    UI.frame({ place: 'Casa · Dia ' + G.day, backdrop: room('noite') }); bind();
+    UI.setWho(me(), 'happy');
+    const t = setClock(21, 0);
+    await UI.talk(line(forced ? D().HOME.night : D().HOME.evening, { time: t }));
     const R = D().RENT, rent = due(), words = N.money(N.toCents(rent));
-    UI.setWho(D().PEOPLE.landlady, 'happy'); UI.enter(); sfx('soft');
+    UI.setWho(PP().WHO.ivone, 'happy'); UI.enter(); sfx('soft');
     UI.speak(line(R.knock, { rent: words }, { rent: reais(rent) }));
-    const opts = R.replies.map(r => ({
-      label: fill(r.pt, { rent: words }),
-      disabled: r.pay && G.money < rent ? `You have ${reais(G.money)}` : null
-    }));
+    const opts = R.replies.map(r => ({ label: fill(r.pt, { rent: words }), disabled: r.pay && G.money < rent ? `You have ${reais(G.money)}` : null }));
     const c = await UI.choices(`Rent: ${reais(rent)} · you have ${reais(G.money)}`, opts);
     const r = R.replies[c];
-    if (r.chunk) U.onChunk(r.chunk);
+    if (r.chunk) word('chunks', r.chunk);
     UI.you(fill(r.pt, { rent: words }));
     if (r.pay) {
       G.money = Math.round((G.money - rent) * 100) / 100; G.owed = 0; G.today.rent = 'paid';
       sfx('coin'); store();
       await UI.talk(line(R.paid, { obrigado: thanks('f') }));
     } else {
-      G.owed = rent + D().lateFee; G.lateCount++; G.today.rent = 'late';
+      const part = Math.floor(G.money); // she takes what you have (whole reais); the rest and the fee go onto tomorrow
+      G.money = Math.round((G.money - part) * 100) / 100;
+      G.owed = Math.round((rent - part + D().lateFee) * 100) / 100; G.lateCount++; G.today.rent = 'late'; G.today.rentPart = part;
+      if (!r.polite) G.hearts.ivone = Math.max(0, (G.hearts.ivone || 0) - 1);
       UI.setMood(r.polite ? 'happy' : 'neutral'); store();
       await UI.talk(line(r.polite ? R.laterOk : R.laterCurt, { fee: N.money(N.toCents(D().lateFee)) }, { fee: reais(D().lateFee) }), 400);
+      if (part > 0) { sfx('coin'); await UI.talk(line(R.partial, { paid: N.money(N.toCents(part)) }, { paid: reais(part) }), 400); }
     }
-    G.today.amounts.includes(words) || G.today.amounts.push(words);
+    word('amounts', words);
     journal();
   }
 
@@ -148,12 +219,14 @@ const Day = (() => {
     const items = T.items.map(id => ITEM[id]).filter(Boolean);
     const sec = (title, rows) => rows.length ? `<h4>${title}</h4><div class="jlist">${rows.join('')}</div>` : '';
     const row = (pt, en, ic) => `<button class="jrow" data-say="${esc(pt)}"><span class="pt">${ic ? ic + ' ' : ''}${esc(pt)}</span><span class="en">${esc(en || '')}</span></button>`;
-    const c = G.cards.numeros;
+    const friends = Object.keys(G.hearts).filter(p => G.hearts[p] > 0).map(p => `${esc(PP().WHO[p].name)} ${hearts(p)}`).join(' · ');
+    const cards = Object.keys(G.cards).map(id => { const c = G.cards[id], d = cardOf(id); return `📇 ${esc(d.pt)}: ${c.state === 'permanent' ? 'permanent ★' : `provisional, ${Math.min(c.uses, d.uses)}/${d.uses} uses`}`; }).join('<br>');
     $('#screen').innerHTML = `<div class="journal">
       <h2>📔 Dia ${G.day}</h2>
       <div class="pay"><div><span>Morning money</span><b>${reais(T.startMoney)}</b></div><div><span>Earned</span><b>${reais(T.earned)}</b></div><div class="sum"><span>Now</span><b>${reais(G.money)}</b></div></div>
-      <p class="jnote">${T.rent === 'paid' ? '🏠 Rent paid.' : `🏠 Rent late: ${reais(G.owed)} (fee included) is added to tomorrow's rent.`}
-        ${c ? ` 📇 ${esc(cardOf('numeros').pt)}: ${c.state === 'permanent' ? 'permanent ★' : `provisional, ${Math.min(c.uses, cardOf('numeros').uses)}/${cardOf('numeros').uses} uses`}.` : ' 📇 No grammar card yet: the escola has one.'}</p>
+      <p class="jnote">${T.rent === 'paid' ? '🏠 Rent paid.' : `🏠 Rent late: ${T.rentPart ? `you paid ${reais(T.rentPart)} now; ` : ''}${reais(G.owed)} (fee included) is added to tomorrow's rent.`}</p>
+      ${cards ? `<p class="jnote">${cards}</p>` : '<p class="jnote">📇 No grammar cards yet. People in the bairro will teach you.</p>'}
+      ${friends ? `<p class="jnote">${friends}</p>` : ''}
       <p class="hint">Words and phrases you met today. Tap one to hear it.</p>
       ${sec('Coisas · Things', items.map(it => row(it.pt, it.en, it.icon)))}
       ${sec('Frases · Phrases', T.chunks.map(ch => row(ch, gl[ch])))}
@@ -168,15 +241,16 @@ const Day = (() => {
   }
   async function sleep() {
     U.keys = {};
-    UI.frame({ place: 'Casa · Dia ' + G.day, backdrop: room('noite') });
+    UI.frame({ place: 'Casa · Dia ' + G.day, backdrop: room('noite') }); bind();
     UI.setWho(me(), 'happy');
     const t = setClock(...D().SLEEP);
     G.journal.push({ day: G.day, items: G.today.items, chunks: G.today.chunks, amounts: G.today.amounts, earned: G.today.earned, rent: G.today.rent });
-    G.day++; G.phase = 'wake'; G.slot = 0; G.today = Save.blankDay(G.money);
+    G.day++; G.phase = 'wake'; G.slot = 0; G.talked = {}; G.jobsToday = {}; G.today = Save.blankDay(G.money);
     store();
     await UI.talk(line(D().HOME.sleep, { time: t }));
     sfx('done');
-    await UI.choices('Saved. Sleep well!', [{ label: `Start day ${G.day}`, icon: '☀️' }, { label: 'Back to the title screen', icon: '🏠' }]).then(c => c ? onQuit && onQuit() : wake());
+    const c = await UI.choices('Saved. Sleep well!', [{ label: `Start day ${G.day}`, icon: '☀️' }, { label: 'Back to the title screen', icon: '🏠' }]);
+    if (c) onQuit && onQuit(); else wake();
   }
   return { resume, setClock };
 })();

@@ -31,12 +31,12 @@ function title() {
   $('#screen').innerHTML = `<div class="title">
     <div class="title-art">${backdrop('manha')}</div>
     <h1>Um dia no bairro</h1>
-    <p class="lead">Gameplay prototype: one day of work, school and rent in São Paulo.</p>
+    <p class="lead">Gameplay prototype: life in a São Paulo bairro.</p>
     <ul class="howto">
-      <li>☀️ Two slots a day: work a <b>padaria shift</b> or take a <b>class</b>.</li>
-      <li>📚 The class unlocks cash customers and a new reply.</li>
-      <li>🏠 Rent is due in the evening: R$ ${C.day.rent}. You start with R$ ${C.day.startMoney}.</li>
-      <li>📔 The journal lists the words you met. Sleeping saves.</li>
+      <li>🗺️ Walk around the bairro: your room, the padaria, the praça, the escola.</li>
+      <li>💬 Talk to people. They teach you phrases and offer side jobs.</li>
+      <li>🥖 A shift, a side job or a nap uses the morning, afternoon or evening.</li>
+      <li>🏠 Rent at night: R$ ${C.day.rent}. You start with R$ ${C.day.startMoney}.</li>
     </ul>
     ${g ? `<button class="primary wide" id="cont">Continue · day ${g.day}</button><button class="ghost wide" id="newg">New game</button>`
       : '<button class="primary wide" id="newg">Start day 1</button>'}

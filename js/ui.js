@@ -1,5 +1,5 @@
 /* Estelar Vida: the shared talk screen (backdrop, portrait, speech bubble with 🔊 🐢 EN, one decision panel).
-   Used by the padaria shift, home, school and the landlady. */
+   Used by the padaria shift, every place in the bairro, conversations and side jobs. */
 'use strict';
 const U = { keys: {}, skip: null, who: null, mood: null, line: null, lineShown: false, hints: 0, hintsUsed: 0, onChunk: null, onHud: null };
 const UI = (() => {

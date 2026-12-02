@@ -1,0 +1,82 @@
+/* Estelar Vida: runs a conversation from content/people.js, one step at a time, on the talk screen.
+   Teaching happens here: a person explains a phrase, you try it once or twice, and they give you a grammar card.
+   ctx: { slot, now() → [h, m], has(card), card(id), useCard(id), heart(pid, n), job(id), word(kind, value) } */
+'use strict';
+const Talk = (() => {
+  const N = VIDA.num;
+  async function run(pid, talk, ctx) {
+    const P = C.people.WHO[pid];
+    for (const st of talk.steps) await step(st, P, pid, ctx);
+    UI.you('');
+  }
+  const cardName = id => (C.school.CARDS.find(c => c.id === id) || {}).pt || id;
+  async function react(ok, st, P, pid, ctx, right, rightEn) {
+    if (ok) { sfx('coin'); UI.setMood('happy'); if (st.hearts) ctx.heart(pid, st.hearts); }
+    else { sfx('soft'); UI.setMood('neutral'); }
+    await UI.talk(line(ok ? st.right : st.wrong, { right, obrigado: thanks(P.g) }, { right: rightEn || right }), ok ? 0 : 600);
+    UI.setMood('happy');
+  }
+  async function step(st, P, pid, ctx) {
+    if (st.say) {
+      const sl = C.day.SLOTS.find(x => x.id === ctx.slot) || C.day.SLOTS[0];
+      await UI.talk(line(st.say, { obrigado: thanks(P.g), hello: sl.hello }, { hello: sl.helloEn, helloEn: sl.helloEn }));
+      return;
+    }
+    if (st.ask) {
+      const me = { obrigado: thanks(SET.playerG) };
+      const i = await UI.choices(st.ask, st.replies.map(r => ({ label: fill(r.pt, me), sub: null, locked: r.requires && !ctx.has(r.requires) ? cardName(r.requires) : null })));
+      const r = st.replies[i];
+      UI.you(fill(r.pt, me));
+      if (r.hearts) { ctx.heart(pid, r.hearts); UI.setMood('happy'); } else UI.setMood('neutral');
+      if (r.then) for (const s of r.then) await step(s, P, pid, ctx);
+      else await UI.pause(700);
+      UI.you(''); UI.setMood('happy');
+      return;
+    }
+    if (st.amount != null) {
+      const a = await UI.amountPanel(st.prompt, st.amount);
+      UI.you(cap(N.money(a.cents)) + '.');
+      const ok = a.cents === st.amount;
+      if (ok) ctx.useCard('numeros');
+      ctx.word('amounts', N.money(st.amount));
+      await react(ok, st, P, pid, ctx, N.money(st.amount), N.digits(st.amount));
+      return;
+    }
+    if (st.pick) {
+      const opts = shuffle(st.options);
+      const i = await UI.choices(st.pick, opts.map(o => ({ label: o })));
+      UI.you(opts[i] + '.');
+      await react(opts[i] === st.answer, st, P, pid, ctx, st.answer);
+      return;
+    }
+    if (st.clockNow) {
+      const [h, m] = ctx.now(), right = VIDA.clockWords(h, m);
+      const wrong = [VIDA.clockWords(h, (m + 15) % 60), VIDA.clockWords((h + 1) % 24, m), VIDA.clockWords((h + 11) % 24, m)];
+      const opts = shuffle([right, ...[...new Set(wrong)].filter(w => w !== right).slice(0, 2)]);
+      const i = await UI.choices(st.prompt, opts.map(o => ({ label: o })));
+      UI.you(opts[i] + '.');
+      const ok = opts[i] === right;
+      if (ok) ctx.useCard('horas');
+      await react(ok, st, P, pid, ctx, right, VIDA.clockDigits(h, m));
+      return;
+    }
+    if (st.card) { ctx.card(st.card); await cardPanel(st.card); return; }
+    if (st.job) { ctx.job(st.job); const j = C.people.JOBS[st.job]; showToast(`💼 New side job: ${j.title}`); return; }
+  }
+  function cardPanel(id) {
+    const card = C.school.CARDS.find(c => c.id === id);
+    sfx('done');
+    return new Promise(res => {
+      UI.setPanel(`<div class="card-big">
+          <div class="card-top">📇 New card: <b>${esc(card.pt)}</b></div>
+          <div class="card-state">Provisional · from ${esc(card.from || '')}</div>
+          <p>${esc(card.name)}. Use it right ${card.uses} times around the bairro to make it permanent.</p>
+          <p class="hint">Unlocks:</p><ul>${card.unlocks.map(u => `<li>${esc(u)}</li>`).join('')}</ul>
+        </div><button class="primary wide" id="gotcard">Got it</button>`, { Enter: () => go() });
+      const go = () => { U.keys = {}; res(); };
+      $('#gotcard').onclick = go;
+    });
+  }
+  return { run };
+})();
+function showToast(text) { const t = el('div', 'toast', esc(text)); document.body.appendChild(t); sfx('done'); setTimeout(() => t.remove(), 3200); }

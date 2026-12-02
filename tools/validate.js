@@ -22,11 +22,11 @@ for (const s of scripts.filter(s => s.startsWith('content/') || s === 'js/number
   catch (e) { err(s, 'does not load: ' + e.message); }
 }
 const V = sandbox.VIDA || {}, C = V.content || {}, N = V.num;
-for (const k of ['items', 'numbers', 'customers', 'replies', 'shift', 'school', 'day']) if (!C[k]) err('content', `VIDA.content.${k} is missing`);
+for (const k of ['items', 'numbers', 'customers', 'replies', 'shift', 'school', 'day', 'people']) if (!C[k]) err('content', `VIDA.content.${k} is missing`);
 if (errors.length) finish();
 
 /* ---------- helpers ---------- */
-const SLOTS = ['o_item', 'esse', 'item', 'order', 'total', 'paid', 'said', 'right', 'missing', 'extra', 'obrigado', 'time', 'name', 'money', 'rent', 'fee'];
+const SLOTS = ['o_item', 'esse', 'item', 'order', 'total', 'paid', 'said', 'right', 'missing', 'extra', 'obrigado', 'time', 'name', 'money', 'rent', 'fee', 'greet', 'greetEn', 'hello', 'helloEn'];
 const TIMES = ['manha', 'tarde', 'noite'];
 function checkLine(where, l, opts) {
   opts = opts || {};
@@ -151,23 +151,6 @@ TIMES.forEach(t => checkLine(`shift.intro.${t}`, SH.intro && SH.intro[t]));
 const SC = C.school;
 uniqueIds('school.CARDS', SC.CARDS);
 SC.CARDS.forEach((c, i) => { const w = `school.CARDS[${i}] ${c.id}`; if (!c.name || !c.pt) err(w, 'needs name and pt'); if (!(c.uses > 0)) err(w, 'uses must be > 0'); });
-(SC.LESSONS || []).forEach((l, i) => {
-  const w = `school.LESSONS[${i}] ${l.id}`;
-  if (!cardIds.has(l.card)) err(w, `gives unknown card ${l.card}`);
-  if (!Array.isArray(l.pages) || !l.pages.length) err(w, 'needs pages');
-  (l.pages || []).forEach((p, j) => { if (!p.title || !p.body) err(`${w} page ${j}`, 'needs title and body'); (p.examples || []).forEach((e, k) => checkLine(`${w} page ${j} example ${k}`, e)); });
-  if (!Array.isArray(l.quiz) || l.quiz.length < 3) err(w, 'needs a quiz of 3+ questions');
-  (l.quiz || []).forEach((q, j) => {
-    const qw = `${w} quiz ${j}`;
-    if (!q.q) err(qw, 'missing q');
-    if (q.cents != null) { if (!(q.cents > 0)) err(qw, 'cents must be > 0'); else if (N.distractors(q.cents, 2).length < 2) err(qw, 'cannot make wrong choices'); }
-    else {
-      if (!Array.isArray(q.options) || q.options.length < 2) err(qw, 'needs options (or cents)');
-      else if (!q.options.includes(q.answer)) err(qw, `answer "${q.answer}" is not among the options`);
-    }
-  });
-  if (!(l.pass > 0 && l.pass <= (l.quiz || []).length)) err(w, 'pass must be between 1 and the number of questions');
-});
 
 /* ---------- day (step 2) ---------- */
 const D = C.day;
@@ -179,36 +162,110 @@ else for (let h = 0; h < 24; h++) for (let m = 0; m < 60; m += 5) {
 if (V.clockWords) for (const [h, m, want] of [[8, 30, 'São oito e meia'], [13, 0, 'É uma hora'], [12, 0, 'É meio-dia'], [19, 0, 'São sete horas da noite'], [6, 30, 'São seis e meia']])
   if (V.clockWords(h, m, h >= 18) !== want) err('day.clock', `${h}:${m} should be "${want}", got "${V.clockWords(h, m, h >= 18)}"`);
 if (!Array.isArray(D.SLOTS) || D.SLOTS.length !== 3) err('day.SLOTS', 'needs morning, afternoon, evening');
-(D.SLOTS || []).forEach((sl, i) => { if (!TIMES.includes(sl.id)) err(`day.SLOTS[${i}]`, `unknown slot ${sl.id}`); if (!Array.isArray(sl.time)) err(`day.SLOTS[${i}]`, 'needs time [h, m]'); });
-if (!(D.FREE_SLOTS >= 1 && D.FREE_SLOTS < D.SLOTS.length)) err('day.FREE_SLOTS', 'must leave the evening for home');
+(D.SLOTS || []).forEach((sl, i) => { if (!TIMES.includes(sl.id)) err(`day.SLOTS[${i}]`, `unknown slot ${sl.id}`); if (!Array.isArray(sl.time)) err(`day.SLOTS[${i}]`, 'needs time [h, m]'); if (!sl.hello || !sl.helloEn) err(`day.SLOTS[${i}]`, 'needs hello and helloEn (the greeting for this time of day)'); });
 for (const k of ['rent', 'startMoney', 'lateFee']) if (!(D[k] >= 0)) err('day.' + k, 'must be a number');
-if (D.startMoney >= D.rent) warn('day', 'start money already covers the rent: no "class or shift?" pressure');
-if (D.startMoney + C.shift.wage >= D.rent + 20) warn('day', 'one shift easily covers the rent: the class costs nothing');
-if (D.startMoney + C.shift.wage < D.rent - 15) warn('day', 'one shift can never cover the rent: taking the class always means paying late');
-for (const k of ['alarm', 'wake', 'plan', 'evening', 'sleep']) checkLine('day.HOME.' + k, D.HOME[k]);
+// money balance: one shift alone shouldn't cover the rent, a shift plus a side job should
+const bestJob = Math.max(0, ...Object.values((C.people || {}).JOBS || {}).map(j => j.pay + (j.perFlyer || 0) * (j.people || 0)));
+if (D.startMoney >= D.rent) warn('day', 'start money already covers the rent');
+if (D.startMoney + C.shift.wage >= D.rent + 10) warn('day', "one shift easily covers the rent: side jobs and choices don't matter");
+if (D.startMoney + C.shift.wage + bestJob < D.rent - 10) warn('day', 'a shift plus the best side job can never cover the rent');
+for (const k of ['alarm', 'wake', 'evening', 'night', 'nap', 'sleep']) checkLine('day.HOME.' + k, D.HOME[k]);
 for (const k of ['knock', 'paid', 'laterOk', 'laterCurt']) checkLine('day.RENT.' + k, D.RENT[k]);
+checkLine('day.RENT.partial', D.RENT.partial, { need: ['paid'] });
 uniqueIds('day.RENT.replies', D.RENT.replies);
 D.RENT.replies.forEach((r, i) => checkLine(`day.RENT.replies[${i}]`, r));
 if (!D.RENT.replies.some(r => r.pay)) err('day.RENT.replies', 'needs a reply that pays');
 if (!D.RENT.replies.some(r => r.later && r.polite)) err('day.RENT.replies', 'needs a polite "can I pay later?"');
-['me', 'landlady'].forEach(k => { if (!D.PEOPLE[k] || !D.PEOPLE[k].name) err('day.PEOPLE', `missing ${k}`); });
+['me'].forEach(k => { if (!D.PEOPLE[k] || !D.PEOPLE[k].name) err('day.PEOPLE', `missing ${k}`); });
 // every phrase the journal can list has an English gloss
 const chunks = new Set();
 const collect = o => { if (Array.isArray(o)) o.forEach(collect); else if (o && typeof o === 'object') { if (typeof o.chunk === 'string') chunks.add(o.chunk); Object.values(o).forEach(collect); } };
-collect([C.customers, C.replies, C.school, D]);
+collect([C.customers, C.replies, C.school, D, C.people]);
 chunks.forEach(ch => { if (!D.GLOSSARY[ch]) err('day.GLOSSARY', `no English for the phrase "${ch}"`); });
-// school details used by the day
-(SC.LESSONS || []).forEach((l, i) => {
-  TIMES.slice(0, D.FREE_SLOTS).forEach(t => { if (!l.hello || !l.hello[t]) err(`school.LESSONS[${i}]`, `needs a hello line for ${t}`); else checkLine(`school.LESSONS[${i}].hello.${t}`, l.hello[t]); });
-  lines(`school.LESSONS[${i}].right`, l.right); lines(`school.LESSONS[${i}].wrong`, l.wrong, { need: ['right'] });
-  checkLine(`school.LESSONS[${i}].passed`, l.passed); checkLine(`school.LESSONS[${i}].failed`, l.failed);
-  (l.quiz || []).forEach((q, j) => {
-    if (!['read', 'hear', 'change', 'phrase'].includes(q.kind)) err(`school.LESSONS[${i}] quiz ${j}`, `unknown kind ${q.kind}`);
-    if (q.kind === 'change' && q.paid - q.total !== q.cents) err(`school.LESSONS[${i}] quiz ${j}`, 'cents must be paid − total');
-  });
+// places on the map
+const placeIds = new Set();
+(D.PLACES || []).forEach((p, i) => {
+  const w = `day.PLACES[${i}] ${p.id}`;
+  if (placeIds.has(p.id)) err(w, 'duplicate id'); placeIds.add(p.id);
+  if (!p.pt || !p.en || !p.icon) err(w, 'needs pt, en and icon');
+  if (!(p.x >= 0 && p.x <= 100 && p.y >= 0 && p.y <= 100)) err(w, 'x and y must be 0–100 (% of the map)');
+  (p.open || []).forEach(t => { if (!TIMES.includes(t)) err(w, `unknown slot ${t}`); });
 });
-if (!SC.TEACHER || !SC.TEACHER.name) err('school.TEACHER', 'missing');
-if (!(SC.LESSONS || []).length) err('school.LESSONS', 'the day needs a lesson');
+if (!placeIds.has('casa')) err('day.PLACES', 'needs casa (home: naps, bed)');
+if (!placeIds.has('padaria')) err('day.PLACES', 'needs padaria (shifts)');
+
+/* ---------- people, talks, side jobs ---------- */
+const PE = C.people || {};
+{
+  const cardIdsAll = new Set(SC.CARDS.map(c => c.id)), taught = new Set(), offered = new Set(), talkIds = new Set();
+  for (const id in PE.WHO || {}) {
+    const p = PE.WHO[id], w = `people.WHO.${id}`;
+    if (!p.name || !['m', 'f'].includes(p.g)) err(w, 'needs name and g (m|f)');
+    if (!placeIds.has(p.place)) err(w, `unknown place ${p.place}`);
+    if (!Array.isArray(p.when) || !p.when.length || !p.when.every(t => TIMES.includes(t))) err(w, 'when must list time slots');
+    if (!p.look || !['skin', 'hairColor', 'shirt'].every(k => /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(p.look[k] || ''))) err(w, 'look needs skin, hairColor, shirt colours');
+    lines(`people.SMALL.${id}`, (PE.SMALL || {})[id]);
+  }
+  if (!(PE.WHO || {}).ivone) err('people.WHO', 'needs ivone (she collects the rent)');
+  const stepCheck = (w, st) => {
+    const kinds = ['say', 'ask', 'amount', 'pick', 'clockNow', 'card', 'job'].filter(k => st[k] != null);
+    if (kinds.length !== 1) return err(w, `a step needs exactly one of say/ask/amount/pick/clockNow/card/job (has ${kinds.join(', ') || 'none'})`);
+    const k = kinds[0];
+    if (k === 'say') { checkLine(w, st.say); if (/(Bom dia|Boa tarde|Boa noite)/i.test(st.say.pt)) err(w, 'a time-of-day greeting here is wrong at other times: use {hello}'); }
+    if (k === 'ask') {
+      if (!Array.isArray(st.replies) || st.replies.length < 2) err(w, 'ask needs 2+ replies');
+      (st.replies || []).forEach((r, j) => {
+        checkLine(`${w} reply ${j}`, r);
+        if (r.requires && !cardIdsAll.has(r.requires)) err(`${w} reply ${j}`, `requires unknown card ${r.requires}`);
+        (r.then || []).forEach((t, n) => stepCheck(`${w} reply ${j} then ${n}`, t));
+      });
+      if (!(st.replies || []).some(r => r.hearts > 0)) warn(w, 'no reply earns friendship');
+    }
+    if (k === 'amount' || k === 'pick' || k === 'clockNow') {
+      checkLine(w + ' right', st.right); checkLine(w + ' wrong', st.wrong, { need: ['right'] });
+      if (k !== 'pick' && !st.prompt) err(w, 'needs a prompt');
+    }
+    if (k === 'amount' && !(st.amount > 0 && N.distractors(st.amount, 2).length === 2)) err(w, 'amount must be > 0 with 2 wrong choices');
+    if (k === 'pick' && (!Array.isArray(st.options) || st.options.length < 2 || !st.options.includes(st.answer))) err(w, 'pick needs options that include the answer');
+    if (k === 'card') { if (!cardIdsAll.has(st.card)) err(w, `unknown card ${st.card}`); taught.add(st.card); }
+    if (k === 'job') { if (!(PE.JOBS || {})[st.job]) err(w, `unknown job ${st.job}`); offered.add(st.job); }
+  };
+  for (const pid in PE.TALKS || {}) {
+    if (!PE.WHO[pid]) err(`people.TALKS.${pid}`, 'no such person in WHO');
+    // the most friendship the talks before this one can give: a talk that needs more can never open
+    const maxHearts = steps => (steps || []).reduce((n, st) => n + (st.hearts || 0) + (st.replies ? Math.max(0, ...st.replies.map(r => (r.hearts || 0) + maxHearts(r.then))) : 0), 0);
+    let reachable = 0;
+    (PE.TALKS[pid] || []).forEach((t, i) => {
+      const w = `people.TALKS.${pid}[${i}] ${t.id}`;
+      if (t.need && t.need.hearts > reachable) err(w, `needs ${t.need.hearts} hearts but the talks before it give at most ${reachable}`);
+      reachable += maxHearts(t.steps);
+      if (!t.id || talkIds.has(t.id)) err(w, 'missing or duplicate id (ids are saved: never reuse one)'); talkIds.add(t.id);
+      if (t.need && t.need.card && !cardIdsAll.has(t.need.card)) err(w, `needs unknown card ${t.need.card}`);
+      if (!Array.isArray(t.steps) || !t.steps.length) err(w, 'needs steps');
+      (t.steps || []).forEach((st, j) => stepCheck(`${w} step ${j}`, st));
+    });
+  }
+  cardIdsAll.forEach(id => { if (!taught.has(id)) err('school.CARDS', `nobody teaches the card ${id}`); });
+  for (const id in PE.JOBS || {}) {
+    const J = PE.JOBS[id], w = `people.JOBS.${id}`;
+    if (!PE.WHO[J.who]) err(w, `unknown person ${J.who}`);
+    if (!placeIds.has(J.place)) err(w, `unknown place ${J.place}`);
+    if (!(J.pay > 0)) err(w, 'pay must be > 0');
+    if (!J.title || !J.sub) err(w, 'needs title and sub');
+    if (!Array.isArray(J.when) || !J.when.every(t => TIMES.includes(t))) err(w, 'when must list time slots');
+    if (!offered.has(id)) err(w, 'no talk offers this job');
+    if (J.kind === 'errand') {
+      lines(w + '.ask', J.ask, { need: ['order'] });
+      checkLine(w + '.right', J.right); checkLine(w + '.missing', J.missing, { need: ['missing'] }); checkLine(w + '.extra', J.extra, { need: ['extra'] }); checkLine(w + '.giveUp', J.giveUp);
+      (J.cats || []).forEach(c => { if (!cats.has(c)) err(w, `unknown cat ${c}`); });
+    } else if (J.kind === 'flyers') {
+      TIMES.forEach(t => { const g = (J.greetings || {})[t]; if (!g || !g.pt || !g.en || !g.part || !g.partEn) err(w, `greetings.${t} needs pt, en, part, partEn`); });
+      lines(w + '.offer', J.offer, { need: ['greet'] }); lines(w + '.curt', J.curt); lines(w + '.took', J.took);
+      lines(w + '.wrongTime', J.wrongTime, { need: ['said', 'right'] }); lines(w + '.refused', J.refused); checkLine(w + '.done', J.done);
+      if (!(J.people > 0)) err(w, 'people must be > 0');
+    } else err(w, `unknown kind ${J.kind}`);
+  }
+}
 
 finish();
 function finish() {
