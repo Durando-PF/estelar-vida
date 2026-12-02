@@ -15,7 +15,7 @@
   // the cash drawer, in reais; the customer pays with the smallest note that covers the bill (sometimes the next one up)
   notes: [2, 5, 10, 20, 50, 100],
   coins: [0.05, 0.10, 0.25, 0.50, 1],
-  boss: { name: 'Seu Zé', look: { skin: '#b07a50', hair: 'bald', hairColor: '#555', shirt: '#f4f1ea' } },
+  boss: { name: 'Seu Zé', look: { img: 'art/people/ze.webp', skin: '#b07a50', hair: 'bald', hairColor: '#555', shirt: '#f4f1ea' } },
   // the boss's verdict at the end, by share of points earned (from: lowest share for this line)
   verdict: [
     { from: 0.85, pt: 'Mandou bem demais! Amanhã tem mais.', en: 'You nailed it! More tomorrow.' },

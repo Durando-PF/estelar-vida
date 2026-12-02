@@ -80,6 +80,7 @@ The save is in the browser's localStorage (`estelar_vida_save`). "New game" keep
 | `js/numbers.js` | amounts ↔ Portuguese words ("seis e cinquenta"), reading typed answers; shared with the validator |
 | `js/core.js` | helpers, templates, agreement (o/a, um/uma, dois/duas), sound effects, text-to-speech |
 | `js/art.js` | placeholder portraits and the bairro backdrop, drawn as shapes; the map picture and its moving traffic (no text in images) |
+| `art/people/*.webp` | painted portraits (AI-generated, background cut out), set as `look.img` in `content/people.js`. Dona Keiko has none yet and keeps the shape portrait |
 | `art/map.webp` | the map picture (AI-generated, 1024×1536, no text in it). Each place's `x`/`y` in `content/day.js` is its door, in % of this picture: move them if the picture changes |
 | `js/clock.js` | the time in Portuguese ("São oito e meia"); shared with the validator |
 | `js/ui.js` | the talk screen shared by every place: portrait, speech bubble, one-decision panel, amount picker |

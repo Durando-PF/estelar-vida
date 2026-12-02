@@ -2,6 +2,7 @@
 'use strict';
 // a person's portrait. mood: happy | neutral | sad
 function portrait(p, mood) {
+  if (p.img) return `<img class="pic" src="${p.img}" alt="" draggable="false">`;   // a painted portrait (content/people.js look.img)
   const s = p.skin || '#c58c5c', hc = p.hairColor || '#222', sh = p.shirt || '#888';
   const hair = {
     short: `<path d="M58 62 Q60 30 100 30 Q140 30 142 62 Q130 46 100 46 Q70 46 58 62Z" fill="${hc}"/>`,

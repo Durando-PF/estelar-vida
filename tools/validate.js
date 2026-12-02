@@ -208,6 +208,15 @@ const distIds = new Set();
 (D.PLACES || []).forEach((a, i) => (D.PLACES || []).slice(i + 1).forEach(b => {
   if (Math.abs(a.x - b.x) < 24 && Math.abs(a.y - b.y) < 13) warn('day.PLACES', `pins ${a.id} and ${b.id} overlap on a phone`);
 }));
+// painted portraits: the file must exist (people without one get the shape portrait)
+Object.entries((C.people || {}).WHO || {}).forEach(([id, w]) => {
+  const img = w.look && w.look.img;
+  if (img && !require('fs').existsSync(require('path').join(__dirname, '..', img))) err(`people.WHO.${id}`, `missing picture ${img}`);
+});
+[['shift.boss', (C.shift || {}).boss]].forEach(([w, b]) => {
+  const img = b && b.look && b.look.img;
+  if (img && !require('fs').existsSync(require('path').join(__dirname, '..', img))) err(w, `missing picture ${img}`);
+});
 // help: the ❔ notes
 const H = C.help || {};
 for (const k of ['money', 'change', 'clock', 'greetAll', 'polite', 'bye', 'rent', 'talk']) if (typeof H[k] !== 'string' || H[k].length < 10) err('help.' + k, 'missing note');

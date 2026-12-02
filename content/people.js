@@ -21,16 +21,16 @@
    or flyers (greet passers-by politely for the time of day). */
 (window.VIDA = window.VIDA || { content: {} }).content.people = {
   WHO: {
-    ze: { name: 'Seu Zé', g: 'm', place: 'padaria', when: ['manha', 'tarde'], look: { skin: '#b07a50', hair: 'bald', hairColor: '#555', shirt: '#f4f1ea' }, rate: 0.95, pitch: 0.85 },
-    ivone: { name: 'Dona Ivone', g: 'f', place: 'casa', when: ['manha', 'noite'], look: { skin: '#a8714a', hair: 'bun', hairColor: '#cfcfcf', shirt: '#9c4f8a' }, rate: 0.9, pitch: 1.1 },
-    antonio: { name: 'Seu Antônio', g: 'm', place: 'praca', when: ['manha', 'tarde'], look: { skin: '#c58c5c', hair: 'bald', hairColor: '#ddd', shirt: '#4a6fa5' }, rate: 0.8, pitch: 0.8 },
-    bia: { name: 'Bia', g: 'f', place: 'praca', when: ['tarde', 'noite'], look: { skin: '#7a4a2c', hair: 'curly', hairColor: '#e0a03c', shirt: '#e2683c' }, rate: 1.1, pitch: 1.2 },
-    lucas: { name: 'Lucas', g: 'm', place: 'escola', when: ['manha', 'tarde'], look: { skin: '#f0d4b8', hair: 'short', hairColor: '#c9b8e8', shirt: '#3a3f6b' }, rate: 1.0, pitch: 1.05 },
-    helena: { name: 'Professora Helena', g: 'f', place: 'escola', when: ['manha'], look: { skin: '#e0b089', hair: 'long', hairColor: '#6b3a1e', shirt: '#2f7d6d' }, rate: 0.9, pitch: 1.05 },
-    wilson: { name: 'Seu Wilson', g: 'm', place: 'mercadao', when: ['manha', 'tarde'], look: { skin: '#d9a77c', hair: 'short', hairColor: '#9a9a9a', shirt: '#b8322a' }, rate: 0.95, pitch: 0.8 },
+    ze: { name: 'Seu Zé', g: 'm', place: 'padaria', when: ['manha', 'tarde'], look: { img: 'art/people/ze.webp', skin: '#b07a50', hair: 'bald', hairColor: '#555', shirt: '#f4f1ea' }, rate: 0.95, pitch: 0.85 },
+    ivone: { name: 'Dona Ivone', g: 'f', place: 'casa', when: ['manha', 'noite'], look: { img: 'art/people/ivone.webp', skin: '#a8714a', hair: 'bun', hairColor: '#cfcfcf', shirt: '#9c4f8a' }, rate: 0.9, pitch: 1.1 },
+    antonio: { name: 'Seu Antônio', g: 'm', place: 'praca', when: ['manha', 'tarde'], look: { img: 'art/people/antonio.webp', skin: '#c58c5c', hair: 'bald', hairColor: '#ddd', shirt: '#4a6fa5' }, rate: 0.8, pitch: 0.8 },
+    bia: { name: 'Bia', g: 'f', place: 'praca', when: ['tarde', 'noite'], look: { img: 'art/people/bia.webp', skin: '#7a4a2c', hair: 'curly', hairColor: '#e0a03c', shirt: '#e2683c' }, rate: 1.1, pitch: 1.2 },
+    lucas: { name: 'Lucas', g: 'm', place: 'escola', when: ['manha', 'tarde'], look: { img: 'art/people/lucas.webp', skin: '#f0d4b8', hair: 'short', hairColor: '#c9b8e8', shirt: '#3a3f6b' }, rate: 1.0, pitch: 1.05 },
+    helena: { name: 'Professora Helena', g: 'f', place: 'escola', when: ['manha'], look: { img: 'art/people/helena.webp', skin: '#e0b089', hair: 'long', hairColor: '#6b3a1e', shirt: '#2f7d6d' }, rate: 0.9, pitch: 1.05 },
+    wilson: { name: 'Seu Wilson', g: 'm', place: 'mercadao', when: ['manha', 'tarde'], look: { img: 'art/people/wilson.webp', skin: '#d9a77c', hair: 'short', hairColor: '#9a9a9a', shirt: '#b8322a' }, rate: 0.95, pitch: 0.8 },
     keiko: { name: 'Dona Keiko', g: 'f', place: 'feira', when: ['tarde', 'noite'], look: { skin: '#eac7a3', hair: 'bun', hairColor: '#3a3a3a', shirt: '#d9822b' }, rate: 0.9, pitch: 1.15 },
-    duda: { name: 'Duda', g: 'f', place: 'beco', when: ['manha', 'tarde', 'noite'], look: { skin: '#9c6644', hair: 'short', hairColor: '#7b3fa0', shirt: '#1aa68f' }, rate: 1.1, pitch: 1.2 },
-    osvaldo: { name: 'Seu Osvaldo', g: 'm', place: 'alfandega', when: ['manha', 'tarde'], look: { skin: '#c99a76', hair: 'bald', hairColor: '#777', shirt: '#5d6d7e' }, rate: 0.85, pitch: 0.75 }
+    duda: { name: 'Duda', g: 'f', place: 'beco', when: ['manha', 'tarde', 'noite'], look: { img: 'art/people/duda.webp', skin: '#9c6644', hair: 'short', hairColor: '#7b3fa0', shirt: '#1aa68f' }, rate: 1.1, pitch: 1.2 },
+    osvaldo: { name: 'Seu Osvaldo', g: 'm', place: 'alfandega', when: ['manha', 'tarde'], look: { img: 'art/people/osvaldo.webp', skin: '#c99a76', hair: 'bald', hairColor: '#777', shirt: '#5d6d7e' }, rate: 0.85, pitch: 0.75 }
   },
 
   TALKS: {
