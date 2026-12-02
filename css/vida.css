@@ -12,9 +12,11 @@ button:disabled { cursor: default; }
 #app { max-width: 520px; margin: 0 auto; height: 100dvh; display: flex; flex-direction: column; background: var(--cream); overflow: hidden; }
 
 /* header */
-#top { display: flex; align-items: center; gap: 10px; padding: 8px 10px; padding-top: max(8px, env(safe-area-inset-top)); background: #3a2f52; color: #fff; min-height: 46px; font-size: 14px; }
+#top { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding: 8px 10px; padding-top: max(8px, env(safe-area-inset-top)); background: #3a2f52; color: #fff; min-height: 46px; font-size: 14px; }
 .sign { font-weight: 800; letter-spacing: .5px; background: #c0392b; padding: 3px 9px; border-radius: 6px; white-space: nowrap; }
-.clock { font-weight: 600; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.clock { font-weight: 600; order: 9; flex: 1 0 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: -2px; }
+.clock:empty { display: none; }
+#top .sign { margin-right: auto; }
 .hud { display: flex; gap: 10px; white-space: nowrap; }
 .hud:empty { display: none; }
 #top .tool { color: #fff; font-size: 18px; padding: 4px 6px; }
@@ -142,3 +144,24 @@ main#screen { flex: 1; min-height: 0; display: flex; flex-direction: column; }
   body { padding: 16px 0; } #app { height: calc(100dvh - 32px); border-radius: 18px; }
   .scene { max-height: 320px; }
 }
+
+/* step 2: day, school, journal */
+.ghost.wide { display: block; width: 100%; margin-top: 8px; }
+.clockbtn { color: #fff; font-weight: 600; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.clockbtn small { opacity: .65; font-weight: 400; margin-left: 4px; }
+.hud sup { font-size: 10px; }
+.prompt .need { display: block; text-transform: none; letter-spacing: 0; font-weight: 600; color: var(--accent-d); margin-top: 3px; }
+.toast { position: fixed; z-index: 60; left: 50%; top: 64px; transform: translateX(-50%); background: #3a2f52; color: #fff; padding: 10px 16px; border-radius: 14px; font-weight: 700; box-shadow: 0 6px 18px rgba(0,0,0,.3); animation: pop .3s; max-width: 90vw; text-align: center; }
+.lesson-body { margin: 0 0 10px; font-size: 15.5px; }
+.examples { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 12px; }
+.example, .jrow { display: flex; flex-direction: column; align-items: flex-start; text-align: left; background: var(--paper); border: 1px solid #e2d6c2; border-radius: 10px; padding: 7px 9px; }
+.example .pt, .jrow .pt { font-weight: 700; } .example .en, .jrow .en { font-size: 13px; color: #6b5e74; }
+.big-say { font-size: 16px; padding: 6px 12px; }
+.card-big { background: linear-gradient(135deg, #fff7de, #f3e3b6); border: 2px solid #c9a227; border-radius: 16px; padding: 12px 14px; margin-bottom: 12px; animation: pop .35s; }
+.card-big p { margin: 6px 0; } .card-big ul { margin: 0; padding-left: 18px; }
+.card-top { font-size: 17px; } .card-state { font-size: 12px; text-transform: uppercase; letter-spacing: .5px; color: var(--accent-d); font-weight: 700; }
+.journal { padding: 14px 14px 20px; overflow: auto; }
+.journal h2 { margin: 0 0 6px; } .journal h4 { margin: 14px 0 6px; font-size: 13px; text-transform: uppercase; letter-spacing: .5px; color: var(--wood); }
+.jlist { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.jnote { font-size: 14px; margin: 6px 0; }
+.journal .primary { margin-top: 16px; }

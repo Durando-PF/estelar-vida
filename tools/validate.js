@@ -17,16 +17,16 @@ const warn = (where, msg) => warnings.push(`${where}: ${msg}`);
 // every content/*.js file must be loaded by index.html
 for (const f of fs.readdirSync(path.join(ROOT, 'content')).filter(f => f.endsWith('.js')))
   if (!scripts.includes('content/' + f)) err('index.html', `content/${f} is not loaded`);
-for (const s of scripts.filter(s => s.startsWith('content/') || s === 'js/numbers.js')) {
+for (const s of scripts.filter(s => s.startsWith('content/') || s === 'js/numbers.js' || s === 'js/clock.js')) {
   try { vm.runInContext(fs.readFileSync(path.join(ROOT, s), 'utf8'), sandbox, { filename: s }); }
   catch (e) { err(s, 'does not load: ' + e.message); }
 }
 const V = sandbox.VIDA || {}, C = V.content || {}, N = V.num;
-for (const k of ['items', 'numbers', 'customers', 'replies', 'shift', 'school']) if (!C[k]) err('content', `VIDA.content.${k} is missing`);
+for (const k of ['items', 'numbers', 'customers', 'replies', 'shift', 'school', 'day']) if (!C[k]) err('content', `VIDA.content.${k} is missing`);
 if (errors.length) finish();
 
 /* ---------- helpers ---------- */
-const SLOTS = ['o_item', 'esse', 'item', 'order', 'total', 'paid', 'said', 'right', 'missing', 'extra', 'obrigado', 'time', 'name', 'money', 'rent'];
+const SLOTS = ['o_item', 'esse', 'item', 'order', 'total', 'paid', 'said', 'right', 'missing', 'extra', 'obrigado', 'time', 'name', 'money', 'rent', 'fee'];
 const TIMES = ['manha', 'tarde', 'noite'];
 function checkLine(where, l, opts) {
   opts = opts || {};
@@ -145,7 +145,7 @@ const units = [...SH.notes, ...SH.coins].map(N.toCents).sort((a, b) => b - a);
 if (!units.includes(5)) err('shift.coins', 'needs a 0.05 coin so any change can be made');
 if (!SH.verdict.some(v => v.from === 0)) err('shift.verdict', 'needs a line with from: 0');
 SH.verdict.forEach((v, i) => checkLine(`shift.verdict[${i}]`, v));
-checkLine('shift.intro', SH.intro);
+TIMES.forEach(t => checkLine(`shift.intro.${t}`, SH.intro && SH.intro[t]));
 
 /* ---------- school ---------- */
 const SC = C.school;
@@ -170,16 +170,45 @@ SC.CARDS.forEach((c, i) => { const w = `school.CARDS[${i}] ${c.id}`; if (!c.name
 });
 
 /* ---------- day (step 2) ---------- */
-if (C.day) {
-  const D = C.day;
-  if (D.clock) {
-    for (let h = 0; h < 24; h++) for (const m of [0, 15, 30, 45]) {
-      try { const t = V.clockWords ? V.clockWords(h, m) : null; if (t === '') err('day.clock', `no words for ${h}:${m}`); } catch (e) { err('day.clock', `${h}:${m} throws ${e.message}`); }
-    }
-  }
-  (D.SLOTS || []).forEach((s, i) => { if (!TIMES.includes(s.id)) err(`day.SLOTS[${i}]`, `unknown slot ${s.id}`); });
-  if (D.rent != null && !(D.rent > 0)) err('day.rent', 'must be > 0');
+const D = C.day;
+if (typeof V.clockWords !== 'function') err('js/clock.js', 'clockWords is missing');
+else for (let h = 0; h < 24; h++) for (let m = 0; m < 60; m += 5) {
+  const t = V.clockWords(h, m, true);
+  if (!t || /undefined|null/.test(t)) err('day.clock', `${h}:${m} → "${t}"`);
 }
+if (V.clockWords) for (const [h, m, want] of [[8, 30, 'São oito e meia'], [13, 0, 'É uma hora'], [12, 0, 'É meio-dia'], [19, 0, 'São sete horas da noite'], [6, 30, 'São seis e meia']])
+  if (V.clockWords(h, m, h >= 18) !== want) err('day.clock', `${h}:${m} should be "${want}", got "${V.clockWords(h, m, h >= 18)}"`);
+if (!Array.isArray(D.SLOTS) || D.SLOTS.length !== 3) err('day.SLOTS', 'needs morning, afternoon, evening');
+(D.SLOTS || []).forEach((sl, i) => { if (!TIMES.includes(sl.id)) err(`day.SLOTS[${i}]`, `unknown slot ${sl.id}`); if (!Array.isArray(sl.time)) err(`day.SLOTS[${i}]`, 'needs time [h, m]'); });
+if (!(D.FREE_SLOTS >= 1 && D.FREE_SLOTS < D.SLOTS.length)) err('day.FREE_SLOTS', 'must leave the evening for home');
+for (const k of ['rent', 'startMoney', 'lateFee']) if (!(D[k] >= 0)) err('day.' + k, 'must be a number');
+if (D.startMoney >= D.rent) warn('day', 'start money already covers the rent: no "class or shift?" pressure');
+if (D.startMoney + C.shift.wage >= D.rent + 20) warn('day', 'one shift easily covers the rent: the class costs nothing');
+if (D.startMoney + C.shift.wage < D.rent - 15) warn('day', 'one shift can never cover the rent: taking the class always means paying late');
+for (const k of ['alarm', 'wake', 'plan', 'evening', 'sleep']) checkLine('day.HOME.' + k, D.HOME[k]);
+for (const k of ['knock', 'paid', 'laterOk', 'laterCurt']) checkLine('day.RENT.' + k, D.RENT[k]);
+uniqueIds('day.RENT.replies', D.RENT.replies);
+D.RENT.replies.forEach((r, i) => checkLine(`day.RENT.replies[${i}]`, r));
+if (!D.RENT.replies.some(r => r.pay)) err('day.RENT.replies', 'needs a reply that pays');
+if (!D.RENT.replies.some(r => r.later && r.polite)) err('day.RENT.replies', 'needs a polite "can I pay later?"');
+['me', 'landlady'].forEach(k => { if (!D.PEOPLE[k] || !D.PEOPLE[k].name) err('day.PEOPLE', `missing ${k}`); });
+// every phrase the journal can list has an English gloss
+const chunks = new Set();
+const collect = o => { if (Array.isArray(o)) o.forEach(collect); else if (o && typeof o === 'object') { if (typeof o.chunk === 'string') chunks.add(o.chunk); Object.values(o).forEach(collect); } };
+collect([C.customers, C.replies, C.school, D]);
+chunks.forEach(ch => { if (!D.GLOSSARY[ch]) err('day.GLOSSARY', `no English for the phrase "${ch}"`); });
+// school details used by the day
+(SC.LESSONS || []).forEach((l, i) => {
+  TIMES.slice(0, D.FREE_SLOTS).forEach(t => { if (!l.hello || !l.hello[t]) err(`school.LESSONS[${i}]`, `needs a hello line for ${t}`); else checkLine(`school.LESSONS[${i}].hello.${t}`, l.hello[t]); });
+  lines(`school.LESSONS[${i}].right`, l.right); lines(`school.LESSONS[${i}].wrong`, l.wrong, { need: ['right'] });
+  checkLine(`school.LESSONS[${i}].passed`, l.passed); checkLine(`school.LESSONS[${i}].failed`, l.failed);
+  (l.quiz || []).forEach((q, j) => {
+    if (!['read', 'hear', 'change', 'phrase'].includes(q.kind)) err(`school.LESSONS[${i}] quiz ${j}`, `unknown kind ${q.kind}`);
+    if (q.kind === 'change' && q.paid - q.total !== q.cents) err(`school.LESSONS[${i}] quiz ${j}`, 'cents must be paid − total');
+  });
+});
+if (!SC.TEACHER || !SC.TEACHER.name) err('school.TEACHER', 'missing');
+if (!(SC.LESSONS || []).length) err('school.LESSONS', 'the day needs a lesson');
 
 finish();
 function finish() {

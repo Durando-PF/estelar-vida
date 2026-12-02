@@ -1,4 +1,4 @@
-/* Estelar Vida: start screen and settings. Step 1 of the prototype: one padaria shift. */
+/* Estelar Vida: title screen and settings. Starts the day (step 2) or a single test shift (step 1). */
 'use strict';
 const SET_KEY = 'estelar_vida_settings';
 const SET = Object.assign({ sound: true, voice: true, playerG: 'm', slot: 'manha' }, JSON.parse(localStorage.getItem(SET_KEY) || '{}'));
@@ -13,7 +13,7 @@ function settings() {
     ${row('Sound effects', 'sound', [[true, 'On'], [false, 'Off']])}
     ${row('Voices', 'voice', [[true, 'On'], [false, 'Off']])}
     ${row('I say “thank you” as', 'playerG', [['m', 'obrigado'], ['f', 'obrigada']])}
-    ${row('Time of day (test)', 'slot', [['manha', 'Morning'], ['tarde', 'Afternoon'], ['noite', 'Evening']])}
+    ${row('Test shift time of day', 'slot', [['manha', 'Morning'], ['tarde', 'Afternoon'], ['noite', 'Evening']])}
     <p class="hint">${TTS.ok ? (TTS.voice ? 'Voice: ' + esc(TTS.voice.name) : 'No Portuguese voice found on this device.') : 'This browser has no text-to-speech.'}</p>
     <button class="primary wide" id="set-close">Done</button></div>`;
   s.hidden = false;
@@ -25,26 +25,32 @@ function settings() {
 $('#gear').onclick = settings;
 
 function title() {
-  $('#hud-shift').innerHTML = ''; $('#clock').textContent = ''; $('#sign').textContent = 'Estelar Vida';
+  hush(); U.keys = {}; U.skip = null;
+  $('#hud-shift').innerHTML = ''; $('#hud-day').innerHTML = ''; $('#hud-day').hidden = false; $('#clock').textContent = ''; $('#sign').textContent = 'Estelar Vida';
+  const g = Save.load();
   $('#screen').innerHTML = `<div class="title">
-    <div class="title-art">${backdrop(SET.slot)}</div>
-    <h1>Padaria</h1>
-    <p class="lead">Prototype, step 1: one shift at the counter.</p>
+    <div class="title-art">${backdrop('manha')}</div>
+    <h1>Um dia no bairro</h1>
+    <p class="lead">Gameplay prototype: one day of work, school and rent in São Paulo.</p>
     <ul class="howto">
-      <li>🏷️ Someone points at an item: <b>say the price</b>.</li>
-      <li>🧺 Someone orders: <b>pick it from the shelf</b>.</li>
-      <li>💵 Someone pays cash: <b>say the total, make change</b>.</li>
-      <li>🙂 Greet and say goodbye <b>politely</b> for bigger tips.</li>
+      <li>☀️ Two slots a day: work a <b>padaria shift</b> or take a <b>class</b>.</li>
+      <li>📚 The class unlocks cash customers and a new reply.</li>
+      <li>🏠 Rent is due in the evening: R$ ${C.day.rent}. You start with R$ ${C.day.startMoney}.</li>
+      <li>📔 The journal lists the words you met. Sleeping saves.</li>
     </ul>
-    <p class="hint">🔊 hear again · 🐢 slowly · EN translate (limited) · keys 1–4 and Enter work on desktop</p>
-    <button class="primary wide" id="go">Start the shift</button></div>`;
-  $('#go').onclick = () => { primeSpeech(); startShift(); };
+    ${g ? `<button class="primary wide" id="cont">Continue · day ${g.day}</button><button class="ghost wide" id="newg">New game</button>`
+      : '<button class="primary wide" id="newg">Start day 1</button>'}
+    <button class="linkbtn" id="quick">Just play one shift (test)</button></div>`;
+  let armed = false;
+  $('#newg').onclick = () => {
+    if (g && !armed) { armed = true; $('#newg').textContent = 'Tap again to start over (your save is kept as a backup)'; return; }
+    primeSpeech(); if (g) Save.clear(); Day.resume(Save.fresh(), title);
+  };
+  if (g) $('#cont').onclick = () => { primeSpeech(); Day.resume(g, title); };
+  $('#quick').onclick = () => { primeSpeech(); quickShift(); };
 }
 function primeSpeech() { try { if (TTS.ok) { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } } catch (e) { } }
-function startShift() {
-  Shift.start({
-    slot: SET.slot, types: [1, 2, 3], cards: { numeros: true }, playerG: SET.playerG,
-    doneLabel: 'Back to the start', done: () => title()
-  });
+function quickShift() {
+  Shift.start({ slot: SET.slot, types: [1, 2, 3], cards: { numeros: true }, playerG: SET.playerG, doneLabel: 'Back to the title screen', done: () => title() });
 }
 title();

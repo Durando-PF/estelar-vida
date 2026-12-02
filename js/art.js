@@ -50,3 +50,29 @@ function backdrop(slot) {
     <rect x="0" y="0" width="14" height="200" fill="#e9e2d0"/><rect x="386" y="0" width="14" height="200" fill="#e9e2d0"/>
   </svg>`;
 }
+// the rented room: wall, window onto the bairro sky, bed, little table
+function room(slot) {
+  const sky = { manha: '#ffd9a8', tarde: '#8ec9ef', noite: '#1d2a4a' }[slot || 'manha'];
+  return `<svg viewBox="0 0 400 200" preserveAspectRatio="xMidYMid slice" class="backdrop-svg" aria-hidden="true">
+    <rect width="400" height="200" fill="#e8d9b5"/>
+    ${Array.from({ length: 10 }, (_, i) => `<rect x="${i * 40 + 18}" y="0" width="4" height="150" fill="#dccba2"/>`).join('')}
+    <rect x="240" y="26" width="120" height="84" fill="${sky}" stroke="#7a5a3a" stroke-width="6"/>
+    <path d="M300 26 V110 M240 68 H360" stroke="#7a5a3a" stroke-width="4"/>
+    ${slot === 'noite' ? '<circle cx="330" cy="48" r="9" fill="#f5f0d0"/>' : '<rect x="252" y="80" width="30" height="30" fill="#c97b8e"/><rect x="286" y="70" width="40" height="40" fill="#9bb0a5"/>'}
+    <rect x="0" y="150" width="400" height="50" fill="#a8744a"/>
+    <rect x="190" y="118" width="190" height="40" rx="6" fill="#5b7fb8"/><rect x="190" y="110" width="50" height="16" rx="6" fill="#f4f1ea"/>
+    <rect x="30" y="112" width="60" height="8" fill="#7a5a3a"/><rect x="36" y="120" width="6" height="34" fill="#7a5a3a"/><rect x="78" y="120" width="6" height="34" fill="#7a5a3a"/>
+    <circle cx="60" cy="104" r="7" fill="#e07a3c"/>
+  </svg>`;
+}
+// the classroom: chalkboard (nothing written on it: the game draws any text), desks
+function classroom() {
+  return `<svg viewBox="0 0 400 200" preserveAspectRatio="xMidYMid slice" class="backdrop-svg" aria-hidden="true">
+    <rect width="400" height="200" fill="#d8e4d0"/>
+    <rect x="150" y="20" width="230" height="100" rx="4" fill="#2f5d46" stroke="#8a5a3b" stroke-width="8"/>
+    <path d="M180 60 q20 -12 40 0 t40 0" stroke="#e8f0e8" stroke-width="2" fill="none" opacity=".5"/>
+    <rect x="0" y="150" width="400" height="50" fill="#b08a62"/>
+    <rect x="20" y="40" width="70" height="60" fill="#9fd3f0" stroke="#fff" stroke-width="5"/>
+    <rect x="200" y="140" width="80" height="10" fill="#8a5a3b"/><rect x="300" y="140" width="80" height="10" fill="#8a5a3b"/>
+  </svg>`;
+}

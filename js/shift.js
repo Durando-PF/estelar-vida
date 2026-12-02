@@ -32,65 +32,17 @@ const Shift = (() => {
 
   /* ---------- frame ---------- */
   function frame() {
-    $('#sign').textContent = 'Padaria';
-    const scr = $('#screen');
-    scr.innerHTML = `<div class="counter">
-      <div class="scene" id="scene">
-        <div class="backdrop">${backdrop(S.slot)}</div>
-        <div class="who" id="who"><div class="portrait" id="portrait"></div><div class="who-name" id="who-name"></div>
-          <div class="patience" id="patience" hidden><i></i></div></div>
-        <div class="bubble" id="bubble" hidden><p class="pt" id="b-pt"></p><p class="en" id="b-en" hidden></p>
-          <div class="bubble-tools"><button class="tool" id="b-say" title="Hear it again" aria-label="Hear it again">🔊</button>
-          <button class="tool" id="b-slow" title="Slowly" aria-label="Hear it slowly">🐢</button>
-          <button class="tool" id="b-tr" title="Translate">EN <span id="b-hints"></span></button></div></div>
-        <div class="you" id="you" hidden></div>
-        <div class="strip" id="strip"></div>
-        <div class="tapnext" id="tapnext" hidden>tap ▸</div>
-      </div>
-      <div class="panel" id="panel"></div>
-    </div>`;
-    $('#b-say').onclick = () => S.line && say(S.line.pt, S.who);
-    $('#b-slow').onclick = () => S.line && say(S.line.pt, S.who, true);
-    $('#b-tr').onclick = translate;
-    $('#scene').addEventListener('click', e => { if (S.skip && !e.target.closest('button')) S.skip(); });
+    UI.frame({ place: 'Padaria', slot: S.slot, hideDay: true });
+    U.hints = CFG().translateHints; U.hintsUsed = 0;
+    U.onChunk = c => S.words.chunks.add(c); U.onHud = hud;
     hud();
   }
   function hud() {
     const h = $('#hud-shift');
     if (h) h.innerHTML = `<span title="Customer">👤 ${Math.min(S.i + 1, S.n)}/${S.n}</span><span title="Tips this shift">🪙 ${reais(S.tips)}</span>`;
-    const b = $('#b-hints'); if (b) b.textContent = S.hints;
+    const b = $('#b-hints'); if (b) b.textContent = U.hints;
   }
-  function setWho(p, mood) {
-    S.who = p; S.mood = mood;
-    $('#portrait').innerHTML = portrait(p.look || p, mood);
-    $('#who-name').textContent = p.name;
-  }
-  const setMood = m => { if (S.mood !== m && S.who) setWho(S.who, m); };
-  function speak(l) {
-    S.line = l; S.lineShown = false;
-    const b = $('#bubble'); b.hidden = false; b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop');
-    $('#b-pt').textContent = l.pt; $('#b-en').textContent = l.en; $('#b-en').hidden = true;
-    $('#b-tr').disabled = S.hints <= 0;
-    if (l.chunk) S.words.chunks.add(l.chunk);
-    say(l.pt, S.who);
-  }
-  function translate() {
-    if (!S.line) return;
-    const en = $('#b-en');
-    if (!en.hidden) { en.hidden = true; return; }
-    if (!S.lineShown) { if (S.hints <= 0) return; S.hints--; S.lineShown = true; S.hintsUsed++; }
-    en.hidden = false; hud();
-  }
-  function you(text) { const y = $('#you'); y.textContent = text; y.hidden = !text; y.classList.remove('pop'); void y.offsetWidth; y.classList.add('pop'); }
-  // wait a moment (longer for longer lines); a tap on the scene skips
-  function pause(ms) {
-    return new Promise(res => {
-      const tn = $('#tapnext'); tn.hidden = false; $('#panel').classList.add('wait');
-      const done = () => { clearTimeout(t); S.skip = null; tn.hidden = true; res(); };
-      const t = setTimeout(done, ms); S.skip = done;
-    });
-  }
-  const readMs = l => 1200 + Math.min(3200, (l && l.pt ? l.pt.length : 20) * 45);
+  const { setWho, setMood, speak, you, pause, readMs, setPanel, choices, amountPanel } = UI;
 
   /* ---------- patience (never ends a customer; only the tip and the face) ---------- */
   function timerStart(type) {
@@ -109,38 +61,7 @@ const Shift = (() => {
   }
   function timerStop() { cancelAnimationFrame(S.raf); $('#patience').hidden = true; return (performance.now() - S.t0) / 1000; }
 
-  /* ---------- panels: each resolves with the player's one decision ---------- */
-  function setPanel(html, keys) { const p = $('#panel'); p.classList.remove('wait'); p.innerHTML = html; p.scrollTop = 0; S.keys = keys || {}; return p; }
-  function choices(prompt, opts) {
-    return new Promise(res => {
-      const p = setPanel(`<p class="prompt">${prompt}</p><div class="choices">${opts.map((o, i) =>
-        `<button class="choice${o.locked ? ' locked' : ''}${o.bonus ? ' bonus' : ''}" data-i="${i}" ${o.locked ? 'disabled' : ''}>
-          <span class="k">${i + 1}</span><span class="t">${esc(o.label)}${o.locked ? `<small>(Requires: ${esc(o.locked)})</small>` : ''}</span></button>`).join('')}</div>`);
-      const go = i => { if (opts[i] && !opts[i].locked) { sfx('tap'); S.keys = {}; res(i); } };
-      p.querySelectorAll('.choice').forEach(b => b.onclick = () => go(+b.dataset.i));
-      opts.forEach((o, i) => S.keys[String(i + 1)] = () => go(i));
-    });
-  }
-  // say an amount: 3 spoken-form choices or type it
-  function amountPanel(prompt, right) {
-    return new Promise(res => {
-      const opts = shuffle([right, ...N.distractors(right, 2)]);
-      const p = setPanel(`<p class="prompt">${prompt}</p>
-        <div class="choices">${opts.map((c, i) => `<button class="choice" data-c="${c}"><span class="k">${i + 1}</span><span class="t">${cap(N.money(c))}</span></button>`).join('')}</div>
-        <button class="linkbtn" id="typeit">⌨ Type it instead</button>
-        <form class="typeform" id="typeform" hidden><input id="typed" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="e.g. seis e cinquenta"><button class="primary">OK</button></form>
-        <p class="hint" id="typehint" hidden></p>`);
-      const done = (c, typed) => { S.keys = {}; sfx('tap'); res({ cents: c, typed }); };
-      p.querySelectorAll('.choice').forEach((b, i) => { b.onclick = () => done(+b.dataset.c, false); S.keys[String(i + 1)] = () => done(+b.dataset.c, false); });
-      $('#typeit').onclick = () => { $('#typeform').hidden = false; $('#typeit').hidden = true; S.keys = {}; $('#typed').focus(); };
-      $('#typeform').onsubmit = e => {
-        e.preventDefault();
-        const v = N.parse($('#typed').value);
-        if (v == null) { const h = $('#typehint'); h.hidden = false; h.textContent = 'Not a price I can read. Try words like "seis e cinquenta" or "doze reais".'; return; }
-        done(v, true);
-      };
-    });
-  }
+  /* ---------- panels ---------- */
   // pick the order from the shelf into the tray
   function shelfPanel(prompt, tray) {
     return new Promise(res => {
@@ -159,7 +80,7 @@ const Shift = (() => {
         tray[b.dataset.id] = (tray[b.dataset.id] || 0) + 1; sfx('tap');
         b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump'); draw();
       });
-      const deliver = () => { if (!Object.values(tray).some(q => q > 0)) return; S.keys = {}; res(tray); };
+      const deliver = () => { if (!Object.values(tray).some(q => q > 0)) return; U.keys = {}; res(tray); };
       $('#deliver').onclick = deliver;
       draw();
     });
@@ -187,7 +108,7 @@ const Shift = (() => {
       };
       p.querySelectorAll('.drawer .money').forEach(b => b.onclick = () => { pile.push(pieces[+b.dataset.i]); sfx('coin'); draw(true); });
       $('#clear').onclick = () => { pile.length = 0; draw(); };
-      const give = () => { if (!total()) return; S.keys = {}; res(total()); };
+      const give = () => { if (!total()) return; U.keys = {}; res(total()); };
       $('#give').onclick = give;
       draw();
     });
@@ -209,7 +130,7 @@ const Shift = (() => {
     const R = { name: person.name, type, right: 0, polite: [0, 0], fast: false, bonus: false, tip: 0 };
     S.rec = R;
     setWho(person, 'happy'); stripClear(); you('');
-    const who = $('#who'); who.classList.remove('enter'); void who.offsetWidth; who.classList.add('enter');
+    UI.enter();
     sfx('bell'); await wait(450);
 
     // 1. hello
@@ -287,7 +208,7 @@ const Shift = (() => {
     const happy = R.right === 1 && R.fast && R.polite[0] === 2;
     const bl = line(pick(CU().REACT[happy ? 'byeHappy' : 'bye']), P(person)); speak(bl);
     const bi = await choices('Say goodbye', bOpts.map(r => ({
-      label: fill(r.pt, { obrigado: thanks(S.playerG), total: N.money(total) }), bonus: r.bonus,
+      label: fill(r.pt, { obrigado: thanks(S.playerG), total: r.requires && !S.cards[r.requires] ? '…' : N.money(total) }), bonus: r.bonus,
       locked: r.requires && !S.cards[r.requires] ? cardName(r.requires) : null
     })));
     const b = bOpts[bi]; R.polite[1] = b.polite; if (b.chunk) S.words.chunks.add(b.chunk);
@@ -338,7 +259,7 @@ const Shift = (() => {
   /* ---------- start / end ---------- */
   async function run() {
     setWho(Object.assign({ name: CFG().boss.name, rate: 0.95, pitch: 0.85 }, CFG().boss.look), 'happy');
-    speak(line(CFG().intro, {}));
+    speak(line(CFG().intro[S.slot] || CFG().intro.manha, {}));
     await choices('Ready?', [{ label: 'Open the counter' }]);
     $('#bubble').hidden = true;
     const people = shuffle(CU().PEOPLE), types = planTypes(S.n, S.types);
@@ -356,7 +277,7 @@ const Shift = (() => {
     const v = CFG().verdict.find(x => share >= x.from);
     const result = {
       wage: CFG().wage, tips: Math.round(S.tips * 100) / 100, earned: Math.round((CFG().wage + S.tips) * 100) / 100,
-      share, log, hintsUsed: S.hintsUsed, cardUses: S.cardUses,
+      share, log, hintsUsed: U.hintsUsed, cardUses: S.cardUses,
       words: { items: [...S.words.items], chunks: [...S.words.chunks], amounts: [...S.words.amounts] }
     };
     const typeIc = { 1: '🏷️', 2: '🧺', 3: '💵' };
@@ -369,24 +290,19 @@ const Shift = (() => {
       ${log.map(r => `<tr><td>${typeIc[r.type]}</td><td>${esc(r.name)}</td><td>${r.right === 1 ? '⭐' : r.right ? '✨' : '·'}</td>
         <td>${r.polite[0] + r.polite[1] >= 4 ? '😊' : r.polite[0] + r.polite[1] >= 2 ? '🙂' : '·'}</td><td>${r.fast ? '⚡' : '·'}</td><td>${reais(r.tip)}</td></tr>`).join('')}</table>
       <div class="pay"><div><span>Wage</span><b>${reais(result.wage)}</b></div><div><span>Tips</span><b>${reais(result.tips)}</b></div><div class="sum"><span>Earned</span><b>${reais(result.earned)}</b></div></div>
-      <p class="hint">${result.words.items.length} items and ${result.words.chunks.length} phrases met · ${S.hintsUsed} translations used</p>
+      <p class="hint">${result.words.items.length} items and ${result.words.chunks.length} phrases met · ${U.hintsUsed} translations used</p>
       <button class="primary wide" id="sum-next">${esc(S.opts.doneLabel || 'Continue')}</button></div>`;
     sfx('done');
-    S.keys = { Enter: () => $('#sum-next').click() };
-    $('#sum-next').onclick = () => { S.keys = {}; S.opts.done && S.opts.done(result); };
+    U.keys = { Enter: () => $('#sum-next').click() };
+    $('#sum-next').onclick = () => { U.keys = {}; S.opts.done && S.opts.done(result); };
   }
   function start(opts) {
     S = {
       opts, slot: opts.slot || 'manha', types: opts.types || [1, 2, 3], cards: opts.cards || {}, playerG: opts.playerG || 'm',
-      n: opts.customers || CFG().customers, i: 0, hints: CFG().translateHints, hintsUsed: 0, tips: 0, log: [], cardUses: {},
-      words: { items: new Set(), chunks: new Set(), amounts: new Set() }, keys: {}
+      n: opts.customers || CFG().customers, i: 0, tips: 0, log: [], cardUses: {},
+      words: { items: new Set(), chunks: new Set(), amounts: new Set() }, 
     };
     frame(); run();
   }
-  addEventListener('keydown', e => {
-    if (!S || !S.keys || e.target.tagName === 'INPUT') return;
-    const f = S.keys[e.key]; if (f) { e.preventDefault(); f(); }
-    else if ((e.key === ' ' || e.key === 'Enter') && S.skip) { e.preventDefault(); S.skip(); }
-  });
   return { start, planTypes, orderDiff, payWith };
 })();

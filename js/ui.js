@@ -1,0 +1,113 @@
+/* Estelar Vida: the shared talk screen (backdrop, portrait, speech bubble with 🔊 🐢 EN, one decision panel).
+   Used by the padaria shift, home, school and the landlady. */
+'use strict';
+const U = { keys: {}, skip: null, who: null, mood: null, line: null, lineShown: false, hints: 0, hintsUsed: 0, onChunk: null, onHud: null };
+const UI = (() => {
+  // draw the scene. place: the sign text in the header (drawn by the game, not baked into art)
+  function frame(o) {
+    $('#sign').textContent = o.place || '';
+    $('#screen').innerHTML = `<div class="counter ${o.cls || ''}">
+      <div class="scene" id="scene">
+        <div class="backdrop">${o.backdrop || backdrop(o.slot)}</div>
+        <div class="who" id="who"><div class="portrait" id="portrait"></div><div class="who-name" id="who-name"></div>
+          <div class="patience" id="patience" hidden><i></i></div></div>
+        <div class="bubble" id="bubble" hidden><p class="pt" id="b-pt"></p><p class="en" id="b-en" hidden></p>
+          <div class="bubble-tools"><button class="tool" id="b-say" title="Hear it again" aria-label="Hear it again">🔊</button>
+          <button class="tool" id="b-slow" title="Slowly" aria-label="Hear it slowly">🐢</button>
+          <button class="tool" id="b-tr" title="Translate">EN <span id="b-hints"></span></button></div></div>
+        <div class="you" id="you" hidden></div>
+        <div class="strip" id="strip"></div>
+        <div class="tapnext" id="tapnext" hidden>tap ▸</div>
+      </div>
+      <div class="panel" id="panel"></div>
+    </div>`;
+    $('#b-say').onclick = () => U.line && say(U.line.pt, U.who);
+    $('#b-slow').onclick = () => U.line && say(U.line.pt, U.who, true);
+    $('#b-tr').onclick = translate;
+    $('#scene').addEventListener('click', e => { if (U.skip && !e.target.closest('button')) U.skip(); });
+    U.keys = {}; U.skip = null; U.who = null; U.line = null; U.onHud = null; U.onChunk = null;
+    $('#hud-shift').innerHTML = ''; $('#hud-day').hidden = !!o.hideDay;
+    hints();
+  }
+  function hints() { const b = $('#b-hints'); if (b) b.textContent = U.hints >= 99 ? '' : U.hints; if (U.onHud) U.onHud(); }
+  function setWho(p, mood) {
+    U.who = p; U.mood = mood;
+    $('#portrait').innerHTML = portrait(p.look || p, mood);
+    $('#who-name').textContent = p.name;
+    const w = $('#who'); w.hidden = false;
+  }
+  const setMood = m => { if (U.mood !== m && U.who) setWho(U.who, m); };
+  const enter = () => { const w = $('#who'); w.classList.remove('enter'); void w.offsetWidth; w.classList.add('enter'); };
+  function speak(l) {
+    U.line = l; U.lineShown = false;
+    const b = $('#bubble'); b.hidden = false; b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop');
+    $('#b-pt').textContent = l.pt; $('#b-en').textContent = l.en; $('#b-en').hidden = true;
+    $('#b-tr').disabled = U.hints <= 0;
+    if (l.chunk && U.onChunk) U.onChunk(l.chunk);
+    say(l.pt, U.who);
+  }
+  function translate() {
+    if (!U.line) return;
+    const en = $('#b-en');
+    if (!en.hidden) { en.hidden = true; return; }
+    if (!U.lineShown) { if (U.hints <= 0) return; U.hints--; U.lineShown = true; U.hintsUsed++; }
+    en.hidden = false; hints();
+  }
+  function you(text) { const y = $('#you'); y.textContent = text; y.hidden = !text; y.classList.remove('pop'); void y.offsetWidth; y.classList.add('pop'); }
+  // wait a moment (longer for longer lines); a tap on the scene, Space or Enter skips
+  function pause(ms) {
+    return new Promise(res => {
+      const tn = $('#tapnext'); tn.hidden = false; $('#panel').classList.add('wait');
+      const done = () => { clearTimeout(t); U.skip = null; tn.hidden = true; res(); };
+      const t = setTimeout(done, ms); U.skip = done;
+    });
+  }
+  const readMs = l => 1200 + Math.min(3200, (l && l.pt ? l.pt.length : 20) * 45);
+  // say a line and wait while it's read
+  async function talk(l, extra) { speak(l); await pause(readMs(l) + (extra || 0)); }
+
+  /* ---------- panels: each resolves with the player's one decision ---------- */
+  function setPanel(html, keys) { const p = $('#panel'); p.classList.remove('wait'); p.innerHTML = html; p.scrollTop = 0; U.keys = keys || {}; return p; }
+  // opts: [{label, sub, locked: 'card name', bonus, disabled: 'why'}]
+  function choices(prompt, opts) {
+    return new Promise(res => {
+      const p = setPanel(`<p class="prompt">${prompt}</p><div class="choices">${opts.map((o, i) => {
+        const off = o.locked || o.disabled;
+        return `<button class="choice${off ? ' locked' : ''}${o.bonus ? ' bonus' : ''}" data-i="${i}" ${off ? 'disabled' : ''}>
+          <span class="k">${o.icon || i + 1}</span><span class="t">${esc(o.label)}${o.sub ? `<small>${esc(o.sub)}</small>` : ''}${o.locked ? `<small>(Requires: ${esc(o.locked)})</small>` : ''}${o.disabled ? `<small>${esc(o.disabled)}</small>` : ''}</span></button>`;
+      }).join('')}</div>`);
+      const go = i => { if (opts[i] && !opts[i].locked && !opts[i].disabled) { sfx('tap'); U.keys = {}; res(i); } };
+      p.querySelectorAll('.choice').forEach(b => b.onclick = () => go(+b.dataset.i));
+      opts.forEach((o, i) => U.keys[String(i + 1)] = () => go(i));
+    });
+  }
+  // say an amount: 3 choices (words, or prices in digits with show:'digits') or type it in words
+  function amountPanel(prompt, right, show) {
+    const N = VIDA.num;
+    return new Promise(res => {
+      const opts = shuffle([right, ...N.distractors(right, 2)]);
+      const label = c => show === 'digits' ? N.digits(c) : cap(N.money(c));
+      const p = setPanel(`<p class="prompt">${prompt}</p>
+        <div class="choices">${opts.map((c, i) => `<button class="choice" data-c="${c}"><span class="k">${i + 1}</span><span class="t">${label(c)}</span></button>`).join('')}</div>
+        ${show === 'digits' ? '' : `<button class="linkbtn" id="typeit">⌨ Type it instead</button>
+        <form class="typeform" id="typeform" hidden><input id="typed" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="e.g. seis e cinquenta"><button class="primary">OK</button></form>
+        <p class="hint" id="typehint" hidden></p>`}`);
+      const done = (c, typed) => { U.keys = {}; sfx('tap'); res({ cents: c, typed }); };
+      p.querySelectorAll('.choice').forEach((b, i) => { b.onclick = () => done(+b.dataset.c, false); U.keys[String(i + 1)] = () => done(+b.dataset.c, false); });
+      if (show === 'digits') return;
+      $('#typeit').onclick = () => { $('#typeform').hidden = false; $('#typeit').hidden = true; U.keys = {}; $('#typed').focus(); };
+      $('#typeform').onsubmit = e => {
+        e.preventDefault();
+        const v = N.parse($('#typed').value);
+        if (v == null) { const h = $('#typehint'); h.hidden = false; h.textContent = 'Not a price I can read. Try words like "seis e cinquenta" or "doze reais".'; return; }
+        done(v, true);
+      };
+    });
+  }
+  addEventListener('keydown', e => {
+    if (e.target.tagName === 'INPUT' || !$('#settings').hidden) return;
+    const f = U.keys[e.key]; if (f) { e.preventDefault(); f(); }
+    else if ((e.key === ' ' || e.key === 'Enter') && U.skip) { e.preventDefault(); U.skip(); }
+  });
+  return { frame, hints, setWho, setMood, enter, speak, translate, you, pause, readMs, talk, setPanel, choices, amountPanel };
+})();

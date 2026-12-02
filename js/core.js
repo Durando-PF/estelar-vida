@@ -13,12 +13,12 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 const reais = r => 'R$ ' + r.toFixed(2).replace('.', ',');
 
 /* ---------- templates ---------- */
-// fill "{slot}" from an object; a slot at the start of a sentence gets a capital letter
+// fill "{slot}" from an object; a slot that starts a sentence gets a capital letter
 function fill(tpl, slots) {
-  return tpl.replace(/\{(\w+)\}/g, (m, k, i) => {
+  return tpl.replace(/\{(\w+)\}/g, (m, k, i, all) => {
     const v = slots[k];
     if (v == null) return m;
-    return i === 0 ? cap(String(v)) : String(v);
+    return i === 0 || /[.!?]\s+$/.test(all.slice(0, i)) ? cap(String(v)) : String(v);
   });
 }
 // {pt, en} line + slots → {pt, en}

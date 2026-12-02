@@ -23,5 +23,10 @@
     { from: 0.3, pt: 'Foi corrido, né? Amanhã melhora.', en: 'Hectic, huh? Tomorrow will be better.' },
     { from: 0, pt: 'Calma, todo mundo começa assim.', en: 'Easy, everyone starts like this.' }
   ],
-  intro: { pt: 'Bom dia! O balcão é seu. Atende o pessoal com calma, tá?', en: "Morning! The counter's yours. Take care of folks calmly, OK?" }
+  // the boss opens the shift, by time of day
+  intro: {
+    manha: { pt: 'Bom dia! O balcão é seu. Atende o pessoal com calma, tá?', en: "Morning! The counter's yours. Take care of folks calmly, OK?" },
+    tarde: { pt: 'Boa tarde! Depois do almoço enche. Vai com calma, tá?', en: 'Good afternoon! It gets busy after lunch. Take it easy, OK?' },
+    noite: { pt: 'Boa noite! Último turno, o pessoal tá voltando do trabalho.', en: 'Good evening! Last shift, folks are coming home from work.' }
+  }
 };
