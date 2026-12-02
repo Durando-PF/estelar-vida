@@ -82,7 +82,7 @@
         { who: 'me', pt: 'Todo mundo fala do sarau do Ibirapuera. Será que eu tenho coragem de ler alguma coisa lá?', en: "Everyone talks about the sarau in Ibirapuera. Would I dare to read something there?", chunk: 'Será que…?' }
       ],
       goals: [
-        { id: 'bia', text: 'Become good friends with Bia (❤️❤️❤️)', when: { hearts: { bia: 3 } } },
+        { id: 'bia', text: 'Become good friends with Jú (❤️❤️❤️)', when: { hearts: { bia: 3 } } },
         { id: 'level', text: 'Reach Portuguese level 3', when: { level: 3 } },
         { id: 'convite', text: 'Get invited to read at the sarau', when: { flag: 'convite' } },
         { id: 'sarau', text: 'Read your poem at the sarau (Ibirapuera, evening)', when: { flag: 'sarau' } }

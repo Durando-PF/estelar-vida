@@ -20,14 +20,14 @@ Tap **Start day 1** (or **Continue**). One day takes about 15–20 minutes:
 0. **The story.** Your ship hit a rift; you wake up in São Paulo, "Dimension B-17". A letter from the Interdimensional Customs
    Office (the Alfândega) says the crossing fee is R$ 5.000: until it's paid, you stay. Four short chapters, each with ⭐ goals
    on the map and phone: **1 · Dimensão B-17** (meet Dona Ivone and Seu Zé, work, pay rent), **2 · O CPF** (a numbered ticket,
-   a proof of address from Dona Ivone, a stamp; Seu Zé then pays R$ 10 more a shift), **3 · O sarau** (befriend Bia, reach
+   a proof of address from Dona Ivone, a stamp; Seu Zé then pays R$ 10 more a shift), **3 · O sarau** (befriend Jú, reach
    Portuguese level 3, read your poem on stage in Ibirapuera at night), **4 · De muito longe** (Lucas has a secret). Then free play.
    **Stats:** ⚡ energy (a shift uses 40, flyers 30, the errand 20; food and naps bring it back, sleep fills it), 🗣️ Portuguese
    level (XP from right answers, new phrases, cards and work), and 🧾 the crossing fee (pay any amount at the Alfândega, never required).
 1. **Casa, 6:30.** The alarm rings; the clock in the header is always in Portuguese ("São seis e meia"). Tap it to hear it.
 2. **The map of São Paulo**: one picture (`art/map.webp`) with a building for each place; not geographic, so each name tag says
    the district on hover and on the place screen. Buses and motoboys drive along the avenue; the evening tints it to dusk. Your room and the padaria are in
-   **Bela Vista**; the language school is on **Avenida Paulista**; Seu Antônio and Bia are in **Ibirapuera** park; Seu Wilson sells
+   **Bela Vista**; the language school is on **Avenida Paulista**; Seu Antônio and Jú are in **Ibirapuera** park; Seu Wilson sells
    mortadella sandwiches at the **Mercadão** (Centro); Dona Keiko has a gyoza stall at the **Liberdade** street market (afternoon and
    evening); Duda paints at the **Beco do Batman** (Vila Madalena). Each place is a small round marker (dots = who is there, orange dot = something new). Point at it (desktop) or tap it once
    (phone) to see its name, district and who's there, with the rest of the map dimmed; click or tap again to go in. Keys 1–8.
@@ -39,7 +39,7 @@ Tap **Start day 1** (or **Continue**). One day takes about 15–20 minutes:
    *Números e preços*; Seu Antônio (praça) teaches you to tell the time (📇 *As horas*), then asks you the time
    whenever you meet. Using a card at the counter or with people makes it permanent ★. Talks build friendship ♥.
 5. **Side jobs (bicos).** Dona Ivone asks you to fetch her shopping (listen to her list, pick it from the shelf, R$ 15).
-   Bia at the praça pays you to hand out sarau flyers to passers-by, greeting each one right for the time of day (R$ 10 + R$ 2 a flyer).
+   Jú at the praça pays you to hand out sarau flyers to passers-by, greeting each one right for the time of day (R$ 10 + R$ 2 a flyer).
 6. **Night.** Dona Ivone knocks for the rent: R$ 110. You start with R$ 40. A shift alone isn't enough; a shift plus a side job is.
    Or ask "Posso pagar amanhã?": she takes what you have and the rest, plus a R$ 5 fee, goes onto tomorrow (never a game over).
 7. **Journal.** Cards, friends, and every item, phrase and amount you met today, with English. Tap to hear. **Dormir** saves and starts the next day.
@@ -86,7 +86,7 @@ The save is in the browser's localStorage (`estelar_vida_save`). "New game" keep
 | `js/ui.js` | the talk screen shared by every place: portrait, speech bubble, one-decision panel, amount picker |
 | `js/shift.js` | the padaria shift |
 | `js/talk.js` | a conversation with someone in the bairro: lines, replies, practice, cards, job offers |
-| `js/jobs.js` | the side jobs: Dona Ivone's shopping, Bia's flyers |
+| `js/jobs.js` | the side jobs: Dona Ivone's shopping, Jú's flyers |
 | `js/day.js` | the day: wake, the map, places, three slots, rent, journal, sleep |
 | `js/save.js` | the versioned save (unknown versions are backed up, never deleted) |
 | `js/main.js` | title screen and settings |

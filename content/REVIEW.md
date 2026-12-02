@@ -13,7 +13,7 @@ of São Paulo Brazilian Portuguese** before it ships (plan §0, §5.11). Tick a 
 | `content/school.js` | Card names and what each card teaches | ☐ |
 | `content/story.js` | The story: the intro letter, chapter lines, food names, buying lines ("Me vê…"), the crossing-fee lines | ☐ |
 | `content/help.js` | The ❔ Help grammar notes: correct, short, and the way a teacher would put it | ☐ |
-| `content/people.js` | Everyone in the city (incl. Seu Wilson at the Mercadão, Dona Keiko in Liberdade, Duda at the Beco do Batman, and the grammar `note`s on answers): their talks, small talk, what they teach, the side jobs (Ivone's shopping list, Bia's flyer offers and reactions) | ☐ |
+| `content/people.js` | Everyone in the city (incl. Seu Wilson at the Mercadão, Dona Keiko in Liberdade, Duda at the Beco do Batman, and the grammar `note`s on answers): their talks, small talk, what they teach, the side jobs (Ivone's shopping list, Jú's flyer offers and reactions) | ☐ |
 | `content/day.js` | Clock words, district and place names, closed-place lines, home lines, Dona Ivone's rent lines and replies, journal glosses | ☐ |
 | `js/clock.js` | How times are said: "São oito e meia", "É uma hora", "É meio-dia e meia", "São sete horas da noite" | ☐ |
 | `js/numbers.js` | How amounts are said out loud: "seis e cinquenta", "doze reais", "cinquenta centavos", "um real e cinco centavos" | ☐ |

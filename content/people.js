@@ -24,7 +24,7 @@
     ze: { name: 'Seu Zé', g: 'm', place: 'padaria', when: ['manha', 'tarde'], look: { img: 'art/people/ze.webp', skin: '#b07a50', hair: 'bald', hairColor: '#555', shirt: '#f4f1ea' }, rate: 0.95, pitch: 0.85 },
     ivone: { name: 'Dona Ivone', g: 'f', place: 'casa', when: ['manha', 'noite'], look: { img: 'art/people/ivone.webp', skin: '#a8714a', hair: 'bun', hairColor: '#cfcfcf', shirt: '#9c4f8a' }, rate: 0.9, pitch: 1.1 },
     antonio: { name: 'Seu Antônio', g: 'm', place: 'praca', when: ['manha', 'tarde'], look: { img: 'art/people/antonio.webp', skin: '#c58c5c', hair: 'bald', hairColor: '#ddd', shirt: '#4a6fa5' }, rate: 0.8, pitch: 0.8 },
-    bia: { name: 'Bia', g: 'f', place: 'praca', when: ['tarde', 'noite'], look: { img: 'art/people/bia.webp', skin: '#7a4a2c', hair: 'curly', hairColor: '#e0a03c', shirt: '#e2683c' }, rate: 1.1, pitch: 1.2 },
+    bia: { name: 'Jú', g: 'f', place: 'praca', when: ['tarde', 'noite'], look: { img: 'art/people/bia.webp', skin: '#7a4a2c', hair: 'curly', hairColor: '#3a2418', shirt: '#e2683c' }, rate: 1.1, pitch: 1.2 },
     lucas: { name: 'Lucas', g: 'm', place: 'escola', when: ['manha', 'tarde'], look: { img: 'art/people/lucas.webp', skin: '#f0d4b8', hair: 'short', hairColor: '#c9b8e8', shirt: '#3a3f6b' }, rate: 1.0, pitch: 1.05 },
     helena: { name: 'Professora Helena', g: 'f', place: 'escola', when: ['manha'], look: { img: 'art/people/helena.webp', skin: '#e0b089', hair: 'long', hairColor: '#6b3a1e', shirt: '#2f7d6d' }, rate: 0.9, pitch: 1.05 },
     wilson: { name: 'Seu Wilson', g: 'm', place: 'mercadao', when: ['manha', 'tarde'], look: { img: 'art/people/wilson.webp', skin: '#d9a77c', hair: 'short', hairColor: '#9a9a9a', shirt: '#b8322a' }, rate: 0.95, pitch: 0.8 },
@@ -98,7 +98,7 @@
     bia: [
       { id: 'bia-convite', need: { chapter: 'sarau', hearts: 2 }, steps: [
         { say: { pt: 'Ei! Hoje à noite tem sarau aqui no Ibira. Quer ler alguma coisa no palco?', en: "Hey! There's a sarau here in Ibira tonight. Want to read something on stage?" } },
-        { ask: 'Answer Bia', note: '"Topo!" = I\'m in! (from "topar", to agree to do something). "Tô com vergonha" = I\'m shy / embarrassed.', replies: [
+        { ask: 'Answer Jú', note: '"Topo!" = I\'m in! (from "topar", to agree to do something). "Tô com vergonha" = I\'m shy / embarrassed.', replies: [
           { pt: 'Eu? Em português? Topo!', en: "Me? In Portuguese? I'm in!", hearts: 1, then: [{ say: { pt: 'Isso! Quando quiser, me procura aqui de noite.', en: 'Yes! Whenever you like, find me here in the evening.', chunk: 'Topo!' } }] },
           { pt: 'Tô com vergonha…', en: "I'm shy…", hearts: 1, then: [{ say: { pt: 'Relaxa, todo mundo fica. Me procura aqui de noite quando quiser.', en: 'Relax, everyone is. Find me here in the evening whenever you want.', chunk: 'Tô com vergonha' } }] }
         ] },
@@ -122,8 +122,8 @@
         { flag: 'sarau' }
       ] },
       { id: 'bia-sarau', steps: [
-        { say: { pt: 'Oi! Você é novo aqui, né? Eu sou a Bia. Tô distribuindo panfleto do sarau do Ibira.', en: "Hi! You're new here, right? I'm Bia. I'm handing out flyers for the sarau in Ibirapuera Park (the Ibira)." } },
-        { ask: 'Answer Bia', note: '"O que é…?" = what is…? Asking a question back shows interest.', replies: [
+        { say: { pt: 'Oi! Você é novo aqui, né? Eu sou a Jú. Tô distribuindo panfleto do sarau do Ibira.', en: "Hi! You're new here, right? I'm Jú. I'm handing out flyers for the sarau in Ibirapuera Park (the Ibira)." } },
+        { ask: 'Answer Jú', note: '"O que é…?" = what is…? Asking a question back shows interest.', replies: [
           { pt: 'Que legal! O que é um sarau?', en: "Cool! What's a sarau?", hearts: 1, then: [{ say: { pt: 'É uma noite de poesia e música. Todo mundo pode participar!', en: "It's a night of poetry and music. Anyone can join in!", chunk: 'sarau' } }] },
           { pt: 'Hmm, tá.', en: 'Hmm, OK.', hearts: 0 }
         ] },
@@ -132,7 +132,7 @@
       ] },
       { id: 'bia-papo', need: { hearts: 1 }, steps: [
         { say: { pt: 'E aí, de onde você é?', en: 'So, where are you from?', chunk: 'De onde você é?' } },
-        { ask: 'Answer Bia', note: '"De onde você é?" = where are you from? Answer with "Sou de…" (I\'m from…), or keep it vague.', replies: [
+        { ask: 'Answer Jú', note: '"De onde você é?" = where are you from? Answer with "Sou de…" (I\'m from…), or keep it vague.', replies: [
           { pt: 'É complicado… de muito longe.', en: "It's complicated… from very far away.", hearts: 1, then: [{ say: { pt: 'Misterioso, hein? Gostei.', en: 'Mysterious, huh? I like it.' } }] },
           { pt: 'Prefiro não falar.', en: "I'd rather not say.", hearts: 0, then: [{ say: { pt: 'Tranquilo, sem problema.', en: 'No worries, no problem.' } }] }
         ] }
@@ -273,7 +273,7 @@
     },
     panfleto: {
       who: 'bia', place: 'praca', kind: 'flyers', when: ['tarde', 'noite'], pay: 10, perFlyer: 2, people: 6, hearts: 1,
-      title: 'Hand out flyers with Bia', sub: 'Greet passers-by politely: R$ 10 + R$ 2 a flyer',
+      title: 'Hand out flyers with Jú', sub: 'Greet passers-by politely: R$ 10 + R$ 2 a flyer',
       greetings: { manha: { pt: 'Bom dia!', en: 'Good morning!', part: 'de manhã', partEn: 'morning' }, tarde: { pt: 'Boa tarde!', en: 'Good afternoon!', part: 'de tarde', partEn: 'afternoon' }, noite: { pt: 'Boa noite!', en: 'Good evening!', part: 'de noite', partEn: 'evening' } },
       offer: [{ pt: '{greet} Quer um panfleto do sarau?', en: '{greetEn} Would you like a flyer for the sarau?', polite: 2 }],
       curt: [{ pt: 'Ei, pega aí.', en: 'Hey, take this.', polite: 0 }, { pt: 'Toma.', en: 'Here.', polite: 0 }],
