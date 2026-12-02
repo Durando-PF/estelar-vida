@@ -1,5 +1,5 @@
 /* The story and the player's stats (pure data). NEEDS NATIVE REVIEW: see content/REVIEW.md.
-   The premise (life-sim-game-plan.md §1): a cadet's ship hits a rift; you wake up in São Paulo, "Dimension B-17".
+   The premise (docs/GAME_PLAN.md §1): a cadet's ship hits a rift; you wake up in São Paulo, "Dimension B-17".
    The Interdimensional Customs Office (Alfândega) charges a crossing fee: pay it off and you can go home.
    CHAPTERS run in order. Each has goals; when all are done the chapter closes ("done" lines) and the next opens ("intro").
    A goal's `when`: { met: person } | { stat: 'shifts'|'rentPaid'|'jobs', n } | { flag } | { hearts: { person: n } } | { level: n }.

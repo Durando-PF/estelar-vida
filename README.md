@@ -1,7 +1,7 @@
 # Estelar Vida: gameplay prototype
 
-A test of one question: **is working the padaria counter fun?** Gameplay only: no story, no rift intro,
-no Customs Office, placeholder art. Portuguese course only. The full design is in `../life-sim-game-plan.md`.
+A test of one question: **is working the padaria counter fun?** Portuguese course only, placeholder-quality art.
+The full design and current status are in [docs/GAME_PLAN.md](docs/GAME_PLAN.md).
 
 ## Run it
 
