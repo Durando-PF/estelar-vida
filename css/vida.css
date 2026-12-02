@@ -186,20 +186,22 @@ main#screen { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .map.noite .map-img { filter: brightness(.5) saturate(.75) hue-rotate(12deg) contrast(1.05); }
 .map.noite::before { backdrop-filter: blur(18px) brightness(.4); -webkit-backdrop-filter: blur(18px) brightness(.4); }
 .map.noite .board::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 50% 20%, rgba(255,170,90,.18), transparent 60%), rgba(60,40,120,.22); }
-/* traffic on the big avenue: far lane goes left, near lane goes right */
+/* traffic: each .ride is as big as the picture and slides by % of it; its vehicle's bottom centre sits on the lane */
 .traffic { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
-.car { position: absolute; font-style: normal; font-size: 16px; line-height: 1; filter: drop-shadow(0 2px 1px rgba(0,0,0,.35)); animation: far-lane 16s linear infinite; }
-.car.near { animation-name: near-lane; transform: scaleX(-1); }
-.car.b { font-size: 24px; animation-duration: 26s; animation-delay: -9s; }
-.car.c { font-size: 19px; animation-duration: 19s; animation-delay: -14s; }
-.car.a { animation-delay: -3s; }
-.car.d { animation-duration: 13s; animation-delay: -6s; }
-.car.e { font-size: 15px; animation-duration: 30s; animation-delay: -20s; }
-/* lanes follow the avenue in art/map.webp (it curves a little) */
-@keyframes far-lane { 0% { left: 101.5%; top: 60.2%; } 14% { left: 85.4%; top: 61.2%; } 41% { left: 56.1%; top: 66.4%; } 75% { left: 17.0%; top: 69.4%; } 100% { left: -10.5%; top: 71.0%; } }
-@keyframes near-lane { 0% { left: -10.5%; top: 72.9%; } 25% { left: 17.0%; top: 71.3%; } 59% { left: 56.1%; top: 68.4%; } 86% { left: 85.4%; top: 63.2%; } 100% { left: 101.5%; top: 62.2%; } }
-.map.noite .car { filter: drop-shadow(0 0 4px rgba(255,220,140,.9)) brightness(.8); }
-@media (prefers-reduced-motion: reduce) { .traffic { display: none; } }
+.traffic img { position: absolute; display: block; height: auto; user-select: none; }
+.ride { position: absolute; inset: 0; will-change: transform; animation: far-lane 26s linear infinite; }
+.ride img { left: 0; top: 0; transform: translate(-50%, -100%); }
+.ride.busway { animation-name: bus-lane; }
+.ride.near { animation-name: near-lane; animation-duration: 22s; }
+.ride.cycle { animation-name: cycle-lane; animation-duration: 44s; }
+/* lanes follow the avenue in art/map.webp; vehicles going the same way share a speed, so they never bump */
+@keyframes far-lane { -0.0% { transform: translate(113.28%, 55.92%); } 25.7% { transform: translate(80.86%, 60.29%); } 47.9% { transform: translate(52.93%, 64.06%); } 56.6% { transform: translate(41.99%, 67.19%); } 67.4% { transform: translate(28.32%, 70.44%); } 76.4% { transform: translate(17.09%, 72.40%); } 100.0% { transform: translate(-12.70%, 76.30%); } }
+@keyframes bus-lane { -0.0% { transform: translate(113.28%, 59.11%); } 11.3% { transform: translate(99.02%, 61.39%); } 59.0% { transform: translate(38.96%, 70.83%); } 100.0% { transform: translate(-12.70%, 77.02%); } }
+@keyframes near-lane { 0.0% { transform: translate(-12.70%, 80.01%); } 29.9% { transform: translate(25.00%, 75.33%); } 56.7% { transform: translate(58.69%, 71.09%); } 86.4% { transform: translate(96.19%, 65.36%); } 100.0% { transform: translate(113.28%, 62.76%); } }
+@keyframes cycle-lane { 0.0% { transform: translate(-12.70%, 82.16%); } 24.3% { transform: translate(17.87%, 78.26%); } 44.7% { transform: translate(43.65%, 75.00%); } 60.2% { transform: translate(63.18%, 72.27%); } 78.1% { transform: translate(85.64%, 69.34%); } 100.0% { transform: translate(113.28%, 65.43%); } }
+.map.manha .traffic img { filter: brightness(1.05) saturate(.92) hue-rotate(-6deg); }
+.map.noite .traffic img { filter: brightness(.5) saturate(.75) hue-rotate(12deg) contrast(1.05); }
+@media (prefers-reduced-motion: reduce) { .ride { animation-play-state: paused; } }
 .pin { position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; background: var(--paper); border: 2px solid #3a2f52; border-radius: 16px; padding: 6px 10px 5px; min-width: 92px; box-shadow: 0 4px 0 rgba(0,0,0,.18); }
 .pin:active { transform: translate(-50%, -46%); box-shadow: 0 1px 0 rgba(0,0,0,.18); }
 .pin.news { border-color: var(--accent); }

@@ -81,9 +81,19 @@ function park(slot) {
     <rect x="196" y="60" width="5" height="90" fill="#444"/><circle cx="198" cy="58" r="8" fill="${slot === 'noite' ? '#ffe08a' : '#ddd'}"/>
   </svg>`;
 }
-// the São Paulo map: a picture (art/map.webp, no text in it) with a little moving traffic on the big avenue.
+// the São Paulo map: a picture (art/map.webp, no text in it). The avenue's vehicles were cut out of the picture (art/traffic/)
+// and drive along its lanes (css/vida.css); the bus stop and the trees are cut out too, so vehicles pass behind them.
 // Place name tags are drawn on top by the game (content/day.js PLACES). The time of day is a CSS tint (.map.manha / .noite).
+// sprite sizes are in pixels of the 1024×1536 picture
 function mapArt() {
+  const ride = (n, lane, w, secs) => `<div class="ride ${lane}" style="animation-delay:-${secs}s"><img src="art/traffic/${n}.webp" alt="" draggable="false" style="width:${(w / 10.24).toFixed(2)}%"></div>`;
+  const still = (n, x, y, w) => `<img class="still" src="art/traffic/${n}.webp" alt="" draggable="false" style="left:${(x / 10.24).toFixed(3)}%;top:${(y / 15.36).toFixed(3)}%;width:${(w / 10.24).toFixed(3)}%">`;
   return `<img class="map-img" src="art/map.webp" alt="" draggable="false">
-    <div class="traffic" aria-hidden="true"><i class="car far a">🛵</i><i class="car far b">🚌</i><i class="car far c">🚗</i><i class="car near d">🛵</i><i class="car near e">🚲</i></div>`;
+    <div class="traffic" aria-hidden="true">
+      ${ride('red', 'far', 109, 13)}${ride('gray', 'far', 94, 1)}${ride('motoor', 'busway', 62, 20)}${ride('bus', 'busway', 242, 7)}
+      ${still('stop', 583, 891, 197)}
+      ${ride('white', 'near', 118, 12.5)}${ride('motored', 'near', 77, 1.5)}${ride('silver', 'near', 124, 7)}${ride('dark', 'near', 115, 18)}
+      ${ride('bike', 'cycle', 78, 34)}
+      ${still('trees', 0, 1015, 1024)}
+    </div>`;
 }
