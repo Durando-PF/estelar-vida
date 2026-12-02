@@ -1,12 +1,12 @@
 /* Estelar Vida: the opening intro (new games only). The ship flies, a warp swallows it, you open your eyes in the room.
    It covers the page, then calls done(), which starts the day underneath while the cover fades away.
-   Reduced motion: the same scenes as still pictures that fade. */
+   Calm version (reduced motion, or Settings → Intro animation): the warp turns slowly and the ship glides in; no shake, zoom, spin, flash or blinking. */
 'use strict';
 const Intro = (() => {
   const ART = { ship: 'art/intro/ship.webp', warp: 'art/intro/warp.webp', room: 'art/room.webp' };
 
   function play(done) {
-    const T = C.intro, calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const T = C.intro, calm = SET.motion === 'calm' || (SET.motion !== 'full' && matchMedia('(prefers-reduced-motion: reduce)').matches);
     const root = el('div', 'intro' + (calm ? ' calm' : ''));
     root.setAttribute('role', 'dialog'); root.setAttribute('aria-label', 'Intro');
     root.innerHTML = `<div class="in-space"><canvas></canvas><img class="in-warp" src="${ART.warp}" alt=""><div class="in-ship"><img src="${ART.ship}" alt=""></div></div>
@@ -88,7 +88,11 @@ const Intro = (() => {
       later(t1, () => {
         warpAt = performance.now();
         sound.warp(T.warp.ms / 1000);
-        if (calm) { anim(warp, [{ opacity: 0, transform: 'translate(-50%,-50%) scale(.8)' }, { opacity: 1, transform: 'translate(-50%,-50%) scale(.8)' }], { duration: 1800 }); return; }
+        if (calm) {
+          anim(warp, [{ opacity: 0 }, { opacity: 1 }], { duration: 1800 });
+          anim(warp, [{ transform: 'translate(-50%,-50%) scale(.8) rotate(0deg)' }, { transform: 'translate(-50%,-50%) scale(.8) rotate(130deg)' }], { duration: T.warp.ms + 300, easing: 'linear' });
+          return;
+        }
         anim(warp, [
           { opacity: 0, transform: 'translate(-50%,-50%) scale(.04) rotate(0deg)' },
           { opacity: 1, transform: 'translate(-50%,-50%) scale(.35) rotate(150deg)', offset: .3 },
@@ -103,13 +107,17 @@ const Intro = (() => {
           const k = i === 23 ? 0 : 1 + i * .28; return { transform: `translate(${(Math.random() - .5) * 2 * k}px, ${(Math.random() - .5) * 2 * k}px)` };
         }), { duration: T.warp.ms * .5, easing: 'linear' }));
         // …then spins into the middle
-        later(t1 + T.warp.ms * .5, () => anim(ship, [
+        later(t1 + T.warp.ms * .35, () => anim(ship, [
           { transform: 'translate(-50%, -50%)' },
           { transform: 'translate(-32%, calc(-50% - 10vh)) rotate(130deg) scale(.6)', offset: .45 },
-          { transform: 'translate(-50%, calc(-50% - 27vh)) rotate(660deg) scale(0)' }], { duration: T.warp.ms * .4, easing: 'ease-in' }));
+          { transform: 'translate(-50%, calc(-50% - 27vh)) rotate(660deg) scale(0)' }], { duration: T.warp.ms * .55, easing: 'ease-in' }));
         later(t2 - 450, () => anim(q('.in-flash'), [{ opacity: 0 }, { opacity: 1, offset: .35 }, { opacity: 1, offset: .5 }, { opacity: 0 }], { duration: 1300 }));
         later(t2, () => { space.hidden = true; sound.stop(); });
       } else {
+        // the ship glides slowly into the middle
+        later(t1 + T.warp.ms * .3, () => anim(ship, [
+          { transform: 'translate(-50%, -50%)' },
+          { transform: 'translate(-50%, calc(-50% - 27vh)) scale(0)' }], { duration: T.warp.ms * .5 }));
         later(t2 - 1400, () => { anim(space, [{ opacity: 1 }, { opacity: 0 }], { duration: 1300 }); sound.stop(); });
       }
 
