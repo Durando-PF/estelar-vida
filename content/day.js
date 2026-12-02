@@ -24,29 +24,27 @@
   lateFee: 5,
 
   // the bairro map: x, y in % of the map; open = slots when you can do something there besides talking
-  // São Paulo, simplified: north is up. Districts are drawn as soft shapes (js/art.js mapArt); names are HTML labels, never in the art.
+  // The map is a picture (art/map.webp, 2:3, no text in it). It isn't geographic: each place is a building in the picture.
+  // A place's x/y is the % position of its door in the picture; the name tag hangs just below it.
+  // Districts are names only: shown on the place screen and the phone contacts.
   // x/y: % of the map. Who is at a place, and when, is in content/people.js.
   DISTRICTS: [
-    { id: 'centro', pt: 'Centro', en: 'Downtown', x: 74, y: 7 },
-    { id: 'belavista', pt: 'Bela Vista', en: 'the Bixiga', x: 38, y: 26 },
-    { id: 'liberdade', pt: 'Liberdade', en: 'Japanese quarter', x: 86, y: 54 },
-    { id: 'vilamadalena', pt: 'Vila Madalena', en: 'artsy, bars', x: 15, y: 30 },
-    { id: 'paulista', pt: 'Av. Paulista', en: 'the big avenue', x: 24, y: 69 },
-    { id: 'ibirapuera', pt: 'Ibirapuera', en: 'the big park', x: 80, y: 91 }
-  ],
-  ZONES: [
-    { pt: 'Zona Norte', x: 30, y: 2 }, { pt: 'Zona Leste', x: 95, y: 62 },
-    { pt: 'Zona Sul', x: 36, y: 97 }, { pt: 'Zona Oeste', x: 5, y: 58 }
+    { id: 'centro', pt: 'Centro', en: 'Downtown' },
+    { id: 'belavista', pt: 'Bela Vista', en: 'the Bixiga' },
+    { id: 'liberdade', pt: 'Liberdade', en: 'Japanese quarter' },
+    { id: 'vilamadalena', pt: 'Vila Madalena', en: 'artsy, bars' },
+    { id: 'paulista', pt: 'Av. Paulista', en: 'the big avenue' },
+    { id: 'ibirapuera', pt: 'Ibirapuera', en: 'the big park' }
   ],
   PLACES: [
-    { id: 'casa', district: 'belavista', icon: '🏠', pt: 'Casa', en: 'Your room', x: 58, y: 52 },
-    { id: 'padaria', district: 'belavista', icon: '🥖', pt: 'Padaria', en: 'Your job', x: 44, y: 37, open: ['manha', 'tarde'], closed: { pt: 'A padaria já fechou.', en: 'The padaria has closed.' } },
-    { id: 'mercadao', district: 'centro', icon: '🥪', pt: 'Mercadão', en: 'City market', x: 60, y: 17, open: ['manha', 'tarde'], closed: { pt: 'O Mercadão já fechou. Abre amanhã cedo.', en: 'The Mercadão has closed. It opens early tomorrow.' } },
-    { id: 'alfandega', district: 'centro', icon: '🏛️', pt: 'Alfândega', en: 'Customs office', x: 86, y: 19, open: ['manha', 'tarde'], closed: { pt: 'A Alfândega só abre de dia. Repartição, né?', en: "Customs only opens during the day. It's a government office." } },
-    { id: 'feira', district: 'liberdade', icon: '🏮', pt: 'Feirinha', en: 'Street market', x: 84, y: 40, open: ['tarde', 'noite'], closed: { pt: 'A feirinha só abre à tarde.', en: 'The street market only opens in the afternoon.' } },
-    { id: 'beco', district: 'vilamadalena', icon: '🎨', pt: 'Beco do Batman', en: 'Graffiti alley', x: 16, y: 42 },
-    { id: 'escola', district: 'paulista', icon: '📚', pt: 'Escola', en: 'Language school', x: 30, y: 58 },
-    { id: 'praca', district: 'ibirapuera', icon: '🌳', pt: 'Ibirapuera', en: 'The park', x: 58, y: 80 }
+    { id: 'casa', district: 'belavista', icon: '🏠', pt: 'Casa', en: 'Your room', x: 48, y: 21 },
+    { id: 'padaria', district: 'belavista', icon: '🥖', pt: 'Padaria', en: 'Your job', x: 15, y: 22, open: ['manha', 'tarde'], closed: { pt: 'A padaria já fechou.', en: 'The padaria has closed.' } },
+    { id: 'mercadao', district: 'centro', icon: '🥪', pt: 'Mercadão', en: 'City market', x: 81, y: 20, open: ['manha', 'tarde'], closed: { pt: 'O Mercadão já fechou. Abre amanhã cedo.', en: 'The Mercadão has closed. It opens early tomorrow.' } },
+    { id: 'alfandega', district: 'centro', icon: '🏛️', pt: 'Alfândega', en: 'Customs office', x: 26, y: 45, open: ['manha', 'tarde'], closed: { pt: 'A Alfândega só abre de dia. Repartição, né?', en: "Customs only opens during the day. It's a government office." } },
+    { id: 'feira', district: 'liberdade', icon: '🏮', pt: 'Feirinha', en: 'Street market', x: 58, y: 41, open: ['tarde', 'noite'], closed: { pt: 'A feirinha só abre à tarde.', en: 'The street market only opens in the afternoon.' } },
+    { id: 'beco', district: 'vilamadalena', icon: '🎨', pt: 'Beco do Batman', en: 'Graffiti alley', x: 87, y: 40 },
+    { id: 'escola', district: 'paulista', icon: '📚', pt: 'Escola', en: 'Language school', x: 17, y: 67 },
+    { id: 'praca', district: 'ibirapuera', icon: '🌳', pt: 'Ibirapuera', en: 'The park', x: 36, y: 84 }
   ],
 
   PEOPLE: {

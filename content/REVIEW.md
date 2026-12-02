@@ -27,3 +27,4 @@ Things a reviewer may want to decide:
 - Lines that talk *about* the player assume a man ("o novo inquilino", "Você é novo aqui"). The game has an obrigado/obrigada setting; should these lines follow it too?
 - Slang: is "da hora", "mano", "Ibira" (for Ibirapuera) and "Cê acostuma" natural for a young paulistana, and not dated?
 - The Alfândega scenes (Seu Osvaldo: "Pega uma senha", "comprovante de residência", "carimbo") and the sarau poem lines: natural and funny, not mocking?
+- The map picture (`art/map.webp`, not text, but worth a look): does it read as São Paulo to a paulistano? Known nitpick: the yellow taxi (SP taxis are white).

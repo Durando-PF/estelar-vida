@@ -91,31 +91,9 @@ function park(slot) {
     <rect x="196" y="60" width="5" height="90" fill="#444"/><circle cx="198" cy="58" r="8" fill="${slot === 'noite' ? '#ffe08a' : '#ddd'}"/>
   </svg>`;
 }
-// the São Paulo map (simplified, north up): the Tietê and Pinheiros rivers, the districts, Avenida Paulista, Ibirapuera Park.
-// No text here: district and place names are drawn on top by the game (content/day.js DISTRICTS, PLACES).
-function mapArt(slot) {
-  const night = slot === 'noite';
-  const c = night
-    ? { land: '#3a3550', grid: '#4a4566', river: '#3f6f9c', centro: '#5a4a5e', bela: '#5e4658', lib: '#663f4f', vila: '#4f4568', paul: '#55586e', road: '#8a8fa8', park: '#2d4a36', tree: '#24402c', lake: '#36608a' }
-    : { land: '#ede6d6', grid: '#e0d7c3', river: '#7fb3db', centro: '#f2d3a6', bela: '#f4c6b4', lib: '#efb3b3', vila: '#dcc8ee', paul: '#d9dde8', road: '#9aa0b4', park: '#a7d695', tree: '#6fb26a', lake: '#8cc3e6' };
-  const ns = 'vector-effect="non-scaling-stroke"';
-  const grid = [];
-  for (let i = 8; i < 100; i += 9) grid.push(`M${i} 0 V100`, `M0 ${i} H100`);
-  const trees = [[44, 76], [50, 90], [78, 74], [84, 86], [58, 72], [40, 84], [74, 93]];
-  return `<svg viewBox="0 0 100 100" preserveAspectRatio="none" class="map-svg" aria-hidden="true">
-    <rect width="100" height="100" fill="${c.land}"/>
-    <path d="${grid.join(' ')}" stroke="${c.grid}" stroke-width="1" ${ns} fill="none"/>
-    <polygon points="46,11 94,11 92,27 70,31 50,27" fill="${c.centro}"/>
-    <polygon points="28,29 68,31 72,57 50,61 27,49" fill="${c.bela}"/>
-    <polygon points="72,29 99,27 99,51 76,53" fill="${c.lib}"/>
-    <polygon points="11,24 30,27 29,53 15,57 11,40" fill="${c.vila}"/>
-    <polygon points="4,60 60,47 64,58 6,73" fill="${c.paul}"/>
-    <path d="M5 66 L62 52" stroke="${c.road}" stroke-width="9" ${ns} stroke-linecap="round"/>
-    <path d="M5 66 L62 52" stroke="#fff" stroke-opacity=".7" stroke-width="1.5" stroke-dasharray="6 6" ${ns}/>
-    <polygon points="34,70 88,66 94,88 72,99 38,94" fill="${c.park}"/>
-    <ellipse cx="64" cy="84" rx="9" ry="4" fill="${c.lake}"/>
-    ${trees.map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="2.2" ry="1.6" fill="${c.tree}"/>`).join('')}
-    <path d="M0 9 C18 5, 36 12, 56 8 S86 4, 100 8" stroke="${c.river}" stroke-width="8" ${ns} fill="none" stroke-linecap="round"/>
-    <path d="M5 13 C8 30, 2 46, 7 62 S14 86, 24 100" stroke="${c.river}" stroke-width="8" ${ns} fill="none" stroke-linecap="round"/>
-  </svg>`;
+// the São Paulo map: a picture (art/map.webp, no text in it) with a little moving traffic on the big avenue.
+// Place name tags are drawn on top by the game (content/day.js PLACES). The time of day is a CSS tint (.map.manha / .noite).
+function mapArt() {
+  return `<img class="map-img" src="art/map.webp" alt="" draggable="false">
+    <div class="traffic" aria-hidden="true"><i class="car far a">🛵</i><i class="car far b">🚌</i><i class="car far c">🚗</i><i class="car near d">🛵</i><i class="car near e">🚲</i></div>`;
 }

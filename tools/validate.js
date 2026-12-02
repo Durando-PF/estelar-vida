@@ -188,7 +188,7 @@ const placeIds = new Set();
   const w = `day.PLACES[${i}] ${p.id}`;
   if (placeIds.has(p.id)) err(w, 'duplicate id'); placeIds.add(p.id);
   if (!p.pt || !p.en || !p.icon) err(w, 'needs pt, en and icon');
-  if (!(p.x >= 0 && p.x <= 100 && p.y >= 0 && p.y <= 100)) err(w, 'x and y must be 0–100 (% of the map)');
+  if (!(p.x >= 0 && p.x <= 100 && p.y >= 0 && p.y <= 100)) err(w, 'x and y must be 0–100 (% of the map picture: the door)');
   (p.open || []).forEach(t => { if (!TIMES.includes(t)) err(w, `unknown slot ${t}`); });
 });
 if (!placeIds.has('casa')) err('day.PLACES', 'needs casa (home: naps, bed)');
@@ -199,9 +199,7 @@ const distIds = new Set();
   const w = `day.DISTRICTS[${i}] ${d.id}`;
   if (distIds.has(d.id)) err(w, 'duplicate id'); distIds.add(d.id);
   if (!d.pt || !d.en) err(w, 'needs pt and en');
-  if (!(d.x >= 0 && d.x <= 100 && d.y >= 0 && d.y <= 100)) err(w, 'x and y must be 0–100');
 });
-(D.ZONES || []).forEach((z, i) => { if (!z.pt || !(z.x >= 0 && z.x <= 100 && z.y >= 0 && z.y <= 100)) err(`day.ZONES[${i}]`, 'needs pt and x/y 0–100'); });
 (D.PLACES || []).forEach(p => {
   if (!distIds.has(p.district)) err(`day.PLACES ${p.id}`, `unknown district ${p.district}`);
   if (p.open && p.open.length < 3) checkLine(`day.PLACES ${p.id}.closed`, p.closed);

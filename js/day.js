@@ -188,14 +188,12 @@ const Day = (() => {
       const who = here(p.id, s.id);
       const news = who.some(hasNews) || jobsAt(p.id, s.id).length;
       const faces = who.map(id => `<i class="face" style="background:${PP().WHO[id].look.shirt}" title="${esc(PP().WHO[id].name)}"></i>`).join('');
-      return `<button class="pin${news ? ' news' : ''}${isOpen(p, s.id) ? '' : ' shut'}" data-id="${p.id}" style="left:${p.x}%;top:${p.y}%">
-        <span class="pin-ic">${p.icon}</span><span class="pin-name">${esc(p.pt)}</span><span class="pin-sub">${esc(p.en)}</span>${isOpen(p, s.id) ? '' : '<span class="pin-closed">closed</span>'}
+      return `<button class="pin${news ? ' news' : ''}${isOpen(p, s.id) ? '' : ' shut'}" data-id="${p.id}" style="left:${p.x}%;top:${p.y}%" title="${esc(D().DISTRICTS.find(d => d.id === p.district).pt)}">
+        <span class="pin-top"><span class="pin-ic">${p.icon}</span><span class="pin-name">${esc(p.pt)}</span></span><span class="pin-sub">${esc(p.en)}</span>${isOpen(p, s.id) ? '' : '<span class="pin-closed">closed</span>'}
         <span class="faces">${faces}</span>${who.some(hasNews) ? '<b class="bang">!</b>' : ''}<kbd>${i + 1}</kbd></button>`;
     }).join('');
-    const labels = D().DISTRICTS.map(d => `<span class="district" style="left:${d.x}%;top:${d.y}%">${esc(d.pt)}<small>${esc(d.en)}</small></span>`).join('')
-      + D().ZONES.map(z => `<span class="zone" style="left:${z.x}%;top:${z.y}%">${esc(z.pt)}</span>`).join('');
     $('#screen').innerHTML = `<div class="mapscreen">
-      <div class="map">${mapArt(s.id)}${labels}${pins}</div>
+      <div class="map ${s.id}"><div class="board">${mapArt()}${pins}</div></div>
       <div class="mapbar"><b>${esc(s.pt)}</b> · ${esc(s.en)} · ${3 - G.slot} slot${3 - G.slot > 1 ? 's' : ''} left
         ${goalList(goals().slice(0, 3))}
         <span class="hint">Talking and walking are free. A shift, a side job or a nap uses the ${esc(s.en.toLowerCase())}. 📱 = all goals.</span></div></div>`;

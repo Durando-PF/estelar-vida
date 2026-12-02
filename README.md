@@ -25,10 +25,11 @@ Tap **Start day 1** (or **Continue**). One day takes about 15–20 minutes:
    **Stats:** ⚡ energy (a shift uses 40, flyers 30, the errand 20; food and naps bring it back, sleep fills it), 🗣️ Portuguese
    level (XP from right answers, new phrases, cards and work), and 🧾 the crossing fee (pay any amount at the Alfândega, never required).
 1. **Casa, 6:30.** The alarm rings; the clock in the header is always in Portuguese ("São seis e meia"). Tap it to hear it.
-2. **The map of São Paulo** (simplified, north up: the Tietê and Pinheiros rivers, the zonas). Your room and the padaria are in
+2. **The map of São Paulo**: one picture (`art/map.webp`) with a building for each place; not geographic, so each name tag says
+   the district on hover and on the place screen. Buses and motoboys drive along the avenue; the evening tints it to dusk. Your room and the padaria are in
    **Bela Vista**; the language school is on **Avenida Paulista**; Seu Antônio and Bia are in **Ibirapuera** park; Seu Wilson sells
    mortadella sandwiches at the **Mercadão** (Centro); Dona Keiko has a gyoza stall at the **Liberdade** street market (afternoon and
-   evening); Duda paints at the **Beco do Batman** (Vila Madalena). Each pin shows who is there now; **!** = something new. Desktop: keys 1–7.
+   evening); Duda paints at the **Beco do Batman** (Vila Madalena). Each pin shows who is there now; **!** = something new. Desktop: keys 1–8.
    📱 **The phone** (top right) lists today's goals and your contacts (where and when to find them). The top goals are under the map.
    ❔ **Help** on every answer shows the English under each answer and a short grammar tip. It's free.
 3. **Three slots: manhã, tarde, noite.** Walking and talking are free. Working uses the slot:
@@ -77,7 +78,8 @@ The save is in the browser's localStorage (`estelar_vida_save`). "New game" keep
 | `content/REVIEW.md` | which content files still need a native speaker's review |
 | `js/numbers.js` | amounts ↔ Portuguese words ("seis e cinquenta"), reading typed answers; shared with the validator |
 | `js/core.js` | helpers, templates, agreement (o/a, um/uma, dois/duas), sound effects, text-to-speech |
-| `js/art.js` | placeholder portraits and the bairro backdrop, drawn as shapes (no text in images) |
+| `js/art.js` | placeholder portraits and the bairro backdrop, drawn as shapes; the map picture and its moving traffic (no text in images) |
+| `art/map.webp` | the map picture (AI-generated, 1024×1536, no text in it). Each place's `x`/`y` in `content/day.js` is its door, in % of this picture: move them if the picture changes |
 | `js/clock.js` | the time in Portuguese ("São oito e meia"); shared with the validator |
 | `js/ui.js` | the talk screen shared by every place: portrait, speech bubble, one-decision panel, amount picker |
 | `js/shift.js` | the padaria shift |
