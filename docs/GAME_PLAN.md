@@ -239,7 +239,7 @@ Claude drafts content during development: lines, customer variants, reply templa
 | Text-to-speech | Browser voices; Piper as a later upgrade |
 | Speech-to-text | Planned: Whisper via Transformers.js, phone speech recognition as a fallback |
 | Spaced repetition | Planned: FSRS |
-| Art | `art/map.webp` (no text; place positions in `content/day.js`), `art/people/*.webp` portraits; shape drawings as fallback |
+| Art | `art/city/city.webp` (no text; place positions in `content/day.js`), `art/people/*.webp` portraits; shape drawings as fallback |
 | Backend / AI at runtime | None. A cloud AI would need a small server to keep the API key private; only if ever worth paying for. |
 
 ---

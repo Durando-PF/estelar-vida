@@ -215,7 +215,8 @@ const Day = (() => {
       <div class="map ${s.id}"><div class="board">${mapArt()}<div class="spot"></div>${pins}<div class="cardlayer"></div></div></div>
       <div class="mapbar"><b>${esc(s.pt)}</b> · ${esc(s.en)} · ${3 - G.slot} slot${3 - G.slot > 1 ? 's' : ''} left
         ${goalList(goals().slice(0, 3))}
-        <span class="hint">${hover ? 'Point at a place to see it, click to go in. Scroll to see the rest of the city.' : 'Tap a place to see it, tap again to go in.'} Talking and walking are free. 📱 = all goals.</span></div></div>`;
+        <span class="hint">${hover ? 'Point at a place to see it, click to go in.' : 'Swipe to see the whole city. Tap a place to see it, tap again to go in.'} Talking and walking are free. 📱 = all goals.</span></div></div>`;
+    City.start($('#screen').querySelector('.board'), s.id);
     const board = $('#screen').querySelector('.board'), layer = board.querySelector('.cardlayer');
     const box = $('#screen').querySelector('.map');
     box.scrollTop = mapAt ? mapAt.y : 0;
@@ -228,7 +229,7 @@ const Day = (() => {
       const p = D().PLACES.find(x => x.id === id), f = info(p);
       const dist = D().DISTRICTS.find(d => d.id === p.district).pt;
       const names = f.who.map(w => esc(PP().WHO[w].name)).join(', ');
-      const below = p.y < 66;
+      const below = p.y < 55;
       layer.innerHTML = `<button class="placecard${below ? '' : ' above'}" style="left:${Math.min(80, Math.max(20, p.x))}%;top:${p.y}%">
         <b>${p.icon} ${esc(p.pt)}</b><small>${esc(p.en)}${dist === p.pt ? '' : ' · ' + esc(dist)}</small>
         ${f.who.length ? `<span class="here"><span class="faces">${faces(f.who)}</span>${names}</span>` : ''}

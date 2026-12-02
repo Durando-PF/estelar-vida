@@ -83,45 +83,7 @@ function park(slot) {
     <rect x="196" y="60" width="5" height="90" fill="#444"/><circle cx="198" cy="58" r="8" fill="${slot === 'noite' ? '#ffe08a' : '#ddd'}"/>
   </svg>`;
 }
-// the São Paulo map: a picture (art/map.webp, no text in it). The avenue's vehicles were cut out of the picture (art/traffic/)
-// and drive along its lanes (css/vida.css); the bus stop and the trees are cut out too, so vehicles pass behind them.
-// Place name tags are drawn on top by the game (content/day.js PLACES). The time of day is a CSS tint (.map.manha / .noite).
-// sprite sizes are in pixels of the 1024×1536 picture
-// each vehicle's picture size, then its wheels [centre x, centre y, half width, half height] in pixels of its own picture
-const VEHICLES = {
-  silver: [124, 65, [51, 54.5, 5.2, 6.6], [110, 42.5, 5, 6.6]], dark: [115, 59, [42.7, 49, 5.4, 6.4], [99.5, 38, 5, 6.2]],
-  white: [118, 64, [49.5, 52, 5.4, 6.6], [103.5, 41, 5, 6.6]], red: [109, 56, [43, 46, 5.4, 6], [95, 36, 5, 6]],
-  gray: [94, 48, [38.5, 39, 4.4, 5.4], [80, 31, 4.2, 5.4]], motored: [77, 82, [17.8, 69, 6, 7], [66, 62, 6, 7.4]],
-  motoor: [62, 77, [12.5, 64, 5.4, 6.6], [50, 61, 5.4, 6.6]], bike: [78, 79, [15.5, 62.3, 10, 10.6], [62.5, 53, 10, 10.6]],
-  bus: [242, 128, [85.3, 113.3, 6.4, 7.4], [202, 92.3, 6.4, 7.4]],
-};
-// walking people: art/walkers/*.webp, 4 frames in a row, facing right. [frame width, frame height, where the head is across the frame]
-const WALKERS = { woman: [78, 144, .368], office: [81, 144, .442], lady: [78, 144, .418], teen: [80, 144, .432], jogger: [105, 144, .516], dogman: [116, 144, .357] };
+// the São Paulo map: an empty city picture; js/city.js adds the people, vehicles and front objects into .city
 function mapArt() {
-  // turning spokes drawn over each painted wheel
-  const wheel = (n, [x, y, a, b]) => {
-    const spokes = n === 'bike' ? 10 : 5;
-    return `<g transform="translate(${x} ${y}) scale(${a} ${b})"><g class="spin">${Array.from({ length: spokes }, (_, i) =>
-      `<path d="M0 0V-.92" transform="rotate(${i * 360 / spokes})"/>`).join('')}</g></g>`;
-  };
-  const ride = (n, lane, secs) => {
-    const [w, h, ...wheels] = VEHICLES[n];
-    return `<div class="ride ${lane}" style="animation-delay:-${secs}s"><div class="veh ${n}" style="width:${(w / 10.24).toFixed(2)}%"><img src="art/traffic/${n}.webp" alt="" draggable="false"><svg viewBox="0 0 ${w} ${h}">${wheels.map(v => wheel(n, v)).join('')}</svg></div></div>`;
-  };
-  const still = (n, x, y, w) => `<img class="still" src="art/traffic/${n}.webp" alt="" draggable="false" style="left:${(x / 10.24).toFixed(3)}%;top:${(y / 15.36).toFixed(3)}%;width:${(w / 10.24).toFixed(3)}%">`;
-  // tall: height in pixels of the 1024-wide picture; routes are in css/vida.css (there and back, except the jogger's)
-  const walk = (n, route, tall, secs, start) => {
-    const [w, h, head] = WALKERS[n], wide = tall * w / h, t = `animation-duration:${secs}s;animation-delay:-${start}s`;
-    return `<div class="walk ${route}" style="${t}"><div class="walker ${n}" style="width:${(wide / 10.24).toFixed(2)}%;left:${(-head * wide / 10.24).toFixed(2)}%;aspect-ratio:${w}/${h};transform-origin:${head * 100}% 100%;${t}"><i style="background-image:url(art/walkers/${n}.webp)"></i></div></div>`;
-  };
-  return `<img class="map-img" src="art/map.webp" alt="" draggable="false">
-    <div class="traffic" aria-hidden="true">
-      ${walk('teen', 'market', 42, 13, 3)}${walk('dogman', 'padaria', 50, 19, 2)}${walk('lady', 'alf', 46, 41, 24)}
-      ${walk('office', 'masp', 50, 62, 8)}${walk('woman', 'masp', 48, 68, 44)}
-      ${ride('red', 'far', 13)}${ride('gray', 'far', 1)}${ride('motoor', 'busway', 20)}${ride('bus', 'busway', 7)}
-      ${still('stop', 583, 891, 197)}
-      ${ride('white', 'near', 12.5)}${ride('motored', 'near', 1.5)}${ride('silver', 'near', 7)}${ride('dark', 'near', 18)}
-      ${ride('bike', 'cycle', 34)}${walk('jogger', 'run', 56, 52, 20)}
-      ${still('trees', 0, 1015, 1024)}
-    </div>`;
+  return `<img class="map-img" src="art/city/city.webp" alt="" draggable="false"><div class="city" aria-hidden="true"></div>`;
 }

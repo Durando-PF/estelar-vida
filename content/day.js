@@ -26,7 +26,7 @@
   lateFee: 5,
 
   // the bairro map: x, y in % of the map; open = slots when you can do something there besides talking
-  // The map is a picture (art/map.webp, 2:3, no text in it). It isn't geographic: each place is a building in the picture.
+  // The map is a picture (art/city/city.webp, 3:2, no text in it). It isn't geographic: each place is a building in the picture.
   // A place's x/y is the % position of its door in the picture; the name tag hangs just below it.
   // Districts are names only: shown on the place screen and the phone contacts.
   // x/y: % of the map. Who is at a place, and when, is in content/people.js.
@@ -39,14 +39,14 @@
     { id: 'ibirapuera', pt: 'Ibirapuera', en: 'the big park' }
   ],
   PLACES: [
-    { id: 'casa', district: 'belavista', icon: '🏠', pt: 'Casa', en: 'Your room', x: 48, y: 21 },
-    { id: 'padaria', district: 'belavista', icon: '🥖', pt: 'Padaria', en: 'Your job', x: 15, y: 22, open: ['manha', 'tarde'], closed: { pt: 'A padaria já fechou.', en: 'The padaria has closed.' } },
-    { id: 'mercadao', district: 'centro', icon: '🥪', pt: 'Mercadão', en: 'City market', x: 81, y: 20, open: ['manha', 'tarde'], closed: { pt: 'O Mercadão já fechou. Abre amanhã cedo.', en: 'The Mercadão has closed. It opens early tomorrow.' } },
-    { id: 'alfandega', district: 'centro', icon: '🏛️', pt: 'Alfândega', en: 'Customs office', x: 26, y: 45, open: ['manha', 'tarde'], closed: { pt: 'A Alfândega só abre de dia. Repartição, né?', en: "Customs only opens during the day. It's a government office." } },
-    { id: 'feira', district: 'liberdade', icon: '🏮', pt: 'Feirinha', en: 'Street market', x: 58, y: 41, open: ['tarde', 'noite'], closed: { pt: 'A feirinha só abre à tarde.', en: 'The street market only opens in the afternoon.' } },
-    { id: 'beco', district: 'vilamadalena', icon: '🎨', pt: 'Beco do Batman', en: 'Graffiti alley', x: 87, y: 40 },
-    { id: 'escola', district: 'paulista', icon: '📚', pt: 'Escola', en: 'Language school', x: 17, y: 67 },
-    { id: 'praca', district: 'ibirapuera', icon: '🌳', pt: 'Ibirapuera', en: 'The park', x: 36, y: 84 }
+    { id: 'casa', district: 'belavista', icon: '🏠', pt: 'Casa', en: 'Your room', x: 35.4, y: 20.1 },
+    { id: 'padaria', district: 'belavista', icon: '🥖', pt: 'Padaria', en: 'Your job', x: 16.4, y: 20.1, open: ['manha', 'tarde'], closed: { pt: 'A padaria já fechou.', en: 'The padaria has closed.' } },
+    { id: 'mercadao', district: 'centro', icon: '🥪', pt: 'Mercadão', en: 'City market', x: 81.6, y: 20.1, open: ['manha', 'tarde'], closed: { pt: 'O Mercadão já fechou. Abre amanhã cedo.', en: 'The Mercadão has closed. It opens early tomorrow.' } },
+    { id: 'alfandega', district: 'centro', icon: '🏛️', pt: 'Alfândega', en: 'Customs office', x: 57.8, y: 20.1, open: ['manha', 'tarde'], closed: { pt: 'A Alfândega só abre de dia. Repartição, né?', en: "Customs only opens during the day. It's a government office." } },
+    { id: 'feira', district: 'liberdade', icon: '🏮', pt: 'Feirinha', en: 'Street market', x: 70.8, y: 40.4, open: ['tarde', 'noite'], closed: { pt: 'A feirinha só abre à tarde.', en: 'The street market only opens in the afternoon.' } },
+    { id: 'beco', district: 'vilamadalena', icon: '🎨', pt: 'Beco do Batman', en: 'Graffiti alley', x: 85.9, y: 43.0 },
+    { id: 'escola', district: 'paulista', icon: '📚', pt: 'Escola', en: 'Language school', x: 11.9, y: 46.3 },
+    { id: 'praca', district: 'ibirapuera', icon: '🌳', pt: 'Ibirapuera', en: 'The park', x: 24.4, y: 77.1 }
   ],
 
   PEOPLE: {

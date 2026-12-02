@@ -187,52 +187,29 @@ main#screen { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 /* the bairro map */
 .mapscreen { flex: 1; display: flex; flex-direction: column; min-height: 0; }
 .map { position: relative; flex: 1; min-height: 300px; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; container-type: size; display: grid; place-items: safe center;
-  background: #6f8f5a url(../art/map.webp) center / cover; }
+  background: #6f8f5a url(../art/city/city.webp) center / cover; }
 .map::before { content: ''; position: absolute; inset: 0; backdrop-filter: blur(18px) brightness(.75); -webkit-backdrop-filter: blur(18px) brightness(.75); }
-/* the picture keeps its 2:3 shape and fills the space (scroll for the rest); pins are % of the picture */
-.board { position: relative; width: 100%; width: clamp(100cqw, 66.667cqh, 125cqw); aspect-ratio: 2 / 3; }
+/* the picture keeps its 3:2 shape and fills the space (scroll for the rest); pins are % of the picture */
+.board { position: relative; width: 100%; width: max(100cqw, 150cqh); aspect-ratio: 3 / 2; overflow: hidden; }
 .map-img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; user-select: none; -webkit-user-drag: none; transition: filter .4s; }
 .map.manha .map-img { filter: brightness(1.05) saturate(.92) hue-rotate(-6deg); }
 .map.noite .map-img { filter: brightness(.5) saturate(.75) hue-rotate(12deg) contrast(1.05); }
 .map.noite::before { backdrop-filter: blur(18px) brightness(.4); -webkit-backdrop-filter: blur(18px) brightness(.4); }
 .map.noite .board::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 50% 20%, rgba(255,170,90,.18), transparent 60%), rgba(60,40,120,.22); }
-/* traffic: each .ride is as big as the picture and slides by % of it; its vehicle's bottom centre sits on the lane */
-.traffic { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
-.traffic img { position: absolute; display: block; height: auto; user-select: none; }
-.ride { position: absolute; inset: 0; will-change: transform; animation: far-lane 26s linear infinite; }
-.veh { position: absolute; left: 0; top: 0; transform: translate(-50%, -100%); }
-.traffic .veh img { position: static; width: 100%; }
-.veh svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.spin { animation: spin .9s linear infinite; stroke: rgba(35,32,48,.8); stroke-width: .26; }
-.far .spin, .busway .spin { animation-direction: reverse; } /* driving left */
-.bike .spin { stroke: rgba(225,225,235,.75); stroke-width: .07; animation-duration: 1.4s; }
-@keyframes spin { to { transform: rotate(360deg); } }
-.ride.busway { animation-name: bus-lane; }
-.ride.near { animation-name: near-lane; animation-duration: 22s; }
-.ride.cycle { animation-name: cycle-lane; animation-duration: 44s; }
-/* lanes follow the avenue in art/map.webp; vehicles going the same way share a speed, so they never bump */
-@keyframes far-lane { -0.0% { transform: translate(113.28%, 55.92%); } 25.7% { transform: translate(80.86%, 60.29%); } 47.9% { transform: translate(52.93%, 64.06%); } 56.6% { transform: translate(41.99%, 67.19%); } 67.4% { transform: translate(28.32%, 70.44%); } 76.4% { transform: translate(17.09%, 72.40%); } 100.0% { transform: translate(-12.70%, 76.30%); } }
-@keyframes bus-lane { -0.0% { transform: translate(113.28%, 59.11%); } 11.3% { transform: translate(99.02%, 61.39%); } 59.0% { transform: translate(38.96%, 70.83%); } 100.0% { transform: translate(-12.70%, 77.02%); } }
-@keyframes near-lane { 0.0% { transform: translate(-12.70%, 80.01%); } 29.9% { transform: translate(25.00%, 75.33%); } 56.7% { transform: translate(58.69%, 71.09%); } 86.4% { transform: translate(96.19%, 65.36%); } 100.0% { transform: translate(113.28%, 62.76%); } }
-@keyframes cycle-lane { 0.0% { transform: translate(-12.70%, 82.16%); } 24.3% { transform: translate(17.87%, 78.26%); } 44.7% { transform: translate(43.65%, 75.00%); } 60.2% { transform: translate(63.18%, 72.27%); } 78.1% { transform: translate(85.64%, 69.34%); } 100.0% { transform: translate(113.28%, 65.43%); } }
-.map.manha .traffic img, .map.manha .veh svg, .map.manha .walker i { filter: brightness(1.05) saturate(.92) hue-rotate(-6deg); }
-.map.noite .traffic img, .map.noite .veh svg, .map.noite .walker i { filter: brightness(.5) saturate(.75) hue-rotate(12deg) contrast(1.05); }
-/* people walking on the sidewalks: .walk slides along a route, .walker faces the way they go, its i shows the 4 steps */
-.walk { position: absolute; inset: 0; will-change: transform; animation: to-masp 60s linear infinite; }
-.walk.masp { animation-name: to-masp; } .walk.alf { animation-name: to-alf; } .walk.market { animation-name: to-market; } .walk.padaria { animation-name: to-padaria; } .walk.run { animation-name: cycle-lane; top: .5%; }
-.walker { position: absolute; top: 0; translate: 0 -100%; animation: face 60s step-end infinite; }
-.run .walker { animation: none; }
-.walker::before { content: ''; position: absolute; left: 8%; right: 8%; bottom: -2%; height: 7%; border-radius: 50%; background: rgba(50,30,70,.28); }
-.walker i { position: absolute; inset: 0; background-size: 400% 100%; animation: steps4 1.5s steps(4) infinite; }
-.walker.jogger i { animation-duration: .95s; }
-@keyframes face { 0% { transform: none; } 50%, 100% { transform: scaleX(-1); } }
-@keyframes steps4 { from { background-position: 0 0; } to { background-position: 133.333% 0; } }
-@keyframes to-masp { 0.0% { transform: translate(39.06%, 63.02%); } 7.5% { transform: translate(48.83%, 61.59%); } 15.0% { transform: translate(58.59%, 60.03%); } 33.7% { transform: translate(83.01%, 57.16%); } 50.0% { transform: translate(104.49%, 54.88%); } 66.3% { transform: translate(83.01%, 57.16%); } 85.0% { transform: translate(58.59%, 60.03%); } 92.5% { transform: translate(48.83%, 61.59%); } 100.0% { transform: translate(39.06%, 63.02%); } }
-@keyframes to-alf { 0.0% { transform: translate(-2.93%, 46.35%); } 13.5% { transform: translate(8.79%, 47.01%); } 26.6% { transform: translate(20.21%, 46.81%); } 37.0% { transform: translate(29.30%, 46.29%); } 50.0% { transform: translate(40.53%, 45.31%); } 63.0% { transform: translate(29.30%, 46.29%); } 73.4% { transform: translate(20.21%, 46.81%); } 86.5% { transform: translate(8.79%, 47.01%); } 100.0% { transform: translate(-2.93%, 46.35%); } }
-@keyframes to-market { 0% { transform: translate(81.05%, 20.77%); } 28% { transform: translate(88.18%, 21.88%); } 50% { transform: translate(93.75%, 22.59%); } 72% { transform: translate(88.18%, 21.88%); } 100% { transform: translate(81.05%, 20.77%); } }
-@keyframes to-padaria { 0.0% { transform: translate(5.08%, 21.48%); } 14.5% { transform: translate(10.74%, 22.27%); } 41.4% { transform: translate(21.48%, 22.98%); } 50.0% { transform: translate(24.90%, 22.85%); } 58.6% { transform: translate(21.48%, 22.98%); } 85.5% { transform: translate(10.74%, 22.27%); } 100.0% { transform: translate(5.08%, 21.48%); } }
-/* Settings → Moving traffic. The owner chose On by default, even when the device asks for less motion */
-.traffic-off .ride, .traffic-off .spin, .traffic-off .walk, .traffic-off .walker, .traffic-off .walker i { animation-play-state: paused; }
+/* the moving city (js/city.js): .city has the picture's own size (1536×1024) and is scaled to the board; pieces stack by their ground line */
+.city { position: absolute; left: 0; top: 0; width: 1536px; height: 1024px; transform-origin: 0 0; pointer-events: none; isolation: isolate; }
+.act { position: absolute; left: 0; top: 0; }
+.act > i { position: absolute; display: block; }
+.act.car > i { isolation: isolate; }
+.act img { display: block; width: 100%; user-select: none; }
+.act.still img { position: absolute; width: auto; max-width: none; bottom: 0; left: 0; transform: translateX(-50%); }
+.act.front { background: url(../art/city/front.webp) no-repeat; }
+.act.man:not(.still)::before { content: ''; position: absolute; left: -11px; width: 22px; top: -3px; height: 6px; border-radius: 50%; background: rgba(50,30,70,.3); }
+.act.car > i::before { content: ''; position: absolute; left: 3%; right: 3%; bottom: -2px; height: 7px; border-radius: 50%; background: rgba(40,28,60,.4); z-index: -1; }
+.wh { position: absolute; left: 0; top: 0; width: 100%; height: 100%; background-size: 100% 100%; overflow: visible; }
+.map.manha .city { filter: brightness(1.05) saturate(.92) hue-rotate(-6deg); }
+.map.noite .city { filter: brightness(.5) saturate(.75) hue-rotate(12deg) contrast(1.05); }
+/* Settings → Moving traffic (body.traffic-off) is checked in js/city.js. It is On by default, even when the device asks for less motion (the owner's choice) */
 .pin { position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; background: var(--paper); border: 2px solid #3a2f52; border-radius: 16px; padding: 6px 10px 5px; min-width: 92px; box-shadow: 0 4px 0 rgba(0,0,0,.18); }
 .pin:active { transform: translate(-50%, -46%); box-shadow: 0 1px 0 rgba(0,0,0,.18); }
 .pin.news { border-color: var(--accent); }
@@ -326,11 +303,11 @@ main#screen { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 
 /* the map on a computer: wide, with the goals beside it */
 @media (min-width: 900px) {
-  #app:has(.mapscreen) { max-width: min(1300px, calc(100vw - 32px)); }
+  #app:has(.mapscreen) { max-width: min(calc(100vw - 32px), max(1100px, calc((100dvh - 103px) * 1.5 + 260px))); }
   .mapscreen { flex-direction: row; }
   .mapscreen .mapbar { flex: none; width: 260px; box-sizing: border-box; overflow: auto; border-top: 0; border-left: 1px solid #e2d6c2; padding-top: 16px; }
-  .map { min-width: 0; overflow-x: hidden; } .board { width: 100%; }
-  .map .pin { width: 52px; height: 52px; } .map .pin-ic { font-size: 28px; }
+  .map { min-width: 0; }
+  .map .pin { width: 44px; height: 44px; } .map .pin-ic { font-size: 24px; }
   .map .pin .dot { width: 16px; height: 16px; } .map .face { width: 13px; height: 13px; }
   .spot { background: radial-gradient(circle at var(--fx, 50%) var(--fy, 50%), transparent 0 100px, rgba(25,15,50,.55) 200px); }
   .placecard { max-width: 260px; transform: translate(-50%, 36px); } .placecard.above { transform: translate(-50%, calc(-100% - 36px)); }
