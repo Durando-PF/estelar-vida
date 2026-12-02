@@ -3,6 +3,8 @@
 Reviewer: Claude. **This does not replace the native-speaker review**, and no Reviewed box in `content/REVIEW.md` was ticked.
 Nothing in the game was changed. Line numbers are for commit `f9db2c9`.
 
+**Status:** approved by the owner and applied on 2026-12-02: all of section 1, and section 2 except the lines marked [N] (with the grocery rows that say "same" as one), the *conta de luz* joke and the unused *Aonde eu vou* line. Section 3 is not applied. Line numbers below are from before the fixes.
+
 **What was read:** every Portuguese line, its English, the help notes and the wrong answers in all ten `content/*.js` files; Portuguese
 hardcoded in `js/*.js`; and the output of `js/clock.js` and `js/numbers.js`, run on sample times and amounts.
 

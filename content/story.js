@@ -20,8 +20,8 @@
   // food: buy it where it's sold, while the place is open. Restores ⚡ energy.
   FOOD: {
     padaria: [
-      { id: 'paodequeijo', icon: '🧀', pt: 'um pão de queijo', en: 'a cheese bread', price: 5, energy: 20 },
-      { id: 'pingado', icon: '☕', pt: 'um pingado', en: 'a coffee with milk', price: 4, energy: 10 }
+      { id: 'paodequeijo', icon: '🧀', pt: 'um pão de queijo', en: 'a cheese bread', price: 4.5, energy: 20 },
+      { id: 'pingado', icon: '☕', pt: 'um pingado', en: 'a coffee with milk', price: 5.5, energy: 10 }
     ],
     mercadao: [
       { id: 'mortadela', icon: '🥪', pt: 'um sanduíche de mortadela', en: 'a mortadella sandwich', price: 32, energy: 70 },
@@ -41,6 +41,7 @@
   },
   TIRED: { pt: 'Tô sem energia… Preciso comer alguma coisa ou descansar.', en: "I've got no energy… I need to eat something or rest.", chunk: 'Tô sem energia' },
   DEBT_PAID: { pt: 'Carimbado! Ainda faltam {left}.', en: 'Stamped! {left} still to go.' },
+  DEBT_DONE: { pt: 'Carimbado! Tá tudo pago!', en: "Stamped! It's all paid!" },
 
   CHAPTERS: [
     {
@@ -48,7 +49,7 @@
       intro: [
         { who: 'me', pt: 'Ué… Onde eu tô? Cadê a minha nave?', en: "Huh… Where am I? Where's my ship?", chunk: 'Onde eu tô?' },
         { who: 'me', pt: 'Tem uma carta embaixo da porta…', en: "There's a letter under the door…" },
-        { who: 'me', pt: 'A carta diz: "Alfândega Interdimensional. Bem-vindo à Dimensão B-17. Taxa de travessia: cinco mil reais. Até pagar, você fica."', en: 'The letter says: "Interdimensional Customs. Welcome to Dimension B-17. Crossing fee: five thousand reais. Until you pay, you stay."' },
+        { who: 'me', pt: 'A carta diz: "Alfândega Interdimensional. Boas-vindas à Dimensão B-17. Taxa de travessia: cinco mil reais. Até pagar, você fica."', en: 'The letter says: "Interdimensional Customs. Welcome to Dimension B-17. Crossing fee: five thousand reais. Until you pay, you stay."' },
         { who: 'me', pt: 'Cinco mil reais?! Bom… primeiro, o aluguel. Preciso de um trabalho.', en: 'Five thousand reais?! Well… first, the rent. I need a job.' }
       ],
       goals: [
@@ -72,7 +73,7 @@
       ],
       done: [
         { who: 'me', pt: 'CPF na mão! Agora o Seu Zé pode me registrar.', en: 'CPF in hand! Now Seu Zé can put me on the books.' },
-        { who: 'ze', pt: 'Agora é oficial! Seu turno passa a pagar mais dez reais.', en: "It's official now! Your shift pays ten reais more." }
+        { who: 'ze', pt: 'É oficial! Agora você ganha dez reais a mais por turno.', en: "It's official! Now you get ten reais more a shift." }
       ],
       reward: 'wage'
     },

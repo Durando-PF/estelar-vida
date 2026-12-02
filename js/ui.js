@@ -1,7 +1,7 @@
 /* Estelar Vida: the shared talk screen (backdrop, portrait, speech bubble with 🔊 🐢 EN, one decision panel).
    Used by the padaria shift, every place in the bairro, conversations and side jobs. */
 'use strict';
-const U = { keys: {}, skip: null, who: null, mood: null, line: null, lineShown: false, hints: 0, hintsUsed: 0, onChunk: null, onHud: null };
+const U = { keys: {}, skip: null, who: null, mood: null, line: null, lineShown: false, helped: false, hints: 0, hintsUsed: 0, onChunk: null, onHud: null };
 const UI = (() => {
   // draw the scene. place: the sign text in the header (drawn by the game, not baked into art)
   function frame(o) {
@@ -70,13 +70,14 @@ const UI = (() => {
   async function talk(l, extra) { speak(l); await pause(readMs(l) + (extra || 0)); }
 
   /* ---------- panels: each resolves with the player's one decision ---------- */
-  function setPanel(html, keys) { const p = $('#panel'); p.classList.remove('wait'); p.innerHTML = html; p.scrollTop = 0; U.keys = keys || {}; return p; }
+  function setPanel(html, keys) { const p = $('#panel'); p.classList.remove('wait', 'help-on'); U.helped = false; p.innerHTML = html; p.scrollTop = 0; U.keys = keys || {}; return p; }
+  // U.helped: Help was opened on this question (the answer counts, but not towards a card). Help closes on the next question.
   // the ❔ Help button: shows the English under each answer and one grammar note (always free; key H)
   function helpBtn(help) { return help ? `<button class="helpbtn" id="helpbtn" aria-label="Help: English and grammar">❔ Help</button>` : ''; }
   function helpNote(help) { return help && help.note ? `<p class="help-note">💡 ${esc(help.note)}</p>` : ''; }
   function wireHelp(p, help) {
     if (!help) return;
-    const t = () => { p.classList.toggle('help-on'); sfx('tap'); };
+    const t = () => { U.helped = true; p.classList.toggle('help-on'); sfx('tap'); };
     $('#helpbtn').onclick = t; U.keys.h = t; U.keys.H = t; U.keys['?'] = t;
   }
   // opts: [{label, sub, en, locked: 'card name', bonus, disabled: 'why'}]; help: {note} or true (shows a ❔ button when any option has en)
@@ -94,27 +95,26 @@ const UI = (() => {
       wireHelp(p, help);
     });
   }
-  // say an amount: 3 choices (words, or prices in digits with show:'digits') or type it in words. note: extra grammar help
+  // say an amount: 3 choices (words, or prices in digits with show:'digits') or type it in words (Help shows the rule, never the answers). note: extra grammar help
   function amountPanel(prompt, right, show, note) {
     const N = VIDA.num, help = { note: note || (C.help && C.help.money) };
     return new Promise(res => {
       const opts = shuffle([right, ...N.distractors(right, 2)]);
       const label = c => show === 'digits' ? N.digits(c) : cap(N.money(c));
-      const en = c => show === 'digits' ? cap(N.money(c)) : N.digits(c);
       const p = setPanel(`<div class="prompt-row"><p class="prompt">${prompt}</p>${helpBtn(help)}</div>${helpNote(help)}
-        <div class="choices">${opts.map((c, i) => `<button class="choice" data-c="${c}"><span class="k">${i + 1}</span><span class="t">${label(c)}<small class="opt-en">${en(c)}</small></span></button>`).join('')}</div>
+        <div class="choices">${opts.map((c, i) => `<button class="choice" data-c="${c}"><span class="k">${i + 1}</span><span class="t">${label(c)}</span></button>`).join('')}</div>
         ${show === 'digits' ? '' : `<button class="linkbtn" id="typeit">⌨ Type it instead</button>
-        <form class="typeform" id="typeform" hidden><input id="typed" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="e.g. seis e cinquenta"><button class="primary">OK</button></form>
+        <form class="typeform" id="typeform" hidden><input id="typed" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="e.g. um e setenta e cinco"><button class="primary">OK</button></form>
         <p class="hint" id="typehint" hidden></p>`}`);
-      const done = (c, typed) => { U.keys = {}; sfx('tap'); res({ cents: c, typed }); };
+      const done = (c, typed) => { U.keys = {}; sfx('tap'); res({ cents: c, typed, helped: U.helped }); };
       p.querySelectorAll('.choice').forEach((b, i) => { b.onclick = () => done(+b.dataset.c, false); U.keys[String(i + 1)] = () => done(+b.dataset.c, false); });
       wireHelp(p, help);
       if (show === 'digits') return;
       $('#typeit').onclick = () => { $('#typeform').hidden = false; $('#typeit').hidden = true; U.keys = {}; $('#typed').focus(); };
       $('#typeform').onsubmit = e => {
         e.preventDefault();
-        const v = N.parse($('#typed').value);
-        if (v == null) { const h = $('#typehint'); h.hidden = false; h.textContent = 'Not a price I can read. Try words like "seis e cinquenta" or "doze reais".'; return; }
+        const txt = $('#typed').value, v = /\d/.test(txt) ? null : N.parse(txt); // words only: copying the digits isn't saying it
+        if (v == null) { const h = $('#typehint'); h.hidden = false; h.textContent = 'Write it in words, like "um e setenta e cinco" or "cem reais".'; return; }
         done(v, true);
       };
     });

@@ -32,14 +32,15 @@ Tap **Start day 1** (or **Continue**). One day takes about 15–20 minutes:
    evening); Duda paints at the **Beco do Batman** (Vila Madalena). Each place is a small round marker (dots = who is there, orange dot = something new). Point at it (desktop) or tap it once
    (phone) to see its name, district and who's there, with the rest of the map dimmed; click or tap again to go in. Keys 1–8.
    📱 **The phone** (top right) lists today's goals and your contacts (where and when to find them). The top goals are under the map.
-   ❔ **Help** on every answer shows the English under each answer and a short grammar tip. It's free.
+   ❔ **Help** on every answer shows the English under each answer and a short grammar tip (for prices, only the rule).
+   It's free, but an answer given with Help doesn't count toward a card's ★.
 3. **Three slots: manhã, tarde, noite.** Walking and talking are free. Working uses the slot:
    a padaria shift (morning or afternoon, R$ 45 + tips), a side job, or a nap at home.
 4. **People teach you.** No classes. Seu Zé (padaria) teaches you to say prices and gives you the 📇 card
    *Números e preços*; Seu Antônio (praça) teaches you to tell the time (📇 *As horas*), then asks you the time
    whenever you meet. Using a card at the counter or with people makes it permanent ★. Talks build friendship ♥.
 5. **Side jobs (bicos).** Dona Ivone asks you to fetch her shopping (listen to her list, pick it from the shelf, R$ 15).
-   Jú at the praça pays you to hand out sarau flyers to passers-by, greeting each one right for the time of day (R$ 10 + R$ 2 a flyer).
+   Jú at the praça pays you to hand out sarau flyers to passers-by, greeting each one right for the time of day (R$ 10 + R$ 2 for each right greeting).
 6. **Night.** Dona Ivone knocks for the rent: R$ 110. You start with R$ 40. A shift alone isn't enough; a shift plus a side job is.
    Or ask "Posso pagar amanhã?": she takes what you have and the rest, plus a R$ 5 fee, goes onto tomorrow (never a game over).
 7. **Journal.** Cards, friends, and every item, phrase and amount you met today, with English. Tap to hear. **Dormir** saves and starts the next day.
@@ -100,7 +101,7 @@ node tools/validate.js
 ```
 
 It loads the content like the browser does and checks ids, translations, template slots, genders, prices,
-that every amount from R$ 0,05 to R$ 500 reads back from its own words, that the drawer can make any change,
+that every amount from R$ 0,05 to R$ 9.999 reads back from its own words, that the drawer can make any change,
 that every reply's required card exists, that the clock has words for every time, that every journal phrase
 has an English gloss, that places, people, talks and side jobs fit together (every card is taught by someone,
 every job is offered in a talk), and that one shift alone doesn't cover the rent but a shift plus a side job can. It must print `Content OK`.

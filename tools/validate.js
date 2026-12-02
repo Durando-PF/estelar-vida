@@ -62,15 +62,15 @@ for (let i = 0; i <= 20; i++) if (!NUM.SAY[i]) err('numbers.SAY', `no word for $
 for (let i = 30; i <= 90; i += 10) if (!NUM.SAY[i]) err('numbers.SAY', `no word for ${i}`);
 const known = new Set([...Object.values(NUM.SAY), ...Object.keys(NUM.ALSO)].map(N.strip));
 NUM.CONFUSABLE.forEach((p, i) => p.forEach(w => { if (!known.has(N.strip(w))) err(`numbers.CONFUSABLE[${i}]`, `"${w}" is not a number word`); }));
-// every amount the till can show (5 centavos to R$ 500) reads back from its own words, both ways of saying it
+// every amount the till can show (5 centavos to R$ 9.999) reads back from its own words, both ways of saying it
 let bad = 0;
-for (let c = 5; c <= 50000; c += 5) {
+for (let c = 5; c <= 999995; c += c < 60000 ? 5 : 115) { // past R$ 600: unpaid rent can grow
   for (const say of [N.money, N.moneyLong]) {
     const w = say(c);
     if (N.parse(w) !== c && bad++ < 5) err('numbers', `"${w}" reads back as ${N.parse(w)}, not ${c}`);
   }
 }
-for (const [txt, want] of [['seis e cinquenta', 650], ['é seis e cinquenta', 650], ['seis reais e cinquenta centavos', 650], ['6,50', 650], ['R$ 12', 1200], ['doze conto', 1200], ['vinte e cinco', 2500], ['cinquenta centavos', 50], ['um e cinquenta', 150], ['catorze', 1400], ['quatorze reais', 1400], ['tres e quinze', 315], ['banana', null]])
+for (const [txt, want] of [['seis e cinquenta', 650], ['é seis e cinquenta', 650], ['seis reais e cinquenta centavos', 650], ['6,50', 650], ['R$ 12', 1200], ['doze conto', 1200], ['vinte e cinco', 2500], ['cinquenta centavos', 50], ['um e cinquenta', 150], ['catorze', 1400], ['quatorze reais', 1400], ['tres e quinze', 315], ['dois mil e cem', 210000], ['mil duzentos e dez', 121000], ['banana', null]])
   if (N.parse(txt) !== want) err('numbers', `typed "${txt}" should read as ${want}, got ${N.parse(txt)}`);
 
 /* ---------- items ---------- */
@@ -176,6 +176,11 @@ uniqueIds('day.RENT.replies', D.RENT.replies);
 D.RENT.replies.forEach((r, i) => checkLine(`day.RENT.replies[${i}]`, r));
 if (!D.RENT.replies.some(r => r.pay)) err('day.RENT.replies', 'needs a reply that pays');
 if (!D.RENT.replies.some(r => r.later && r.polite)) err('day.RENT.replies', 'needs a polite "can I pay later?"');
+for (const t in D.clock.ASK || {}) {
+  const sl = D.SLOTS.find(s => s.id === t);
+  if (!sl) err('day.clock.ASK', `unknown slot ${t}`);
+  else D.clock.ASK[t].forEach(x => { if (x[0] * 60 + x[1] < sl.time[0] * 60 + sl.time[1]) err('day.clock.ASK', `${x.join(':')} is before the ${t} slot starts`); });
+}
 ['me'].forEach(k => { if (!D.PEOPLE[k] || !D.PEOPLE[k].name) err('day.PEOPLE', `missing ${k}`); });
 // every phrase the journal can list has an English gloss
 const chunks = new Set();
@@ -300,7 +305,7 @@ const PE = C.people || {};
   }
   checkLine('story.BUY.ask', (SY.BUY || {}).ask, { need: ['item'] });
   lines('story.BUY.reply', (SY.BUY || {}).reply, { need: ['price'] });
-  checkLine('story.TIRED', SY.TIRED); checkLine('story.DEBT_PAID', SY.DEBT_PAID, { need: ['left'] });
+  checkLine('story.TIRED', SY.TIRED); checkLine('story.DEBT_DONE', SY.DEBT_DONE); checkLine('story.DEBT_PAID', SY.DEBT_PAID, { need: ['left'] });
   const storyLine = (w, l) => { checkLine(w, l); if (l && l.who !== 'me' && !(PE.WHO || {})[l.who]) err(w, `unknown speaker ${l.who}`); };
   (SY.CHAPTERS || []).forEach((ch, i) => {
     const w = `story.CHAPTERS[${i}] ${ch.id}`;

@@ -1,6 +1,6 @@
 /* Estelar Vida: runs a conversation from content/people.js, one step at a time, on the talk screen.
    Teaching happens here: a person explains a phrase, you try it once or twice, and they give you a grammar card.
-   ctx: { slot, xp(n), flag(id), payDebt() → Promise, now() → [h, m], has(card), card(id), useCard(id), heart(pid, n), job(id), word(kind, value) } */
+   ctx: { slot, xp(n), flag(id), payDebt() → Promise, askTime() → [h, m] (moves the clock on, digits only), showTime() (the words again), has(card), card(id), useCard(id), heart(pid, n), job(id), word(kind, value) } */
 'use strict';
 const Talk = (() => {
   const N = VIDA.num;
@@ -37,7 +37,7 @@ const Talk = (() => {
       const a = await UI.amountPanel(st.prompt, st.amount, null, st.note);
       UI.you(cap(N.money(a.cents)) + '.');
       const ok = a.cents === st.amount;
-      if (ok) ctx.useCard('numeros');
+      if (ok && !U.helped) ctx.useCard('numeros');
       ctx.word('amounts', N.money(st.amount));
       await react(ok, st, P, pid, ctx, N.money(st.amount), N.digits(st.amount));
       return;
@@ -46,17 +46,18 @@ const Talk = (() => {
       const opts = shuffle(st.options);
       const i = await UI.choices(st.pick, opts.map(o => ({ label: o })), { note: st.note || C.help.clock });
       UI.you(opts[i] + '.');
-      await react(opts[i] === st.answer, st, P, pid, ctx, st.answer);
+      await react(opts[i] === st.answer, st, P, pid, ctx, st.show || st.answer);
       return;
     }
     if (st.clockNow) {
-      const [h, m] = ctx.now(), right = VIDA.clockWords(h, m);
+      const [h, m] = ctx.askTime(), right = VIDA.clockWords(h, m);
       const wrong = [VIDA.clockWords(h, (m + 15) % 60), VIDA.clockWords((h + 1) % 24, m), VIDA.clockWords((h + 11) % 24, m)];
       const opts = shuffle([right, ...[...new Set(wrong)].filter(w => w !== right).slice(0, 2)]);
       const i = await UI.choices(st.prompt, opts.map(o => ({ label: o })), { note: st.note || C.help.clock });
       UI.you(opts[i] + '.');
       const ok = opts[i] === right;
-      if (ok) ctx.useCard('horas');
+      if (ok && !U.helped) ctx.useCard('horas');
+      ctx.showTime();
       await react(ok, st, P, pid, ctx, right, VIDA.clockDigits(h, m));
       return;
     }
@@ -72,7 +73,7 @@ const Talk = (() => {
       UI.setPanel(`<div class="card-big">
           <div class="card-top">📇 New card: <b>${esc(card.pt)}</b></div>
           <div class="card-state">Provisional · from ${esc(card.from || '')}</div>
-          <p>${esc(card.name)}. Use it right ${card.uses} times around the bairro to make it permanent.</p>
+          <p>${esc(card.name)}. Use it right ${card.uses} times around the bairro, without ❔ Help, to make it permanent.</p>
           <p class="hint">Unlocks:</p><ul>${card.unlocks.map(u => `<li>${esc(u)}</li>`).join('')}</ul>
         </div><button class="primary wide" id="gotcard">Got it</button>`, { Enter: () => go() });
       const go = () => { U.keys = {}; res(); };

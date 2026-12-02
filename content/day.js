@@ -7,6 +7,8 @@
     ONE: 'É', MANY: 'São',           // "É uma hora", "São duas horas"
     HOUR: 'hora', HOURS_WORD: 'horas',
     HALF: 'meia',                    // "oito e meia"
+    // times Seu Antônio may ask, by time of day (each after the start of that slot)
+    ASK: { manha: [[9, 0], [9, 15], [10, 30], [11, 10], [11, 45]], tarde: [[14, 0], [14, 30], [15, 20], [16, 15], [17, 45]] },
     MIDDAY: 'meio-dia', MIDNIGHT: 'meia-noite',
     PERIOD: { manha: 'da manhã', tarde: 'da tarde', noite: 'da noite' } // said only when it helps ("São sete horas da noite")
   },
@@ -80,7 +82,7 @@
   GLOSSARY: {
     'Onde eu tô?': 'Where am I?', 'CPF': 'Brazilian tax ID number (you need it for everything)', 'Será que…?': 'I wonder if…', 'senha': 'ticket number (in a queue); also password',
     'comprovante de residência': 'proof of address', 'conta de luz': 'electricity bill', 'Imagina!': 'Not at all! / Don\'t mention it', 'Qual é o seu nome?': 'What\'s your name?',
-    'registrado': 'on the books (formally employed)', 'Topo!': 'I\'m in!', 'Tô com vergonha': 'I\'m shy / embarrassed', 'Arrasou!': 'You nailed it!',
+    'carteira assinada': 'a formal, registered job', 'Topo!': 'I\'m in!', 'Tô com vergonha': 'I\'m shy / embarrassed', 'Arrasou!': 'You nailed it!',
     'Posso te contar um segredo?': 'Can I tell you a secret?', 'Tô sem energia': 'I\'ve got no energy',
     'Primeira vez?': 'First time?', 'dá pra dois': 'enough for two', 'Prova!': 'Try it!', 'Quer provar?': 'Want to try?',
     'Posso…?': 'Can I…?', 'E aí!': 'Hey! / What\'s up?', 'da hora': 'really cool (São Paulo slang)', 'mano': 'bro, dude (São Paulo)',
@@ -91,8 +93,8 @@
     'Volte sempre!': 'Come back soon!', 'De nada': "You're welcome", 'Até amanhã!': 'See you tomorrow!', 'Deu…': 'That comes to…',
     'Hora de levantar': 'Time to get up', 'Aonde eu vou?': 'Where do I go?', 'Finalmente em casa': 'Home at last',
     'aluguel': 'rent', 'Aqui está': 'Here you go', 'Posso pagar amanhã?': 'Can I pay tomorrow?',
-    'troco': 'change (money)', 'reais e centavos': 'reais and cents',
-    'gente boa': 'nice people', 'Qualquer coisa': 'Anything (you need)', 'Prazer!': 'Nice to meet you!',
+    'troco': 'change (money)', 'seis e cinquenta': 'R$ 6,50, said the short way',
+    'gente boa': 'nice, easy to like (one person or many)', 'Qualquer coisa': 'Anything (you need)', 'Prazer!': 'Nice to meet you!',
     'Você me faria um favor?': 'Would you do me a favour?', 'São … horas': "It's … o'clock", 'Que horas são?': 'What time is it?',
     'sarau': 'poetry and music night', 'um dinheirinho': 'a bit of money', 'De onde você é?': 'Where are you from?',
     'Me traz…': 'Bring me…'

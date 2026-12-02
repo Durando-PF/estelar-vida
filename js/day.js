@@ -12,10 +12,11 @@ const Day = (() => {
   let G = null, onQuit = null;
 
   /* ---------- header ---------- */
-  function setClock(h, m) {
+  // digitsOnly: while someone asks the time, the header doesn't give the words away
+  function setClock(h, m, digitsOnly) {
     const w = VIDA.clockWords(h, m, h >= 18);
-    $('#clock').innerHTML = `<button class="clockbtn" id="clockbtn" title="Hear the time">🕗 ${esc(w)} <small>${VIDA.clockDigits(h, m)}</small></button>`;
-    $('#clockbtn').onclick = () => say(w);
+    $('#clock').innerHTML = `<button class="clockbtn" id="clockbtn" title="Hear the time">🕗 ${digitsOnly ? '' : esc(w)} <small>${VIDA.clockDigits(h, m)}</small></button>`;
+    $('#clockbtn').onclick = () => { if (!digitsOnly) say(w); };
     G.now = [h, m];
     return w;
   }
@@ -42,6 +43,16 @@ const Day = (() => {
   const wage = () => C.shift.wage + (G.flags.cpf ? SY().WAGE_RAISE : 0);
   const due = () => D().rent + G.owed;
   const slot = () => D().SLOTS[Math.min(G.slot, 2)];
+  // the time now: the slot's start, or later if the clock has moved on in this slot (Seu Antônio's question)
+  const timeNow = () => { const a = G.clockAt; return a && a.day === G.day && a.slot === G.slot ? a.time : slot().time; };
+  function askTime() {
+    const last = (G.lastAsk || []).join(':');
+    const pool = ((D().clock.ASK || {})[slot().id] || []).filter(t => t.join(':') !== last);
+    const t = pool.length ? pick(pool) : timeNow();
+    G.clockAt = { day: G.day, slot: G.slot, time: t }; G.lastAsk = t;
+    setClock(t[0], t[1], true);
+    return t;
+  }
   const me = () => Object.assign({}, D().PEOPLE.me, { g: SET.playerG });
   function store() { Save.save(G); hud(); }
   const word = (kind, v) => { const T = G.today[kind]; if (T && !T.includes(v)) { T.push(v); if (kind === 'chunks') xp(STS().xp.chunk); } };
@@ -126,7 +137,7 @@ const Day = (() => {
     if (need > 0 && isOpen(placeOf('padaria'), s)) out.push({ icon: '🥖', text: `Work a shift at the Padaria (${reais(wage())} + tips)` });
     Object.keys(G.cards).forEach(id => {
       const c = G.cards[id], d = cardOf(id);
-      if (c.state === 'provisional') out.push({ icon: '📇', text: `Use "${d.pt}" right ${d.uses - c.uses} more time${d.uses - c.uses > 1 ? 's' : ''}` });
+      if (c.state === 'provisional') out.push({ icon: '📇', text: `Use "${d.pt}" right ${d.uses - c.uses} more time${d.uses - c.uses > 1 ? 's' : ''} without Help` });
     });
     return out;
   }
@@ -181,7 +192,7 @@ const Day = (() => {
     if (chapterDone() && G.slot < 3) return storyBeat();
     G.phase = 'map'; store();
     const s = slot();
-    setClock(...s.time);
+    setClock(...timeNow());
     $('#sign').textContent = 'São Paulo'; $('#hud-shift').innerHTML = ''; $('#hud-day').hidden = false;
     U.keys = {}; U.skip = null;
     // the map stays clean: a small round marker per place. Hover (desktop) or a first tap (phone) shows its card and
@@ -240,7 +251,7 @@ const Day = (() => {
     G.phase = 'place'; G.at = id; store();
     const P = D().PLACES.find(p => p.id === id), s = slot();
     UI.frame({ place: P.pt, backdrop: backdropFor(id, s.id) }); bind();
-    setClock(...s.time);
+    setClock(...timeNow());
     const who = here(id, s.id);
     if (who.length) { UI.setWho(PP().WHO[who[0]], 'happy'); UI.enter(); } else UI.speak({ pt: emptyLine(id, s.id), en: emptyLineEn(id, s.id) });
     if (G.energy < 25 && !who.length) { UI.setWho(me(), 'neutral'); UI.speak(line(SY().TIRED, {})); }
@@ -290,7 +301,7 @@ const Day = (() => {
     if (!v) { UI.you('Agora não.'); await UI.pause(800); return; }
     G.money = Math.round((G.money - v) * 100) / 100; G.debt = Math.max(0, G.debt - v); sfx('coin'); store();
     UI.setWho(P, 'happy');
-    await UI.talk(line(SY().DEBT_PAID, { left: reais(G.debt) }));
+    await UI.talk(G.debt > 0 ? line(SY().DEBT_PAID, { left: reais(G.debt) }) : line(SY().DEBT_DONE, {}));
   }
   async function talk(pid) {
     const W = PP().WHO[pid];
@@ -299,7 +310,7 @@ const Day = (() => {
     if (!t) { await UI.talk(line(pick(PP().SMALL[pid]), {})); return place(G.at); }
     G.talked[pid] = true;
     await Talk.run(pid, t, {
-      slot: C.day.SLOTS[Math.min(G.slot, 2)].id, now: () => G.now, has: hasCard,
+      slot: C.day.SLOTS[Math.min(G.slot, 2)].id, askTime, showTime: () => setClock(...G.now), has: hasCard,
       card: id => { if (!G.cards[id]) { G.cards[id] = { state: 'provisional', uses: 0, day: G.day }; xp(STS().xp.card); } store(); },
       useCard: id => useCard(id, 1),
       heart: (p, n) => { G.hearts[p] = Math.min(5, (G.hearts[p] || 0) + n); },
@@ -332,7 +343,7 @@ const Day = (() => {
     const J = PP().JOBS[jid];
     G.jobsToday[jid] = true; useEnergy(J.kind); G.stats.jobs++; store();
     UI.frame({ place: D().PLACES.find(p => p.id === J.place).pt + ' · bico', backdrop: backdropFor(J.place, slot().id) }); bind();
-    setClock(...slot().time);
+    setClock(...timeNow());
     const r = await Jobs.run(jid, { slot: slot().id, word });
     G.money = Math.round((G.money + r.earned) * 100) / 100; G.today.earned += r.earned;
     if (r.ok) G.hearts[J.who] = Math.min(5, (G.hearts[J.who] || 0) + (J.hearts || 0));

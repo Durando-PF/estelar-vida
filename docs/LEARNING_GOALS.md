@@ -5,6 +5,8 @@ Important exceptions to rules are listed too, in [LANGUAGE_REVIEW.md](LANGUAGE_R
 
 Line numbers are for commit `f9db2c9`. This was found by reading the code and content; no player was tested.
 
+**Status:** F1, F2, F3, F4, F7 and F14 are applied (2026-12-02), and Lucas's line no longer reads his price aloud. The tables below describe the game before that. F5, F6, F8–F13, F15 and F16 are not done.
+
 ## In short
 The game **shows** a lot of good Portuguese. It **tests** very little of it. In most questions the answer is on screen,
 any answer works, or the friendly choice is obvious. Nothing comes back for review after the day ends.

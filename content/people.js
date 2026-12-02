@@ -36,20 +36,20 @@
   TALKS: {
     ze: [
       { id: 'ze-troco', steps: [
-        { say: { pt: 'Ô, novato! Antes de abrir o balcão, deixa eu te ensinar uma coisa.', en: "Hey, new kid! Before you open the counter, let me teach you something." } },
-        { say: { pt: 'Aqui ninguém fala "seis reais e cinquenta centavos". É só "seis e cinquenta".', en: 'Nobody here says "six reais and fifty centavos". It\'s just "six fifty".', chunk: 'reais e centavos' } },
-        { amount: 850, prompt: 'Seu Zé taps a price tag: R$ 8,50. Say it his way.', right: { pt: 'Isso! Curto e grosso.', en: 'That\'s it! Short and sweet.' }, wrong: { pt: 'Quase. É {right}.', en: 'Almost. It\'s {right}.' } },
-        { say: { pt: 'Agora o troco. Deu sete e cinquenta, o cliente te dá dez. Conta pra cima: oito, nove, dez. Dois e cinquenta.', en: 'Now change. It came to 7.50, the customer gives you 10. Count up: eight, nine, ten. Two fifty.', chunk: 'troco' } },
-        { amount: 250, prompt: 'The bill is R$ 7,50 and they hand you R$ 10. What\'s the change?', right: { pt: 'Mandou bem!', en: 'Nicely done!' }, wrong: { pt: 'Calma. Oito, nove, dez… {right}.', en: 'Easy. Eight, nine, ten… {right}.' }, hearts: 1 },
+        { say: { pt: 'Ô, você que chegou agora! Antes de abrir o balcão, deixa eu te ensinar uma coisa.', en: "Hey, you, the new arrival! Before you open the counter, let me teach you something." } },
+        { say: { pt: 'Aqui ninguém fala "seis reais e cinquenta centavos". É só "seis e cinquenta".', en: 'Nobody here says "six reais and fifty centavos". It\'s just "six fifty".', chunk: 'seis e cinquenta' } },
+        { amount: 850, prompt: 'Seu Zé taps a price tag: R$ 8,50. Say it his way.', right: { pt: 'Isso! Simples assim.', en: 'That\'s it! Simple as that.' }, wrong: { pt: 'Quase. É {right}.', en: 'Almost. It\'s {right}.' } },
+        { say: { pt: 'Agora o troco. Deu três e cinquenta, o cliente te dá cinco. Conta pra cima: quatro, cinco. Um e cinquenta.', en: 'Now change. It came to 3.50, the customer gives you 5. Count up: four, five. One fifty.', chunk: 'troco' } },
+        { amount: 250, prompt: 'The bill is R$ 7,50 and they hand you R$ 10. What\'s the change?', note: 'Count up from the bill to what they gave you. From 3,50 to 5: "quatro, cinco" → "um e cinquenta".', right: { pt: 'Mandou bem!', en: 'Nicely done!' }, wrong: { pt: 'Calma. Oito, nove, dez… {right}.', en: 'Easy. Eight, nine, ten… {right}.' }, hearts: 1 },
         { say: { pt: 'Pronto. Agora você pode atender quem paga em dinheiro. E fala "Deu…" pro cliente, que ele gosta.', en: 'There. Now you can serve people who pay cash. And tell the customer "Deu…" (that comes to…), they like it.', chunk: 'Deu…' } },
         { card: 'numeros' }
       ] },
       { id: 'ze-bairro', need: { hearts: 1 }, steps: [
         { say: { pt: 'E aí, tá gostando do bairro?', en: 'So, are you liking the neighbourhood?' } },
-        { ask: 'Answer Seu Zé', note: '"Tô" is how everyone says "estou" (I am) out loud: "Tô adorando" = I\'m loving it. "Gente boa" = good people, nice.', replies: [
+        { ask: 'Answer Seu Zé', note: '"Tô" is how everyone says "estou" (I am) out loud: "Tô adorando" = I\'m loving it. "Gente boa" = nice, easy to like (one person or many).', replies: [
           { pt: 'Tô adorando! O pessoal é muito gente boa.', en: "I love it! People are really nice.", hearts: 1, then: [{ say: { pt: 'É isso aí. Aqui todo mundo se conhece.', en: 'That\'s right. Everyone knows each other here.', chunk: 'gente boa' } }] },
-          { pt: 'É legal, mas o aluguel é caro…', en: "It's nice, but the rent is expensive…", hearts: 1, then: [{ say: { pt: 'Ha! Bem-vindo a São Paulo!', en: 'Ha! Welcome to São Paulo!' } }] },
-          { pt: 'Mais ou menos.', en: 'So-so.', hearts: 0, then: [{ say: { pt: 'Hmm. Dá um tempo, você acostuma.', en: 'Hmm. Give it time, you\'ll get used to it.' } }] }
+          { pt: 'É legal, mas o aluguel é caro…', en: "It's nice, but the rent is expensive…", hearts: 1, then: [{ say: { pt: 'Rá! São Paulo é assim mesmo!', en: 'Ha! That\'s São Paulo for you!' } }] },
+          { pt: 'Mais ou menos.', en: 'So-so.', hearts: 0, then: [{ say: { pt: 'Calma, com o tempo você acostuma.', en: 'Easy, with time you\'ll get used to it.' } }] }
         ] }
       ] }
     ],
@@ -63,7 +63,7 @@
         { flag: 'comprovante' }
       ] },
       { id: 'ivone-oi', steps: [
-        { say: { pt: 'Ah, você que é o novo inquilino! Eu sou a Ivone. Qualquer coisa, é só bater na minha porta.', en: "Ah, you're the new tenant! I'm Ivone. Anything you need, just knock on my door.", chunk: 'Qualquer coisa' } },
+        { say: { pt: 'Ah, foi você que alugou o quarto! Eu sou a Ivone. Qualquer coisa, é só bater na minha porta.', en: "Ah, you're the one who rented the room! I'm Ivone. Anything you need, just knock on my door.", chunk: 'Qualquer coisa' } },
         { ask: 'Answer Dona Ivone', note: '"Prazer!" (short for "muito prazer") = nice to meet you. A bare "Tá." sounds cold.', replies: [
           { pt: 'Prazer, Dona Ivone!', en: 'Nice to meet you, Dona Ivone!', hearts: 1, then: [{ say: { pt: 'Que simpatia! O prazer é meu.', en: 'How sweet of you! The pleasure is mine.', chunk: 'Prazer!' } }] },
           { pt: 'Tá.', en: 'OK.', hearts: 0, then: [{ say: { pt: 'Hmm… tá bom, então.', en: 'Hmm… alright then.' } }] }
@@ -92,7 +92,7 @@
       ] },
       { id: 'antonio-relogio', repeat: true, need: { card: 'horas' }, steps: [
         { say: { pt: 'Que horas são, jovem? Esqueci meu relógio em casa.', en: 'What time is it, young one? I left my watch at home.', chunk: 'Que horas são?' } },
-        { clockNow: true, prompt: 'Look at the clock at the top and tell him', right: { pt: 'Ah, {right}. {obrigado}!', en: 'Ah, {right}. Thank you!' }, wrong: { pt: 'Hmm? Ali no relógio do parque diz: {right}.', en: 'Hmm? The park\'s clock says: {right}.' }, hearts: 1 }
+        { clockNow: true, prompt: 'Look at the clock at the top: time has passed. Tell him', right: { pt: 'Ah! {right}. {obrigado}!', en: 'Ah! {right}. Thank you!' }, wrong: { pt: 'Hmm? Olha ali o relógio do parque! {right}.', en: 'Hmm? Look at the park clock: {right}.' }, hearts: 1 }
       ] }
     ],
     bia: [
@@ -122,7 +122,7 @@
         { flag: 'sarau' }
       ] },
       { id: 'bia-sarau', steps: [
-        { say: { pt: 'Oi! Você é novo aqui, né? Eu sou a Jú. Tô distribuindo panfleto do sarau do Ibira.', en: "Hi! You're new here, right? I'm Jú. I'm handing out flyers for the sarau in Ibirapuera Park (the Ibira)." } },
+        { say: { pt: 'Oi! Você chegou agora, né? Eu sou a Jú. Tô distribuindo panfleto do sarau do Ibira.', en: "Hi! You just got here, right? I'm Jú. I'm handing out flyers for the sarau in Ibirapuera Park (the Ibira)." } },
         { ask: 'Answer Jú', note: '"O que é…?" = what is…? Asking a question back shows interest.', replies: [
           { pt: 'Que legal! O que é um sarau?', en: "Cool! What's a sarau?", hearts: 1, then: [{ say: { pt: 'É uma noite de poesia e música. Todo mundo pode participar!', en: "It's a night of poetry and music. Anyone can join in!", chunk: 'sarau' } }] },
           { pt: 'Hmm, tá.', en: 'Hmm, OK.', hearts: 0 }
@@ -140,8 +140,8 @@
     ],
     lucas: [
       { id: 'lucas-segredo', need: { flag: 'sarau' }, steps: [
-        { say: { pt: 'Eu tava no sarau. "Eu caí do céu"… Foi só um poema?', en: 'I was at the sarau. "I fell from the sky"… Was that just a poem?' } },
-        { say: { pt: 'Posso te contar um segredo? Eu também caí. De outra dimensão. Recebi a mesma carta da Alfândega.', en: 'Can I tell you a secret? I fell too. From another dimension. I got the same letter from Customs.', chunk: 'Posso te contar um segredo?' } },
+        { say: { pt: 'Eu tava no sarau. Ouvi o seu poema… Foi só um poema?', en: 'I was at the sarau. I heard your poem… Was it just a poem?' } },
+        { say: { pt: 'Posso te contar um segredo? Eu também caí aqui. De outra dimensão. Recebi a mesma carta da Alfândega.', en: 'Can I tell you a secret? I fell here too. From another dimension. I got the same letter from Customs.', chunk: 'Posso te contar um segredo?' } },
         { ask: 'Answer Lucas', replies: [
           { pt: 'Sério?! Você também?', en: 'Seriously?! You too?', hearts: 1 },
           { pt: 'Eu sabia!', en: 'I knew it!', hearts: 1 }
@@ -157,13 +157,13 @@
         ] }
       ] },
       { id: 'lucas-numeros', need: { hearts: 1 }, steps: [
-        { say: { pt: 'Tô perdido com os números. Na padaria, como se diz R$ 15,50?', en: "I'm lost with numbers. At the padaria, how do you say R$ 15,50?" } },
-        { amount: 1550, prompt: 'Help Lucas: say R$ 15,50', right: { pt: 'Valeu! Você é um ótimo professor.', en: "Thanks! You're a great teacher." }, wrong: { pt: 'Hmm, a professora disse que é {right}…', en: 'Hmm, the teacher said it\'s {right}…' }, hearts: 1 }
+        { say: { pt: 'Tô perdido com os números. Na padaria, como se diz este preço aqui?', en: "I'm lost with numbers. At the padaria, how do you say this price here?" } },
+        { amount: 1550, prompt: 'Lucas shows you R$ 15,50. Say it', right: { pt: 'Valeu! Você explica muito bem.', en: "Thanks! You explain things really well." }, wrong: { pt: 'Hmm, a professora disse que é {right}…', en: 'Hmm, the teacher said it\'s {right}…' }, hearts: 1 }
       ] }
     ],
     helena: [
       { id: 'helena-oi', steps: [
-        { say: { pt: '{hello}! As aulas começam semana que vem. Mas a gente aprende muito na rua, viu? Conversa com o pessoal do bairro!', en: '{helloEn}! Classes start next week. But you learn a lot out on the street, you know? Talk to the people in the neighbourhood!' } },
+        { say: { pt: '{hello}! As aulas ainda não começaram. Mas a gente aprende muito na rua, viu? Conversa com o pessoal do bairro!', en: '{helloEn}! Classes haven\'t started yet. But you learn a lot out on the street, you know? Talk to the people in the neighbourhood!' } },
         { ask: 'Answer the teacher', note: '"Pode deixar!" = leave it to me / will do. Teachers are often called "professora" / "professor" directly.', replies: [
           { pt: 'Pode deixar, professora!', en: 'Will do, teacher!', hearts: 1, then: [{ say: { pt: 'Isso! Ah, o Seu Antônio do Ibirapuera adora ensinar as horas.', en: 'Great! Oh, Seu Antônio in Ibirapuera Park loves teaching how to tell the time.' } }] },
           { pt: 'Tá bom.', en: 'OK.', hearts: 0 }
@@ -178,7 +178,7 @@
           { pt: 'Nossa, que enorme!', en: "Wow, it's huge!", hearts: 1, then: [{ say: { pt: 'É muita mortadela! Ninguém sai com fome daqui.', en: 'Loads of mortadella! Nobody leaves here hungry.' } }] },
           { pt: 'Não gosto de mortadela.', en: "I don't like mortadella.", hearts: 0, then: [{ say: { pt: 'Não? Então prova o pastel de bacalhau.', en: 'No? Then try the salt-cod pastel.' } }] }
         ] },
-        { amount: 3200, prompt: 'Seu Wilson tests you: say R$ 32,00', right: { pt: 'Isso aí! Aprende rápido, hein?', en: 'That\'s it! You learn fast, huh?' }, wrong: { pt: 'Quase! É {right}.', en: 'Almost! It\'s {right}.' }, hearts: 1 }
+        { amount: 1200, prompt: 'Seu Wilson points at the pastel: R$ 12,00. Say it', right: { pt: 'Isso aí! Aprende rápido, hein?', en: 'That\'s it! You learn fast, huh?' }, wrong: { pt: 'Quase! É {right}.', en: 'Almost! It\'s {right}.' }, hearts: 1 }
       ] },
       { id: 'wilson-fruta', need: { hearts: 2 }, steps: [
         { say: { pt: 'Ó, prova essa fruta. É caqui. Tá docinho!', en: "Here, try this fruit. It's a persimmon. Nice and sweet!", chunk: 'Prova!' } },
@@ -192,7 +192,7 @@
       { id: 'keiko-guioza', steps: [
         { say: { pt: '{hello}! Guioza fresquinho! Quer provar?', en: '{helloEn}! Fresh gyoza! Want to try some?', chunk: 'Quer provar?' } },
         { ask: 'Answer Dona Keiko', note: '"Posso…?" + a verb = "Can I…?": "Posso provar?" (can I try?), "Posso pagar amanhã?" (can I pay tomorrow?).', replies: [
-          { pt: 'Posso provar?', en: 'Can I try some?', hearts: 1, then: [{ say: { pt: 'Pode, pode! Experimenta.', en: 'Go ahead! Try it.', chunk: 'Posso…?' } }] },
+          { pt: 'Posso mesmo? Quero!', en: 'Can I really? Yes, please!', hearts: 1, then: [{ say: { pt: 'Pode, pode! Experimenta.', en: 'Go ahead! Try it.', chunk: 'Posso…?' } }] },
           { pt: 'Quanto é?', en: 'How much is it?', hearts: 1, then: [{ say: { pt: 'A porção é quinze reais.', en: 'A portion is fifteen reais.' } }] },
           { pt: 'Não, {obrigado}.', en: 'No, thank you.', hearts: 0, then: [{ say: { pt: 'Tudo bem! Volta depois.', en: 'No problem! Come back later.' } }] }
         ] },
@@ -215,7 +215,7 @@
       { id: 'duda-mano', need: { hearts: 1 }, steps: [
         { say: { pt: 'Mano, sabia que aqui em São Paulo a gente fala "mano" pra tudo?', en: 'Dude, did you know here in São Paulo we say "mano" (bro) for everything?', chunk: 'mano' } },
         { ask: 'Answer Duda', note: '"Mano" = bro, very São Paulo; people use it for anyone. "Sério?" = seriously?', replies: [
-          { pt: 'Sério, mano?', en: 'Seriously, bro?', hearts: 1, then: [{ say: { pt: 'Ha! Já virou paulistano!', en: "Ha! You're a paulistano already!" } }] },
+          { pt: 'Sério, mano?', en: 'Seriously, bro?', hearts: 1, then: [{ say: { pt: 'Rá! Já tá falando que nem a gente!', en: "Ha! You already talk like us!" } }] },
           { pt: 'Que estranho.', en: "That's weird.", hearts: 0, then: [{ say: { pt: 'Cê acostuma.', en: "You'll get used to it." } }] }
         ] }
       ] }
@@ -224,8 +224,8 @@
       { id: 'osvaldo-senha', need: { chapter: 'cpf' }, steps: [
         { say: { pt: '{hello}. Pega uma senha ali na maquininha e aguarda.', en: '{helloEn}. Take a ticket from the machine over there and wait.', chunk: 'senha' } },
         { say: { pt: 'Senha setenta e quatro! Setenta e quatro!', en: 'Ticket seventy-four! Seventy-four!' } },
-        { pick: 'Your ticket says 47. He called 74. What do you say?', note: 'Listen to the order: "setenta e quatro" = 70 + 4 = 74. "Quarenta e sete" = 40 + 7 = 47. Tens first, then "e", then the units.', options: ['Não é a minha. A minha é quarenta e sete.', 'É a minha!'], answer: 'Não é a minha. A minha é quarenta e sete.',
-          right: { pt: 'Ah, é verdade. Senha quarenta e sete! Agora sim.', en: "Ah, that's right. Ticket forty-seven! Now it's you." }, wrong: { pt: 'Hmm, não. Confere o papel: "{right}"', en: 'Hmm, no. Check your ticket: "{right}"' }, hearts: 1 },
+        { pick: 'Your ticket says 47. He called 74. What do you say?', note: 'Listen to the order: "setenta e quatro" = 70 + 4 = 74. "Quarenta e sete" = 40 + 7 = 47. Tens first, then "e", then the units.', options: ['Não é a minha. A minha é quarenta e sete.', 'É a minha!'], answer: 'Não é a minha. A minha é quarenta e sete.', show: 'quarenta e sete',
+          right: { pt: 'Ah, é verdade. Senha quarenta e sete! Agora sim.', en: "Ah, that's right. Ticket forty-seven! Now it's you." }, wrong: { pt: 'Hmm, não. Confere o seu papel: {right}.', en: 'Hmm, no. Check your ticket: {right}.' }, hearts: 1 },
         { say: { pt: 'Pois não? Ah, CPF interdimensional. Preciso de um comprovante de residência.', en: 'Yes? Ah, an interdimensional CPF. I need a proof of address.', chunk: 'comprovante de residência' } },
         { say: { pt: 'Sem comprovante, sem CPF. Volta quando tiver.', en: 'No proof, no CPF. Come back when you have it.' } },
         { flag: 'alfandega' }
@@ -236,7 +236,7 @@
           { pt: 'Meu nome é… complicado. Pode escrever "Cadete".', en: 'My name is… complicated. You can write "Cadet".', hearts: 1, then: [{ say: { pt: 'Cadete. Já vi de tudo nessa repartição.', en: "Cadet. I've seen everything in this office." } }] },
           { pt: 'Precisa mesmo?', en: 'Do you really need it?', hearts: 0, then: [{ say: { pt: 'Precisa. Tudo aqui precisa.', en: 'Yes. Everything here needs it.' } }] }
         ] },
-        { say: { pt: 'Pronto: CPF interdimensional. Agora você pode trabalhar registrado e pagar a taxa de travessia aqui.', en: 'Done: interdimensional CPF. Now you can work on the books and pay the crossing fee here.', chunk: 'registrado' } },
+        { say: { pt: 'Pronto: CPF interdimensional. Agora você pode trabalhar com carteira assinada e pagar a taxa de travessia aqui.', en: 'Done: interdimensional CPF. Now you can work on the books and pay the crossing fee here.', chunk: 'carteira assinada' } },
         { flag: 'cpf' }
       ] },
       { id: 'osvaldo-taxa', repeat: true, need: { flag: 'cpf' }, steps: [
@@ -267,19 +267,19 @@
       cats: ['mercado', 'salgado'], items: { min: 2, max: 3, maxQty: 2 },
       ask: [{ pt: 'Me traz {order}, por favor?', en: 'Bring me {order}, please?', chunk: 'Me traz…' }],
       right: { pt: 'Isso mesmo! Muito {obrigado}. Toma.', en: "That's right! Thank you so much. Here you go." },
-      missing: { pt: 'Ih, ficou faltando {missing}.', en: "Oh, you're missing {missing}." },
-      extra: { pt: 'Ué, eu não pedi {extra}.', en: "Huh, I didn't ask for {extra}." },
+      missing: { pt: 'Ih, acho que você esqueceu {missing}.', en: "Oh, I think you forgot {missing}." },
+      extra: { pt: 'Ué, tem {extra} a mais aqui.', en: "Huh, that's {extra} too many." },
       giveUp: { pt: 'Tudo bem, já ajudou muito.', en: "That's fine, you've helped a lot." }
     },
     panfleto: {
       who: 'bia', place: 'praca', kind: 'flyers', when: ['tarde', 'noite'], pay: 10, perFlyer: 2, people: 6, hearts: 1,
-      title: 'Hand out flyers with Jú', sub: 'Greet passers-by politely: R$ 10 + R$ 2 a flyer',
+      title: 'Hand out flyers with Jú', sub: 'Greet passers-by politely: R$ 10 + R$ 2 for each right greeting',
       greetings: { manha: { pt: 'Bom dia!', en: 'Good morning!', part: 'de manhã', partEn: 'morning' }, tarde: { pt: 'Boa tarde!', en: 'Good afternoon!', part: 'de tarde', partEn: 'afternoon' }, noite: { pt: 'Boa noite!', en: 'Good evening!', part: 'de noite', partEn: 'evening' } },
       offer: [{ pt: '{greet} Quer um panfleto do sarau?', en: '{greetEn} Would you like a flyer for the sarau?', polite: 2 }],
       curt: [{ pt: 'Ei, pega aí.', en: 'Hey, take this.', polite: 0 }, { pt: 'Toma.', en: 'Here.', polite: 0 }],
-      took: [{ pt: 'Opa, valeu!', en: 'Oh, thanks!' }, { pt: 'Sarau? Que legal!', en: 'A sarau? How cool!' }, { pt: 'Brigado!', en: 'Thanks!' }],
-      wrongTime: [{ pt: '{said}? Já é {right}! Mas tá, me dá um.', en: '{said}? It\'s already {right}! But OK, give me one.' }],
-      refused: [{ pt: 'Não, obrigado.', en: 'No, thanks.' }, { pt: 'Agora não.', en: 'Not now.' }],
+      took: [{ pt: 'Opa, valeu!', en: 'Oh, thanks!' }, { pt: 'Sarau? Que legal!', en: 'A sarau? How cool!' }, { pt: '{obrigado}!', en: 'Thanks!' }],
+      wrongTime: [{ pt: '{said}? Mas é {right}! Tá bom, me dá um.', en: '{said}? But it\'s {right}! OK, give me one.' }],
+      refused: [{ pt: 'Não, {obrigado}.', en: 'No, thanks.' }, { pt: 'Agora não.', en: 'Not now.' }],
       done: { pt: 'Arrasou! Toma sua parte.', en: 'You rocked it! Here\'s your share.' }
     }
   }

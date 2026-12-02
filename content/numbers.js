@@ -7,13 +7,14 @@
     0: 'zero', 1: 'um', 2: 'dois', 3: 'três', 4: 'quatro', 5: 'cinco', 6: 'seis', 7: 'sete', 8: 'oito', 9: 'nove',
     10: 'dez', 11: 'onze', 12: 'doze', 13: 'treze', 14: 'catorze', 15: 'quinze', 16: 'dezesseis', 17: 'dezessete', 18: 'dezoito', 19: 'dezenove',
     20: 'vinte', 30: 'trinta', 40: 'quarenta', 50: 'cinquenta', 60: 'sessenta', 70: 'setenta', 80: 'oitenta', 90: 'noventa',
-    100: 'cem', 200: 'duzentos', 300: 'trezentos', 400: 'quatrocentos', 500: 'quinhentos'
+    100: 'cem', 200: 'duzentos', 300: 'trezentos', 400: 'quatrocentos', 500: 'quinhentos',
+    600: 'seiscentos', 700: 'setecentos', 800: 'oitocentos', 900: 'novecentos', 1000: 'mil'
   },
   HUNDRED_PREFIX: 'cento', // 101-199: "cento e …"
   // feminine forms, for counting feminine things (uma coxinha, duas esfihas)
   FEM: { 1: 'uma', 2: 'duas' },
   // extra spellings a learner may type; every value here is accepted when reading answers
-  ALSO: { quatorze: 14, uma: 1, duas: 2, cento: 100, duzentas: 200, trezentas: 300, quatrocentas: 400, quinhentas: 500 },
+  ALSO: { quatorze: 14, uma: 1, duas: 2, cento: 100, duzentas: 200, trezentas: 300, quatrocentas: 400, quinhentas: 500, seiscentas: 600, setecentas: 700, oitocentas: 800, novecentas: 900 },
   JOIN: 'e',
   // money words
   REAL: 'real', REAIS: 'reais', CENTAVO: 'centavo', CENTAVOS: 'centavos',

@@ -2,9 +2,9 @@
    Help is always free. A reply or a talk step can carry its own note: { note: '…' }; these are the shared ones.
    NEEDS NATIVE REVIEW: see content/REVIEW.md. */
 (window.VIDA = window.VIDA || { content: {} }).content.help = {
-  money: 'Prices: say the reais, "e", then the cents. R$ 8,50 is "oito e cinquenta". In a shop nobody adds "reais" or "centavos". A round price keeps "reais": "doze reais". Under R$ 1 you say "cinquenta centavos".',
-  change: 'Count up from the bill to what they gave you: from 7,50 → "oito, nove, dez" → R$ 2,50 back, "dois e cinquenta".',
-  clock: 'Telling the time: "São" + the hour for most hours ("São oito horas", "São oito e meia"). One o\'clock, noon and midnight are singular: "É uma hora", "É meio-dia", "É meia-noite". Half past = "e meia".',
+  money: 'Prices: say the reais, "e", then the cents. R$ 1,75 is "um e setenta e cinco". In a shop people usually drop "reais" and "centavos". A round price keeps "reais": "cem reais". Under R$ 1 you say the centavos: "vinte e cinco centavos".',
+  change: 'Count up from the bill to what they gave you: from 3,50 to 5 → "quatro, cinco" → R$ 1,50 back, "um e cinquenta".',
+  clock: 'Telling the time: "São" + the hour for most hours ("São dez horas", "São três e meia"). One o\'clock, noon and midnight are singular: "É uma hora", "É meio-dia", "É meia-noite". Half past = "e meia".',
   greet: {
     manha: '"Bom dia" until about noon.',
     tarde: '"Boa tarde" from noon until it gets dark.',

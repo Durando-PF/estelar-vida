@@ -6,11 +6,17 @@
   const T = () => V.content.numbers;
   const strip = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
-  // 0..999 as words. fem: "uma", "duas" (also "vinte e duas")
+  // 0..9999 as words. fem: "uma", "duas" (also "vinte e duas")
   function intWords(n, fem) {
     const S = T().SAY, F = T().FEM;
-    if (!(n >= 0 && n <= 999) || n % 1) return null;
+    if (!(n >= 0 && n <= 9999) || n % 1) return null;
     if (n === 0) return S[0];
+    if (n >= 1000) {
+      const th = Math.floor(n / 1000), rest = n % 1000;
+      const head = th === 1 ? S[1000] : intWords(th, fem) + ' ' + S[1000];
+      // "mil e cem", "mil e cinco", but "mil duzentos e dez"
+      return !rest ? head : head + (rest < 100 || rest % 100 === 0 ? ' ' + T().JOIN + ' ' : ' ') + intWords(rest, fem);
+    }
     const w = k => (fem && F[k]) || S[k];
     const parts = [], h = Math.floor(n / 100) * 100, r = n % 100;
     if (h) parts.push(r ? (h === 100 ? T().HUNDRED_PREFIX : S[h]) : S[h]);
@@ -68,9 +74,14 @@
       if (CW.includes(tok)) { if (cur) { cur.unit = 'c'; groups.push(cur); cur = null; } joined = false; continue; }
       const v = map[tok];
       if (v === undefined) return null;
+      if (v === 1000) { // "mil", "dois mil"
+        if (cur && !joined && cur.val < 10) cur = { val: cur.val * 1000, place: 1000, unit: null };
+        else { if (cur) groups.push(cur); cur = { val: 1000, place: 1000, unit: null }; }
+        joined = false; continue;
+      }
       // "cem" is exactly 100 and takes nothing after it (that's "cento e …"), so "cem e dez" is R$ 100,10
       const place = tok === strip(T().SAY[100]) ? 1 : v >= 100 ? 100 : v >= 20 ? 10 : 1;
-      if (cur && joined && v < cur.place) { cur.val += v; cur.place = place; }
+      if (cur && (joined || (cur.place === 1000 && v >= 100)) && v < cur.place) { cur.val += v; cur.place = place; }
       else { if (cur) groups.push(cur); cur = { val: v, place, unit: null }; }
       joined = false;
     }

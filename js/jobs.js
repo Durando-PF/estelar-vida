@@ -34,7 +34,7 @@ const Jobs = (() => {
     const boss = C.people.WHO[J.who];
     const people = shuffle(C.customers.PEOPLE).slice(0, J.people);
     const greet = J.greetings[ctx.slot], other = Object.keys(J.greetings).filter(k => k !== ctx.slot);
-    let given = 0, polite = 0;
+    let given = 0, polite = 0; // the extra per flyer is only for the right greeting
     $('#strip').innerHTML = '<span class="ic big">📄</span>';
     for (let i = 0; i < people.length; i++) {
       const p = people[i];
@@ -48,16 +48,16 @@ const Jobs = (() => {
       const c = await UI.choices(`${i + 1}/${people.length} · ${p.name} walks by. Offer a flyer`, opts.map(o => ({ label: o.l.pt, en: o.l.en })), { note: C.help.greetAll });
       const o = opts[c];
       UI.you(o.l.pt);
-      if (o.kind === 'curt') { UI.setMood('neutral'); sfx('soft'); await UI.talk(line(pick(J.refused), {})); }
+      if (o.kind === 'curt') { UI.setMood('neutral'); sfx('soft'); await UI.talk(line(pick(J.refused), { obrigado: thanks(p.g) })); }
       else {
         given++; if (o.kind === 'right') polite++;
         UI.setMood('happy'); sfx('coin');
-        await UI.talk(o.kind === 'right' ? line(pick(J.took), {}) : line(pick(J.wrongTime), { said: o.said, right: greet.part }, { said: o.said, right: greet.partEn }));
+        await UI.talk(o.kind === 'right' ? line(pick(J.took), { obrigado: thanks(p.g) }) : line(pick(J.wrongTime), { said: o.said, right: greet.part }, { said: o.said, right: greet.partEn }));
       }
       UI.you('');
     }
     $('#strip').innerHTML = '';
-    const earned = J.pay + J.perFlyer * given;
+    const earned = J.pay + J.perFlyer * polite;
     UI.setWho(boss, 'happy'); UI.enter();
     await UI.talk(line(J.done, {}));
     sfx('coin');

@@ -2,6 +2,7 @@
    polite: 2 = warm and right, 1 = polite but off (wrong time of day), 0 = curt.
    slot: manha | tarde | noite when the reply only fits one time of day.
    requires: a grammar card id (content/school.js). Before you have it, the reply shows greyed out as "(Requires: …)".
+   answersThanks: only offered when the customer has just said thank you.
    for: which customer types may get this reply (default: all).
    {obrigado} agrees with the player (Settings: "I say obrigado / obrigada"). {total}: the bill in words. */
 (window.VIDA = window.VIDA || { content: {} }).content.replies = {
@@ -18,9 +19,9 @@
   ],
   BYE: [
     { id: 'b-volte', pt: '{obrigado}! Volte sempre!', en: 'Thank you! Come back soon!', polite: 2, chunk: 'Volte sempre!' },
-    { id: 'b-denada', pt: 'De nada! Bom dia pra você!', en: 'You are welcome! Have a good morning!', polite: 2, slot: 'manha', chunk: 'De nada' },
-    { id: 'b-denada-t', pt: 'De nada! Boa tarde pra você!', en: 'You are welcome! Have a good afternoon!', polite: 2, slot: 'tarde', chunk: 'De nada' },
-    { id: 'b-denada-n', pt: 'De nada! Boa noite pra você!', en: 'You are welcome! Have a good evening!', polite: 2, slot: 'noite', chunk: 'De nada' },
+    { id: 'b-denada', pt: 'De nada! Bom dia pra você!', en: 'You are welcome! Have a good day!', polite: 2, slot: 'manha', chunk: 'De nada', answersThanks: true },
+    { id: 'b-denada-t', pt: 'De nada! Boa tarde pra você!', en: 'You are welcome! Have a good afternoon!', polite: 2, slot: 'tarde', chunk: 'De nada', answersThanks: true },
+    { id: 'b-denada-n', pt: 'De nada! Boa noite pra você!', en: 'You are welcome! Have a good evening!', polite: 2, slot: 'noite', chunk: 'De nada', answersThanks: true },
     { id: 'b-ate', pt: 'Valeu! Até amanhã!', en: 'Thanks! See you tomorrow!', polite: 2, chunk: 'Até amanhã!' },
     { id: 'b-ta', pt: 'Tá.', en: 'Yep.', polite: 0 },
     { id: 'b-proximo', pt: 'Próximo!', en: 'Next!', polite: 0 },

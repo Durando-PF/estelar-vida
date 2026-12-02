@@ -125,6 +125,9 @@ const Shift = (() => {
   const stripClear = () => { $('#strip').innerHTML = ''; };
 
   /* ---------- one customer ---------- */
+  // what this customer would say: older customers skip the slang lines
+  const react = (key, p) => { const all = CU().REACT[key], ok = p.older ? all.filter(l => !l.casual) : all; return pick(ok.length ? ok : all); };
+  const hello4 = () => { const s = C.day.SLOTS.find(x => x.id === S.slot); return [{ hello: s.hello.toLowerCase() }, { hello: s.helloEn.toLowerCase() }]; };
   const P = (p, extra) => Object.assign({ obrigado: thanks(p.g) }, extra);
   async function serve(person, type) {
     const R = { name: person.name, type, right: 0, polite: [0, 0], fast: false, bonus: false, tip: 0 };
@@ -140,7 +143,7 @@ const Shift = (() => {
     const gi = await choices('Greet them', gOpts.map(r => ({ label: fill(r.pt, P({ g: S.playerG })), en: fill(r.en, { obrigado: 'thank you' }) })), { note: C.help.greetAll + ' ' + C.help.polite });
     const g = gOpts[gi]; R.polite[0] = g.polite; you(g.pt); if (g.chunk) S.words.chunks.add(g.chunk);
     if (g.polite === 1) { setMood('neutral'); const l = line(pick(CU().REACT.wrongTime[S.slot]), { said: g.pt.split('!')[0] }); speak(l); await pause(readMs(l)); setMood('happy'); }
-    else if (g.polite === 0) { setMood('neutral'); const l = line(pick(CU().REACT.curt), {}); speak(l); await pause(readMs(l)); }
+    else if (g.polite === 0) { setMood('neutral'); const l = line(pick(CU().REACT.curt), ...hello4()); speak(l); await pause(readMs(l)); }
     else await wait(500);
     you('');
 
@@ -165,7 +168,7 @@ const Shift = (() => {
         const diff = orderDiff(o, tray);
         if (!diff) {
           R.right = attempt ? 0.5 : 1; R.fast = !attempt && secs <= CFG().speed[2].fast;
-          setMood('happy'); sfx('coin'); const l = line(pick(CU().REACT.orderRight), P(person)); speak(l); await pause(readMs(l)); break;
+          setMood('happy'); sfx('coin'); const l = line(react('orderRight', person), P(person)); speak(l); await pause(readMs(l)); break;
         }
         setMood('neutral');
         if (attempt) { const l = line(pick(CU().REACT.orderGiveUp), {}); speak(l); sfx('soft'); await pause(readMs(l)); break; }
@@ -187,8 +190,8 @@ const Shift = (() => {
       const give = await changePanel(`Count out their change (${N.digits(paid)} − ${N.digits(total)})`);
       const secs = timerStop(), right = paid - total;
       if (give === right) {
-        R.right = totalOk ? 1 : 0.5; R.fast = secs <= CFG().speed[3].fast; cardUse('numeros');
-        setMood('happy'); sfx('coin'); const l = line(pick(CU().REACT.changeRight), P(person)); speak(l); await pause(readMs(l));
+        R.right = totalOk ? 1 : 0.5; R.fast = secs <= CFG().speed[3].fast;
+        setMood('happy'); sfx('coin'); const l = line(react('changeRight', person), P(person)); speak(l); await pause(readMs(l));
       } else {
         R.right = 0; setMood('neutral'); sfx('soft');
         const l = line(pick(CU().REACT[give < right ? 'changeShort' : 'changeOver']), { right: N.money(right) }, { right: N.digits(right) });
@@ -197,25 +200,27 @@ const Shift = (() => {
       S.words.amounts.add(N.money(right));
     }
 
-    // 3. goodbye
+    // 3. goodbye. An order's total comes before the customer's goodbye, so there the player speaks first.
     stripClear(); you('');
+    const happy = R.right === 1 && R.fast && R.polite[0] === 2, first = type === 2;
+    const byeT = react(happy ? 'byeHappy' : 'bye', person), thanked = !first && !!byeT.thanks;
     const B = C.replies.BYE.filter(r => !r.for || r.for.includes(type));
     const fits = r => !r.slot || r.slot === S.slot;
-    let bOpts = [pick(B.filter(r => r.polite === 2 && !r.bonus && fits(r))), pick(B.filter(r => !r.polite))];
+    let bOpts = [pick(B.filter(r => r.polite === 2 && !r.bonus && fits(r) && (!r.answersThanks || thanked))), pick(B.filter(r => !r.polite))];
     const bonus = B.find(r => r.bonus);
     if (bonus) bOpts.push(bonus);
     bOpts = shuffle(bOpts);
-    const happy = R.right === 1 && R.fast && R.polite[0] === 2;
-    const bl = line(pick(CU().REACT[happy ? 'byeHappy' : 'bye']), P(person)); speak(bl);
-    const bi = await choices('Say goodbye', bOpts.map(r => ({
+    if (!first) speak(line(byeT, P(person)));
+    const bi = await choices(first ? 'Finish the order' : 'Say goodbye', bOpts.map(r => ({
       label: fill(r.pt, { obrigado: thanks(S.playerG), total: r.requires && !S.cards[r.requires] ? '…' : N.money(total) }), bonus: r.bonus,
       en: fill(r.en, { obrigado: 'thank you', total: r.requires && !S.cards[r.requires] ? '…' : N.digits(total) }),
       locked: r.requires && !S.cards[r.requires] ? cardName(r.requires) : null
     })), { note: C.help.bye + ' ' + C.help.polite });
     const b = bOpts[bi]; R.polite[1] = b.polite; if (b.chunk) S.words.chunks.add(b.chunk);
     you(fill(b.pt, { obrigado: thanks(S.playerG), total: N.money(total) }));
-    if (b.bonus) { R.bonus = true; cardUse(b.requires); S.words.amounts.add(N.money(total)); }
+    if (b.bonus) { R.bonus = true; S.words.amounts.add(N.money(total)); }
     if (!b.polite) { setMood('neutral'); speak(line(pick(CU().REACT.byeCurt), {})); }
+    else if (first) { await wait(1200); speak(line(byeT, P(person))); }
     // the tip
     const T = CFG().tip;
     let tip = T.right * R.right + R.polite.reduce((s, x) => s + T.polite * x / 2, 0) + (R.fast ? T.fast : 0) + (R.bonus ? T.bonusReply : 0);
@@ -232,9 +237,9 @@ const Shift = (() => {
     const ok = a.cents === right;
     if (kind === 'price') { S.rec.right = ok ? 1 : 0; S.rec.fast = ok && secs <= CFG().speed[1].fast; }
     S.words.amounts.add(N.money(right));
-    if (ok) { cardUse('numeros'); setMood('happy'); sfx('coin'); }
+    if (ok) { if (!a.helped) cardUse('numeros'); setMood('happy'); sfx('coin'); }
     else { setMood('neutral'); sfx('soft'); }
-    const l = line(pick(CU().REACT[kind + (ok ? 'Right' : 'Wrong')]), P(person, { said: cap(N.money(a.cents)), right: N.money(right) }),
+    const l = line(react(kind + (ok ? 'Right' : 'Wrong'), person), P(person, { said: cap(N.money(a.cents)), right: N.money(right) }),
       { said: N.digits(a.cents), right: N.digits(right), obrigado: 'thanks' });
     speak(l); await pause(readMs(l) + (ok ? 0 : 700));
     if (!ok) setMood('happy');
