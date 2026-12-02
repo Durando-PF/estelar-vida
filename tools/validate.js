@@ -22,7 +22,7 @@ for (const s of scripts.filter(s => s.startsWith('content/') || s === 'js/number
   catch (e) { err(s, 'does not load: ' + e.message); }
 }
 const V = sandbox.VIDA || {}, C = V.content || {}, N = V.num;
-for (const k of ['items', 'numbers', 'customers', 'replies', 'shift', 'school', 'day', 'people', 'help', 'story']) if (!C[k]) err('content', `VIDA.content.${k} is missing`);
+for (const k of ['items', 'numbers', 'customers', 'replies', 'shift', 'school', 'day', 'people', 'help', 'story', 'intro']) if (!C[k]) err('content', `VIDA.content.${k} is missing`);
 if (errors.length) finish();
 
 /* ---------- helpers ---------- */
@@ -284,6 +284,16 @@ const PE = C.people || {};
     });
   }
   cardIdsAll.forEach(id => { if (!taught.has(id)) err('school.CARDS', `nobody teaches the card ${id}`); });
+
+  /* ---------- the opening intro (content/intro.js) ---------- */
+  for (const k of ['fly', 'warp']) {
+    const s = C.intro[k] || {};
+    if (!(s.ms > 0)) err(`intro.${k}`, 'needs ms');
+    if (!Array.isArray(s.lines) || !s.lines.length) err(`intro.${k}`, 'needs lines');
+    else s.lines.forEach((l, i) => { if (!l.text || !(l.at >= 0 && l.at < s.ms)) err(`intro.${k} line ${i}`, 'needs text, and at inside the scene'); });
+  }
+  if (!((C.intro.wake || {}).ms > 0)) err('intro.wake', 'needs ms');
+  for (const k of ['who', 'skip']) if (!C.intro[k]) err('intro', `missing ${k}`);
 
   /* ---------- the story (content/story.js) ---------- */
   const SY = C.story || {}, chIds = (SY.CHAPTERS || []).map(c => c.id), ST = SY.STATS || {};

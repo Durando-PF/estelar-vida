@@ -46,7 +46,8 @@ function title() {
   let armed = false;
   $('#newg').onclick = () => {
     if (g && !armed) { armed = true; $('#newg').textContent = 'Tap again to start over (your save is kept as a backup)'; return; }
-    if (g) Save.clear(); Day.resume(Save.fresh(), title);
+    // the old save is only put aside once the intro is over, so closing the page during it loses nothing
+    Intro.play(() => { if (g) Save.clear(); Day.resume(Save.fresh(), title); });
   };
   if (g) $('#cont').onclick = () => { Day.resume(g, title); };
   $('#quick').onclick = () => { quickShift(); };

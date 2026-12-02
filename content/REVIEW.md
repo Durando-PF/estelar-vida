@@ -18,6 +18,8 @@ of São Paulo Brazilian Portuguese** before it ships (plan §0, §5.11). Tick a 
 | `js/clock.js` | How times are said: "São oito e meia", "É uma hora", "É meio-dia e meia", "São sete horas da noite" | ☐ |
 | `js/numbers.js` | How amounts are said out loud: "seis e cinquenta", "doze reais", "cinquenta centavos", "um real e cinco centavos" | ☐ |
 
+`content/intro.js` (the opening intro) is English only, so there is nothing to review in it.
+
 Things a reviewer may want to decide:
 - `numbers.js` uses **catorze** as the main spelling and accepts **quatorze** too. Which should the game say?
 - Agreement: "Opa, ficou faltando duas manteigas" (chosen over "faltou duas manteigas").
