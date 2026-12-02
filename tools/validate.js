@@ -293,6 +293,9 @@ const PE = C.people || {};
     else s.lines.forEach((l, i) => { if (!l.text || !(l.at >= 0 && l.at < s.ms)) err(`intro.${k} line ${i}`, 'needs text, and at inside the scene'); });
   }
   if (!((C.intro.wake || {}).ms > 0)) err('intro.wake', 'needs ms');
+  const TT = C.intro.title || {};
+  for (const k of ['name', 'lead', 'howBtn', 'close']) if (!TT[k]) err('intro.title', `missing ${k}`);
+  if (!Array.isArray(TT.how) || TT.how.some(h => !h.icon || !h.text)) err('intro.title.how', 'needs icon and text on each line');
   for (const k of ['who', 'skip']) if (!C.intro[k]) err('intro', `missing ${k}`);
 
   /* ---------- the story (content/story.js) ---------- */

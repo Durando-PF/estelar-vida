@@ -28,23 +28,25 @@ $('#gear').onclick = settings;
 
 function title() {
   hush(); U.keys = {}; U.skip = null;
-  $('#hud-shift').innerHTML = ''; $('#hud-day').innerHTML = ''; $('#hud-day').hidden = false; $('#clock').textContent = ''; $('#sign').textContent = 'Estelar Vida'; $('#phone').hidden = true;
+  $('#hud-shift').innerHTML = ''; $('#hud-day').innerHTML = ''; $('#hud-day').hidden = false; $('#clock').textContent = ''; $('#phone').hidden = true;
   const g = Save.load();
-  $('#screen').innerHTML = `<div class="title">
-    <div class="title-art">${backdrop('manha')}</div>
-    <h1>Um dia no bairro</h1>
-    <p class="lead">Gameplay prototype: a new life in São Paulo.</p>
-    <ul class="howto">
-      <li>🌀 Your ship hit a rift. You're in São Paulo now, and Customs wants R$ 5.000 before you can leave.</li>
-      <li>🗺️ Walk around São Paulo: your room in Bela Vista, the padaria, Ibirapuera Park, Avenida Paulista, Liberdade, the Mercadão…</li><li>❔ Stuck on an answer? Tap Help for the English and a grammar tip. 📱 Your phone shows what to do next.</li>
-      <li>💬 Talk to people. They teach you phrases and offer side jobs.</li>
-      <li>🥖 A shift, a side job or a nap uses the morning, afternoon or evening, and ⚡ energy. Food gives energy back.</li>
-      <li>🏠 Rent at night: R$ ${C.day.rent}. You start with R$ ${C.day.startMoney}.</li>
-    </ul>
+  const T = C.intro.title, still = SET.motion === 'calm' || (SET.motion !== 'full' && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  $('#sign').textContent = '';
+  $('#screen').innerHTML = `<div class="title${still ? ' still' : ''}">
+    <div class="title-art" aria-hidden="true"><img class="t-warp" src="art/intro/warp.webp" alt=""><img class="t-ship" src="art/intro/ship.webp" alt=""></div>
+    <div class="title-text"><h1>${esc(T.name)}</h1><p class="lead">${esc(T.lead)}</p>
     ${g ? `<button class="primary wide" id="cont">Continue · day ${g.day}</button><button class="ghost wide" id="newg">New game</button>`
       : '<button class="primary wide" id="newg">Start day 1</button>'}
-    <button class="linkbtn" id="quick">Just play one shift (test)</button>
-    <a class="linkbtn backlink" href="https://patrickcharlesflynn.com/estelar-pt/">◂ Back to Estelar: Português</a></div>`;
+    <div class="title-links"><button class="linkbtn" id="how">${esc(T.howBtn)}</button><button class="linkbtn" id="quick">Just play one shift</button>
+    <a class="linkbtn" href="https://patrickcharlesflynn.com/estelar-pt/">◂ Estelar: Português</a></div></div></div>`;
+  $('#how').onclick = () => {
+    const sh = $('#settings');
+    sh.innerHTML = `<div class="sheet-card"><h3>${esc(T.howBtn)}</h3><ul class="howto">${T.how.map(h =>
+      `<li><span>${h.icon}</span><span>${esc(fill(h.text, { rent: reais(C.day.rent), money: reais(C.day.startMoney) }))}</span></li>`).join('')}</ul>
+      <button class="primary wide" id="how-close">${esc(T.close)}</button></div>`;
+    sh.hidden = false;
+    $('#how-close').onclick = () => { sh.hidden = true; };
+  };
   let armed = false;
   $('#newg').onclick = () => {
     if (g && !armed) { armed = true; $('#newg').textContent = 'Tap again to start over (your save is kept as a backup)'; return; }

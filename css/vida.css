@@ -35,12 +35,22 @@ main#screen { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .row { display: flex; gap: 8px; } .row .primary { flex: 1; }
 
 /* title */
-.title { padding: 0 16px 16px; overflow: auto; }
-.title-art { height: 150px; margin: 0 -16px; overflow: hidden; }
-.title-art svg, .backdrop svg { width: 100%; height: 100%; display: block; }
-.title h1 { margin: 12px 0 2px; font-size: 30px; }
-.lead { margin: 0 0 8px; color: #5a4f63; }
-.howto { padding-left: 4px; list-style: none; margin: 8px 0; } .howto li { margin: 6px 0; }
+.sign:empty { visibility: hidden; }
+.title { flex: 1; min-height: 0; overflow: hidden auto; display: flex; flex-direction: column; background: radial-gradient(100% 60% at 50% 32%, #1c1140, #070414 75%, #000); color: #fff; }
+.title-art { position: relative; flex: 1 1 0; min-height: 190px; container-type: size; overflow: hidden; }
+.t-warp { position: absolute; left: 50%; top: 50%; width: min(100cqw, 100cqh); mix-blend-mode: screen; transform: translate(-50%, -50%); transform-origin: 50% 50%; animation: t-turn 80s linear infinite; }
+.t-ship { position: absolute; left: 50%; top: 88%; width: min(24cqw, 24cqh); transform: translate(-50%, -100%); animation: t-bob 3s ease-in-out infinite alternate; }
+@keyframes t-turn { from { transform: translate(-50%, -50%) rotate(0deg); } to { transform: translate(-50%, -50%) rotate(360deg); } }
+@keyframes t-bob { from { margin-top: 0; } to { margin-top: -8px; } }
+.title.still img { animation: none; }
+.title-text { flex: none; padding: 4px 20px calc(16px + env(safe-area-inset-bottom)); text-align: center; }
+.title h1 { margin: 0; font-size: 38px; line-height: 1.1; text-shadow: 0 0 22px rgba(180,90,255,.9); }
+.lead { margin: 4px 0 16px; color: #d9cff5; }
+.title .ghost { background: rgba(255,255,255,.14); color: #fff; margin-top: 10px; width: 100%; border: 1px solid rgba(255,255,255,.3); }
+.title-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 18px; margin-top: 10px; }
+.title .linkbtn { color: #cfc2f5; padding: 10px 2px; }
+.howto { padding: 0; list-style: none; margin: 8px 0 14px; }
+.howto li { display: flex; gap: 10px; margin: 10px 0; }
 
 /* counter screen */
 .counter { flex: 1; display: flex; flex-direction: column; min-height: 0; }

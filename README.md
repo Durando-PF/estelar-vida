@@ -52,7 +52,7 @@ The question to feel: **does the bairro make you want to come back tomorrow?**
 
 ### Step 1: one shift on its own
 
-"Just play one shift (test)" on the title screen plays a single shift with everything unlocked:
+"Just play one shift" on the title screen plays a single shift with everything unlocked:
 
 - 🏷️ **Price:** a customer points at an item. Say the price: pick the right words, or tap "Type it instead".
 - 🧺 **Order:** a customer orders by name. Tap the items on the shelf into the tray, then hand it over.
@@ -79,7 +79,7 @@ The save is in the browser's localStorage (`estelar_vida_save`). "New game" keep
 | `index.html` | the page; loads the content files, then the code |
 | `content/*.js` | **all** game text and numbers (items, prices, customer lines, replies, shift rules, cards, people and their talks, side jobs, the map, rent, clock words). Edit these, not the code |
 | `content/story.js` | the story chapters and goals, stats (energy costs, levels, XP), food, the crossing fee |
-| `content/intro.js` | the opening intro: the ship computer's lines (English) and the length of each scene |
+| `content/intro.js` | the title screen's text and How to play; the opening intro: the ship computer's lines (English) and the length of each scene |
 | `content/help.js` | the ❔ Help grammar notes (talk answers can carry their own `note`) |
 | `content/REVIEW.md` | which content files still need a native speaker's review |
 | `js/numbers.js` | amounts ↔ Portuguese words ("seis e cinquenta"), reading typed answers; shared with the validator |
