@@ -5,6 +5,9 @@ const SET = Object.assign({ sound: true, voice: true, playerG: 'm', slot: 'manha
 function applySettings() { SFX.on = SET.sound; TTS.on = SET.voice; document.body.classList.toggle('traffic-off', !SET.traffic); localStorage.setItem(SET_KEY, JSON.stringify(SET)); }
 applySettings();
 
+// load the main character's faces ahead of time, so changing face never blinks
+const FACES = Object.values(C.day.PEOPLE.me.moods).map(src => { const i = new Image(); i.src = src; return i; });
+
 function settings() {
   const s = $('#settings');
   const row = (label, key, opts) => `<div class="set-row"><span>${label}</span><div class="seg">${opts.map(([v, t]) =>

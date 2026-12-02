@@ -50,7 +50,9 @@
   ],
 
   PEOPLE: {
-    me: { name: 'Você', g: 'm', img: 'art/people/me.webp', skin: '#d9a77c', hair: 'short', hairColor: '#3b2a1a', shirt: '#3a5ba0' }
+    // moods: the painted faces; img is the one used for any other mood
+    me: { name: 'Você', g: 'm', img: 'art/people/me/happy.webp', moods: { happy: 'art/people/me/happy.webp', smile: 'art/people/me/smile.webp', amused: 'art/people/me/amused.webp', neutral: 'art/people/me/neutral.webp', laugh: 'art/people/me/laugh.webp', sad: 'art/people/me/sad.webp', serious: 'art/people/me/serious.webp', doubt: 'art/people/me/doubt.webp', down: 'art/people/me/down.webp', angry: 'art/people/me/angry.webp', wonder: 'art/people/me/wonder.webp', asleep: 'art/people/me/asleep.webp' },
+       skin: '#d9a77c', hair: 'short', hairColor: '#3b2a1a', shirt: '#3a5ba0' }
   },
 
   HOME: {

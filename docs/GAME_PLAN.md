@@ -34,7 +34,7 @@ The prototype lives in `estelar-vida` (GitHub `Durando-PF/estelar-vida`), plain 
 
 ## 1. The story
 
-**The premise.** During a routine mission, your cadet's ship hits a rift. You wake up in "Dimension B-17", which turns out to be São Paulo. A letter from the **Interdimensional Customs Office (the Alfândega)** says the crossing fee is **R$ 5,000**, and until it's paid, you stay. So you do what everyone here does: get a job, take the bus, pay the rent.
+**The premise.** During a routine mission, a warp swallows your cadet's ship. An **alien council** fines you a **R$ 5,000** crossing fee, sends you to a random place on Earth ("Dimension B-17") to earn it and learn the language, and turns the translator off. You wake up in São Paulo. The fee is paid at the council's office, the **Interdimensional Customs Office (the Alfândega)**. So you do what everyone here does: get a job, take the bus, pay the rent.
 
 **The joke.** Cosmic punishment is a normal working-class life in São Paulo: the early alarm, the boss, the line at the repartição, rent every week.
 

@@ -19,7 +19,8 @@ of São Paulo Brazilian Portuguese** before it ships (plan §0, §5.11). Tick a 
 | `js/numbers.js` | How amounts are said out loud: "seis e cinquenta", "doze reais", "cinquenta centavos", "um real e cinco centavos" | ☐ |
 
 The main character's story lines in `content/story.js` were rewritten: beginner Portuguese that grows with each chapter, simple but **never wrong**.
-Please check that they sound like a beginner and contain no mistakes.
+Please check that they sound like a beginner and contain no mistakes. New since the council scene: the three wake-up lines in chapter 1,
+"Uma carta da Alfândega!" in chapter 2, and Lucas's "O Conselho me mandou pra cá" in `content/people.js`.
 
 `content/intro.js` (the opening intro) is English only, so there is nothing to review in it.
 

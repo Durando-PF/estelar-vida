@@ -95,7 +95,7 @@ const Day = (() => {
   const chapterDone = () => !!chapter() && chapter().goals.every(g => goalDone(g.when));
   const speaker = who => who === 'me' ? me() : PP().WHO[who];
   async function storyLines(list) {
-    for (const l of list || []) { const p = speaker(l.who), same = U.who && U.who.name === p.name; UI.setWho(p, 'happy'); if (!same) UI.enter(); await UI.talk(line(l, {})); }
+    for (const l of list || []) { const p = speaker(l.who), same = U.who && U.who.name === p.name; UI.setWho(p, l.mood || 'happy'); if (!same) UI.enter(); await UI.talk(line(l, {})); }
   }
   // a chapter's goals are all done: close it, open the next one, then back to the map
   async function storyBeat() {
@@ -178,7 +178,7 @@ const Day = (() => {
   async function wake() {
     G.phase = 'wake'; G.at = 'casa'; store();
     UI.frame({ place: 'Casa · Dia ' + G.day, backdrop: room('manha') }); bind();
-    UI.setWho(me(), 'neutral');
+    UI.setWho(me(), 'asleep');
     const t = setClock(...D().WAKE);
     sfx('bell');
     await UI.talk(line(D().HOME.alarm, { time: t }, { time: timeEn() }));
@@ -261,7 +261,7 @@ const Day = (() => {
     setClock(...timeNow());
     const who = here(id, s.id);
     if (who.length) { UI.setWho(PP().WHO[who[0]], 'happy'); UI.enter(); } else UI.speak({ pt: emptyLine(id, s.id), en: emptyLineEn(id, s.id) });
-    if (G.energy < 25 && !who.length) { UI.setWho(me(), 'neutral'); UI.speak(line(SY().TIRED, {})); }
+    if (G.energy < 25 && !who.length) { UI.setWho(me(), 'sad'); UI.speak(line(SY().TIRED, {})); }
     const opts = [];
     who.forEach(pid => {
       const W = PP().WHO[pid];
@@ -359,7 +359,7 @@ const Day = (() => {
     advance();
   }
   async function nap() {
-    UI.setWho(me(), 'happy');
+    UI.setWho(me(), 'asleep');
     await UI.talk(line(D().HOME.nap, {}));
     G.energy = Math.min(STS().energyMax, G.energy + STS().nap);
     advance();
@@ -374,7 +374,7 @@ const Day = (() => {
   async function night(forced) {
     G.phase = 'night'; G.at = 'casa'; G.slot = 3; store();
     UI.frame({ place: 'Casa · Dia ' + G.day, backdrop: room('noite') }); bind();
-    UI.setWho(me(), 'happy');
+    UI.setWho(me(), 'smile');
     const t = setClock(21, 0);
     await UI.talk(line(forced ? D().HOME.night : D().HOME.evening, { time: t }, { time: timeEn() }));
     const R = D().RENT, rent = due(), words = N.money(N.toCents(rent));
@@ -445,7 +445,7 @@ const Day = (() => {
   async function sleep() {
     U.keys = {};
     UI.frame({ place: 'Casa · Dia ' + G.day, backdrop: room('noite') }); bind();
-    UI.setWho(me(), 'happy');
+    UI.setWho(me(), 'asleep');
     const t = setClock(...D().SLEEP);
     G.journal.push({ day: G.day, items: G.today.items, chunks: G.today.chunks, amounts: G.today.amounts, earned: G.today.earned, rent: G.today.rent });
     G.day++; G.phase = 'wake'; G.slot = 0; G.talked = {}; G.jobsToday = {}; G.today = Save.blankDay(G.money); G.energy = STS().energyMax;

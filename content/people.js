@@ -141,7 +141,7 @@
     lucas: [
       { id: 'lucas-segredo', need: { flag: 'sarau' }, steps: [
         { say: { pt: 'Eu tava no sarau. Ouvi o seu poema… Foi só um poema?', en: 'I was at the sarau. I heard your poem… Was it just a poem?' } },
-        { say: { pt: 'Posso te contar um segredo? Eu também caí aqui. De outra dimensão. Recebi a mesma carta da Alfândega.', en: 'Can I tell you a secret? I fell here too. From another dimension. I got the same letter from Customs.', chunk: 'Posso te contar um segredo?' } },
+        { say: { pt: 'Posso te contar um segredo? Eu também caí aqui. De outra dimensão. O Conselho me mandou pra cá.', en: 'Can I tell you a secret? I fell here too. From another dimension. The Council sent me here.', chunk: 'Posso te contar um segredo?' } },
         { ask: 'Answer Lucas', replies: [
           { pt: 'Sério?! Você também?', en: 'Seriously?! You too?', hearts: 1 },
           { pt: 'Eu sabia!', en: 'I knew it!', hearts: 1 }

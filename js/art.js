@@ -1,8 +1,10 @@
 /* Estelar Vida: placeholder art drawn in code (flat shapes, no text in images). */
 'use strict';
 // a person's portrait. mood: happy | neutral | sad
+// the painted picture for a mood, if there is one
+const faceOf = (p, mood) => (p.moods && p.moods[mood]) || p.img;
 function portrait(p, mood) {
-  if (p.img) return `<img class="pic" src="${p.img}" alt="" draggable="false">`;   // a painted portrait (content/people.js look.img)
+  if (p.img) return `<img class="pic" src="${faceOf(p, mood)}" alt="" draggable="false">`;   // a painted portrait (content/people.js look.img)
   const s = p.skin || '#c58c5c', hc = p.hairColor || '#222', sh = p.shirt || '#888';
   const hair = {
     short: `<path d="M58 62 Q60 30 100 30 Q140 30 142 62 Q130 46 100 46 Q70 46 58 62Z" fill="${hc}"/>`,

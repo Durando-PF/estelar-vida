@@ -1,9 +1,10 @@
-/* Estelar Vida: the opening intro (new games only). The ship flies, a warp swallows it, you open your eyes in the room.
+/* Estelar Vida: the opening intro (new games only). The ship flies, a warp swallows it, the council gives you your task,
+   you open your eyes in the room.
    It covers the page, then calls done(), which starts the day underneath while the cover fades away.
    Calm version (reduced motion, or Settings → Intro animation): the warp turns slowly and the ship glides in; no shake, zoom, spin, flash or blinking. */
 'use strict';
 const Intro = (() => {
-  const ART = { ship: 'art/intro/ship.webp', warp: 'art/intro/warp.webp', room: 'art/room.webp' };
+  const ART = { ship: 'art/intro/ship.webp', warp: 'art/intro/warp.webp', room: 'art/room.webp', council: 'art/intro/council.webp', suit: 'art/people/me-suit.webp' };
 
   function play(done) {
     const T = C.intro, calm = SET.motion === 'calm' || (SET.motion !== 'full' && matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -11,6 +12,8 @@ const Intro = (() => {
     root.setAttribute('role', 'dialog'); root.setAttribute('aria-label', 'Intro');
     root.innerHTML = `<div class="in-space"><canvas></canvas><img class="in-warp" src="${ART.warp}" alt=""><div class="in-ship"><img src="${ART.ship}" alt=""></div></div>
       <div class="in-flash"></div>
+      <div class="in-council" hidden><div class="in-hall"><img src="${ART.council}" alt=""><div class="in-light"></div><img class="in-suit" src="${ART.suit}" alt=""></div>
+        <div class="in-talk"><div aria-live="polite"><small></small><p></p></div><button class="primary wide">${esc(T.council.next)} ▸</button></div></div>
       <div class="in-wake"><div class="in-room"><img src="${ART.room}" alt=""></div></div>
       <div class="in-cap" aria-live="polite"></div><button class="in-skip">${esc(T.skip)} ›</button>`;
     document.body.append(root);
@@ -19,7 +22,7 @@ const Intro = (() => {
     const timers = [], anims = [];
     const later = (ms, f) => timers.push(setTimeout(() => { if (!over) f(); }, ms));
     const anim = (e, frames, o) => { const a = e.animate(frames, Object.assign({ fill: 'both', easing: 'ease-in-out' }, o)); anims.push(a); return a; };
-    const sound = audio();
+    let sound = audio();
 
     function end(skipped) {
       if (over) return;
@@ -75,7 +78,7 @@ const Intro = (() => {
     /* ---------- the scenes ---------- */
     function run() {
       raf = requestAnimationFrame(draw);
-      const t1 = T.fly.ms, t2 = t1 + T.warp.ms, t3 = t2 + T.wake.ms;
+      const t1 = T.fly.ms, t2 = t1 + T.warp.ms;
       anim(space, [{ opacity: 0 }, { opacity: 1 }], { duration: 900 });
       sound.engine();
       T.fly.lines.forEach(l => later(l.at, () => say(l)));
@@ -121,9 +124,42 @@ const Intro = (() => {
         later(t2 - 1400, () => { anim(space, [{ opacity: 1 }, { opacity: 0 }], { duration: 1300 }); sound.stop(); });
       }
 
-      // waking: two blinks, blurred, then the room comes clear
-      later(t2 + 900, () => {
-        const wake = q('.in-wake'), img = q('.in-room img'), ms = T.wake.ms - 900;
+      later(t2 + 500, council);
+    }
+
+    /* ---------- the council: each line waits for Continue, a tap on the picture, Enter or Space ---------- */
+    function council() {
+      const K = T.council, box = q('.in-council'), suit = q('.in-suit'), light = q('.in-light'), btn = q('.in-talk button');
+      space.hidden = true; cancelAnimationFrame(raf);
+      sound.stop(); sound = audio();
+      box.hidden = false; anim(box, [{ opacity: 0 }, { opacity: 1 }], { duration: 1000 });
+      let i = -1, gone = false;
+      const next = () => {
+        if (gone || over) return;
+        if (++i >= K.lines.length) return fall();
+        const l = K.lines[i], w = K.who[l.who];
+        q('.in-talk small').textContent = w.name; q('.in-talk p').textContent = l.text;
+        q('.in-talk').classList.toggle('mine', l.who === 'me');
+        // a soft light on the one who is speaking
+        light.style.opacity = w.at ? 1 : 0;
+        if (w.at) { light.style.setProperty('--x', w.at[0] + '%'); light.style.setProperty('--y', w.at[1] + '%'); }
+        sound.blip();
+      };
+      function fall() {
+        gone = true; btn.disabled = true; light.style.opacity = 0;
+        if (!calm) { sound.fall(); anim(suit, [{ transform: 'none' }, { transform: 'translateY(-6%)', offset: .2 }, { transform: 'translateY(115%)' }], { duration: 900, easing: 'ease-in' }); }
+        later(calm ? 0 : 700, () => anim(box, [{ opacity: 1 }, { opacity: 0 }], { duration: 900 }));
+        later(calm ? 1100 : 1900, () => { box.hidden = true; waking(); });
+      }
+      btn.onclick = next; q('.in-hall').onclick = next;
+      btn.focus({ preventScroll: true });
+      next();
+    }
+
+    function waking() {
+      // two blinks, blurred, then the room comes clear
+      later(0, () => {
+        const wake = q('.in-wake'), img = q('.in-room img'), ms = T.wake.ms;
         if (calm) { anim(wake, [{ opacity: 0 }, { opacity: 1 }], { duration: 1500 }); return; }
         const eye = (h, w) => `ellipse(${w}% ${h}% at 50% 50%)`;
         wake.style.opacity = 1;
@@ -132,7 +168,7 @@ const Intro = (() => {
           { clipPath: eye(24, 85), offset: .55 }, { clipPath: eye(3, 80), offset: .65 }, { clipPath: eye(100, 130), offset: .92 }, { clipPath: eye(100, 130) }], { duration: ms });
         anim(img, [{ filter: 'blur(16px) brightness(.8)' }, { filter: 'blur(11px) brightness(1.25)', offset: .55 }, { filter: 'blur(0px) brightness(1)', offset: .92 }, { filter: 'blur(0px) brightness(1)' }], { duration: ms });
       });
-      later(t3, () => end(false));
+      later(T.wake.ms, () => end(false));
     }
     // start when the pictures are ready (or after a moment on a slow connection)
     Promise.race([Promise.all([...root.querySelectorAll('img')].map(i => i.decode().catch(() => 0))), wait(4000)]).then(() => { if (!over) run(); });
@@ -141,7 +177,7 @@ const Intro = (() => {
   /* ---------- sounds: made in code, silent when Sound effects is off ---------- */
   function audio() {
     const none = () => { };
-    const off = { engine: none, warp: none, alarm: none, blip: none, stop: none };
+    const off = { engine: none, warp: none, alarm: none, blip: none, fall: none, stop: none };
     if (!SFX.on) return off;
     try {
       SFX.ctx = SFX.ctx || new (window.AudioContext || window.webkitAudioContext)();
@@ -157,6 +193,7 @@ const Intro = (() => {
       return {
         engine() { osc('sine', 55, .07); osc('triangle', 82.5, .03); },
         blip() { osc('sine', 880, .05, 0, .12); },
+        fall() { const o = osc('triangle', 700, .06, 0, 1); o.frequency.setValueAtTime(700, a.currentTime); o.frequency.exponentialRampToValueAtTime(70, a.currentTime + 1); },
         alarm() { [0, .3].forEach(t => { osc('square', 740, .025, t, .14); osc('square', 590, .025, t + .14, .14); }); },
         warp(d) {
           const o = osc('sawtooth', 45, .03, 0, d), p = osc('sine', 110, .07, 0, d);

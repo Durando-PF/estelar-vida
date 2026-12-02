@@ -17,11 +17,11 @@ it says which voice it found. On Windows, add one under Settings → Time & lang
 
 Tap **Start day 1** (or **Continue**). One day takes about 15–20 minutes:
 
-0. **The intro** (about 20 seconds, only on a new game; Skip or Esc ends it). Your ship flies, a warp swallows it, and you open your
-   eyes in the room. The ship speaks English, so the first Portuguese is the story's own "Hã? Onde… onde eu tô?". Devices with reduced motion get a
+0. **The intro** (about a minute, only on a new game; Skip or Esc ends it). Your ship flies, a warp swallows it, the alien council
+   sends you to Earth (its lines wait for a tap), and you open your eyes in the room. The ship and the council speak English, so the first Portuguese is the story's own "Hã? Onde… onde eu tô?". Devices with reduced motion get a
    calm version (slow warp, ship glides in); ⚙ Settings → Intro animation picks Full or Calm instead.
-   **The story.** Your ship hit a rift; you wake up in São Paulo, "Dimension B-17". A letter from the Interdimensional Customs
-   Office (the Alfândega) says the crossing fee is R$ 5.000: until it's paid, you stay. Four short chapters, each with ⭐ goals
+   **The story.** The council sent you back to Earth ("Dimension B-17") and you wake up in São Paulo. Earn the R$ 5.000 crossing fee,
+   paid at the council's office (the Alfândega), and learn the language: until then, you stay. Four short chapters, each with ⭐ goals
    on the map and phone: **1 · Dimensão B-17** (meet Dona Ivone and Seu Zé, work, pay rent), **2 · O CPF** (a numbered ticket,
    a proof of address from Dona Ivone, a stamp; Seu Zé then pays R$ 10 more a shift), **3 · O sarau** (befriend Jú, reach
    Portuguese level 3, read your poem on stage in Ibirapuera at night), **4 · De muito longe** (Lucas has a secret). Then free play.
@@ -91,6 +91,8 @@ The save is in the browser's localStorage (`estelar_vida_save`). "New game" keep
 | `art/room.webp` | the player's room (AI-generated, supplied by the owner); dimmed at night in `css/vida.css` |
 | `art/intro/*.webp` | the intro's ship (copied from Estelar: Português, `art/hub/rocket.webp`) and warp (AI-generated, supplied by the owner) |
 | `js/intro.js` | plays the opening intro: stars, ship, warp, eyes opening, sounds |
+| `art/intro/council.webp`, `art/people/me-suit.webp` | the council, and the main character in a space suit (AI-generated, supplied by the owner) |
+| `art/people/me/*.webp` | the main character's 12 faces (`moods` in `content/day.js`; a story line picks one with `mood`) |
 | `js/clock.js` | the time in Portuguese ("São oito e meia"); shared with the validator |
 | `js/ui.js` | the talk screen shared by every place: portrait, speech bubble, one-decision panel, amount picker |
 | `js/shift.js` | the padaria shift |

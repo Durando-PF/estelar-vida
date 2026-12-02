@@ -293,6 +293,11 @@ const PE = C.people || {};
     else s.lines.forEach((l, i) => { if (!l.text || !(l.at >= 0 && l.at < s.ms)) err(`intro.${k} line ${i}`, 'needs text, and at inside the scene'); });
   }
   if (!((C.intro.wake || {}).ms > 0)) err('intro.wake', 'needs ms');
+  const K = C.intro.council || {};
+  if (!K.next || !K.who || !Array.isArray(K.lines) || !K.lines.length) err('intro.council', 'needs next, who and lines');
+  else K.lines.forEach((l, i) => { if (!l.text || !(K.who[l.who] || {}).name) err(`intro.council line ${i}`, 'needs text and a known speaker'); });
+  const faces = ((C.day.PEOPLE || {}).me || {}).moods || {};
+  Object.entries(faces).forEach(([m, f]) => { if (!fs.existsSync(path.join(ROOT, f))) err('day.PEOPLE.me.moods', `${m}: missing picture ${f}`); });
   const TT = C.intro.title || {};
   for (const k of ['name', 'lead', 'howBtn', 'close']) if (!TT[k]) err('intro.title', `missing ${k}`);
   if (!Array.isArray(TT.how) || TT.how.some(h => !h.icon || !h.text)) err('intro.title.how', 'needs icon and text on each line');
@@ -319,7 +324,7 @@ const PE = C.people || {};
   checkLine('story.BUY.ask', (SY.BUY || {}).ask, { need: ['item'] });
   lines('story.BUY.reply', (SY.BUY || {}).reply, { need: ['price'] });
   checkLine('story.TIRED', SY.TIRED); checkLine('story.DEBT_DONE', SY.DEBT_DONE); checkLine('story.DEBT_PAID', SY.DEBT_PAID, { need: ['left'] });
-  const storyLine = (w, l) => { checkLine(w, l); if (l && l.who !== 'me' && !(PE.WHO || {})[l.who]) err(w, `unknown speaker ${l.who}`); };
+  const storyLine = (w, l) => { checkLine(w, l); if (l && l.mood && !(((C.day.PEOPLE || {}).me || {}).moods || {})[l.mood]) err(w, `unknown mood ${l.mood}`); if (l && l.who !== 'me' && !(PE.WHO || {})[l.who]) err(w, `unknown speaker ${l.who}`); };
   (SY.CHAPTERS || []).forEach((ch, i) => {
     const w = `story.CHAPTERS[${i}] ${ch.id}`;
     if (!ch.pt || !ch.en) err(w, 'needs pt and en titles');

@@ -1,12 +1,12 @@
 /* The story and the player's stats (pure data). NEEDS NATIVE REVIEW: see content/REVIEW.md.
-   The premise (docs/GAME_PLAN.md §1): a cadet's ship hits a rift; you wake up in São Paulo, "Dimension B-17".
-   The Interdimensional Customs Office (Alfândega) charges a crossing fee: pay it off and you can go home.
+   The premise (docs/GAME_PLAN.md §1): a warp swallows your ship; an alien council sends you to Earth, "Dimension B-17" (content/intro.js).
+   You wake up in São Paulo. Pay the crossing fee at the Council's office, the Alfândega, and learn the language: then you can go home.
    CHAPTERS run in order. Each has goals; when all are done the chapter closes ("done" lines) and the next opens ("intro").
    A goal's `when`: { met: person } | { stat: 'shifts'|'rentPaid'|'jobs', n } | { flag } | { hearts: { person: n } } | { level: n }.
    Flags are set by talk steps in content/people.js ({ flag: 'id' }); talks can need { chapter, flag, level, slot }.
    How the player's character ('me') speaks: a beginner. Short, halting, simple lines in chapter 1 (a stray English word is fine),
    longer in 2 and 3, fluent by 4. Never with grammar mistakes: players copy what they hear.
-   Story lines: { who: 'me' | person id, pt, en, chunk? }. */
+   Story lines: { who: 'me' | person id, pt, en, chunk?, mood? }. mood: a face from content/day.js PEOPLE.me.moods. */
 (window.VIDA = window.VIDA || { content: {} }).content.story = {
   STATS: {
     energyMax: 100,
@@ -49,10 +49,9 @@
     {
       id: 'chegada', pt: 'Capítulo 1 · Dimensão B-17', en: 'Chapter 1 · Dimension B-17',
       intro: [
-        { who: 'me', pt: 'Hã? Onde… onde eu tô? Minha nave? My ship?!', en: "Huh? Where… where am I? My ship? My ship?!", chunk: 'Onde eu tô?' },
-        { who: 'me', pt: 'Uma… letter? Uma carta!', en: 'A… letter? A letter!' },
-        { who: 'me', pt: 'A carta diz… "Alfân… Alfândega Interdimensional. Boas-vindas à Dimensão B-17. Taxa de travessia: cinco mil reais. Até pagar, você fica."', en: 'The letter says… "Cus… Interdimensional Customs. Welcome to Dimension B-17. Crossing fee: five thousand reais. Until you pay, you stay."' },
-        { who: 'me', pt: 'Cinco mil?! Não, não, não… Não tenho dinheiro! Trabalho. Preciso de trabalho.', en: 'Five thousand?! No, no, no… I have no money! Work. I need work.' }
+        { who: 'me', mood: 'doubt', pt: 'Hã? Onde… onde eu tô? Minha nave? My ship?!', en: "Huh? Where… where am I? My ship? My ship?!", chunk: 'Onde eu tô?' },
+        { who: 'me', mood: 'wonder', pt: 'O Conselho… Cinco mil reais. E português!', en: 'The Council… Five thousand reais. And Portuguese!' },
+        { who: 'me', mood: 'sad', pt: 'Não tenho dinheiro! Trabalho. Preciso de trabalho.', en: 'I have no money! Work. I need work.' }
       ],
       goals: [
         { id: 'ivone', text: 'Meet your landlady, Dona Ivone (Casa)', when: { met: 'ivone' } },
@@ -60,13 +59,13 @@
         { id: 'shift', text: 'Work your first shift at the Padaria', when: { stat: 'shifts', n: 1 } },
         { id: 'rent', text: 'Pay a night\'s rent in full', when: { stat: 'rentPaid', n: 1 } }
       ],
-      done: [{ who: 'me', pt: 'O aluguel tá pago. Tenho trabalho na padaria. Dimensão B-17… tudo bem!', en: 'The rent is paid. I have work at the padaria. Dimension B-17… all good!' }]
+      done: [{ who: 'me', mood: 'smile', pt: 'O aluguel tá pago. Tenho trabalho na padaria. Dimensão B-17… tudo bem!', en: 'The rent is paid. I have work at the padaria. Dimension B-17… all good!' }]
     },
     {
       id: 'cpf', pt: 'Capítulo 2 · O CPF', en: 'Chapter 2 · The CPF',
       intro: [
-        { who: 'me', pt: 'Mais uma carta! "Compareça ao Centro para tirar o seu CPF interdimensional." CPF? O que é CPF?', en: 'One more letter! "Report to the Centro to get your interdimensional CPF (tax ID)." CPF? What is a CPF?', chunk: 'CPF' },
-        { who: 'me', pt: 'Não entendo tudo… mas vou pro Centro.', en: "I don't understand everything… but I'm going to the Centro." }
+        { who: 'me', mood: 'down', pt: 'Uma carta da Alfândega! "Compareça ao Centro para tirar o seu CPF interdimensional." CPF? O que é CPF?', en: 'A letter from Customs! "Report to the Centro to get your interdimensional CPF (tax ID)." CPF? What is a CPF?', chunk: 'CPF' },
+        { who: 'me', mood: 'doubt', pt: 'Não entendo tudo… mas vou pro Centro.', en: "I don't understand everything… but I'm going to the Centro." }
       ],
       goals: [
         { id: 'alfandega', text: 'Go to the Alfândega in the Centro (morning or afternoon)', when: { flag: 'alfandega' } },
@@ -74,7 +73,7 @@
         { id: 'cpf', text: 'Get your CPF at the Alfândega', when: { flag: 'cpf' } }
       ],
       done: [
-        { who: 'me', pt: 'Eu tenho um CPF! Seu Zé, olha o meu CPF!', en: 'I have a CPF! Seu Zé, look at my CPF!' },
+        { who: 'me', mood: 'laugh', pt: 'Eu tenho um CPF! Seu Zé, olha o meu CPF!', en: 'I have a CPF! Seu Zé, look at my CPF!' },
         { who: 'ze', pt: 'É oficial! Agora você ganha dez reais a mais por turno.', en: "It's official! Now you get ten reais more a shift." }
       ],
       reward: 'wage'
@@ -82,7 +81,7 @@
     {
       id: 'sarau', pt: 'Capítulo 3 · O sarau', en: 'Chapter 3 · The sarau',
       intro: [
-        { who: 'me', pt: 'Todo mundo fala do sarau do Ibirapuera. Ler um poema em português… Será que eu consigo?', en: 'Everyone talks about the sarau in Ibirapuera. Reading a poem in Portuguese… I wonder if I can?', chunk: 'Será que…?' }
+        { who: 'me', mood: 'wonder', pt: 'Todo mundo fala do sarau do Ibirapuera. Ler um poema em português… Será que eu consigo?', en: 'Everyone talks about the sarau in Ibirapuera. Reading a poem in Portuguese… I wonder if I can?', chunk: 'Será que…?' }
       ],
       goals: [
         { id: 'bia', text: 'Become good friends with Jú (❤️❤️❤️)', when: { hearts: { bia: 3 } } },
@@ -90,13 +89,13 @@
         { id: 'convite', text: 'Get invited to read at the sarau', when: { flag: 'convite' } },
         { id: 'sarau', text: 'Read your poem at the sarau (Ibirapuera, evening)', when: { flag: 'sarau' } }
       ],
-      done: [{ who: 'me', pt: 'Eu li um poema. Em português. Na frente de todo mundo!', en: 'I read a poem. In Portuguese. In front of everyone!' }]
+      done: [{ who: 'me', mood: 'laugh', pt: 'Eu li um poema. Em português. Na frente de todo mundo!', en: 'I read a poem. In Portuguese. In front of everyone!' }]
     },
     {
       id: 'longe', pt: 'Capítulo 4 · De muito longe', en: 'Chapter 4 · From far away',
-      intro: [{ who: 'me', pt: 'O Lucas tava no sarau. Ele me olhou de um jeito estranho…', en: 'Lucas was at the sarau. He looked at me in a strange way…' }],
+      intro: [{ who: 'me', mood: 'doubt', pt: 'O Lucas tava no sarau. Ele me olhou de um jeito estranho…', en: 'Lucas was at the sarau. He looked at me in a strange way…' }],
       goals: [{ id: 'lucas', text: 'Talk to Lucas at the Escola (Paulista)', when: { flag: 'lucas' } }],
-      done: [{ who: 'me', pt: 'Tem mais gente da minha dimensão aqui. Isso muda tudo… Continua!', en: 'There are more people from my dimension here. That changes everything… To be continued!' }]
+      done: [{ who: 'me', mood: 'wonder', pt: 'Tem mais gente da minha dimensão aqui. Isso muda tudo… Continua!', en: 'There are more people from my dimension here. That changes everything… To be continued!' }]
     }
   ],
   END: { text: 'That\'s the story so far. Keep playing: work, make friends, and pay off the crossing fee at the Alfândega.' }
