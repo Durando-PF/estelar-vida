@@ -85,15 +85,32 @@ function park(slot) {
 // and drive along its lanes (css/vida.css); the bus stop and the trees are cut out too, so vehicles pass behind them.
 // Place name tags are drawn on top by the game (content/day.js PLACES). The time of day is a CSS tint (.map.manha / .noite).
 // sprite sizes are in pixels of the 1024×1536 picture
+// each vehicle's picture size, then its wheels [centre x, centre y, half width, half height] in pixels of its own picture
+const VEHICLES = {
+  silver: [124, 65, [51, 54.5, 5.2, 6.6], [110, 42.5, 5, 6.6]], dark: [115, 59, [42.7, 49, 5.4, 6.4], [99.5, 38, 5, 6.2]],
+  white: [118, 64, [49.5, 52, 5.4, 6.6], [103.5, 41, 5, 6.6]], red: [109, 56, [43, 46, 5.4, 6], [95, 36, 5, 6]],
+  gray: [94, 48, [38.5, 39, 4.4, 5.4], [80, 31, 4.2, 5.4]], motored: [77, 82, [17.8, 69, 6, 7], [66, 62, 6, 7.4]],
+  motoor: [62, 77, [12.5, 64, 5.4, 6.6], [50, 61, 5.4, 6.6]], bike: [78, 79, [15.5, 62.3, 10, 10.6], [62.5, 53, 10, 10.6]],
+  bus: [242, 128, [85.3, 113.3, 6.4, 7.4], [202, 92.3, 6.4, 7.4]],
+};
 function mapArt() {
-  const ride = (n, lane, w, secs) => `<div class="ride ${lane}" style="animation-delay:-${secs}s"><img src="art/traffic/${n}.webp" alt="" draggable="false" style="width:${(w / 10.24).toFixed(2)}%"></div>`;
+  // turning spokes drawn over each painted wheel
+  const wheel = (n, [x, y, a, b]) => {
+    const spokes = n === 'bike' ? 10 : 5;
+    return `<g transform="translate(${x} ${y}) scale(${a} ${b})"><g class="spin">${Array.from({ length: spokes }, (_, i) =>
+      `<path d="M0 0V-.92" transform="rotate(${i * 360 / spokes})"/>`).join('')}</g></g>`;
+  };
+  const ride = (n, lane, secs) => {
+    const [w, h, ...wheels] = VEHICLES[n];
+    return `<div class="ride ${lane}" style="animation-delay:-${secs}s"><div class="veh ${n}" style="width:${(w / 10.24).toFixed(2)}%"><img src="art/traffic/${n}.webp" alt="" draggable="false"><svg viewBox="0 0 ${w} ${h}">${wheels.map(v => wheel(n, v)).join('')}</svg></div></div>`;
+  };
   const still = (n, x, y, w) => `<img class="still" src="art/traffic/${n}.webp" alt="" draggable="false" style="left:${(x / 10.24).toFixed(3)}%;top:${(y / 15.36).toFixed(3)}%;width:${(w / 10.24).toFixed(3)}%">`;
   return `<img class="map-img" src="art/map.webp" alt="" draggable="false">
     <div class="traffic" aria-hidden="true">
-      ${ride('red', 'far', 109, 13)}${ride('gray', 'far', 94, 1)}${ride('motoor', 'busway', 62, 20)}${ride('bus', 'busway', 242, 7)}
+      ${ride('red', 'far', 13)}${ride('gray', 'far', 1)}${ride('motoor', 'busway', 20)}${ride('bus', 'busway', 7)}
       ${still('stop', 583, 891, 197)}
-      ${ride('white', 'near', 118, 12.5)}${ride('motored', 'near', 77, 1.5)}${ride('silver', 'near', 124, 7)}${ride('dark', 'near', 115, 18)}
-      ${ride('bike', 'cycle', 78, 34)}
+      ${ride('white', 'near', 12.5)}${ride('motored', 'near', 1.5)}${ride('silver', 'near', 7)}${ride('dark', 'near', 18)}
+      ${ride('bike', 'cycle', 34)}
       ${still('trees', 0, 1015, 1024)}
     </div>`;
 }

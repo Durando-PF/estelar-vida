@@ -200,7 +200,13 @@ main#screen { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .traffic { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
 .traffic img { position: absolute; display: block; height: auto; user-select: none; }
 .ride { position: absolute; inset: 0; will-change: transform; animation: far-lane 26s linear infinite; }
-.ride img { left: 0; top: 0; transform: translate(-50%, -100%); }
+.veh { position: absolute; left: 0; top: 0; transform: translate(-50%, -100%); }
+.traffic .veh img { position: static; width: 100%; }
+.veh svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.spin { animation: spin .9s linear infinite; stroke: rgba(35,32,48,.8); stroke-width: .26; }
+.far .spin, .busway .spin { animation-direction: reverse; } /* driving left */
+.bike .spin { stroke: rgba(225,225,235,.75); stroke-width: .07; animation-duration: 1.4s; }
+@keyframes spin { to { transform: rotate(360deg); } }
 .ride.busway { animation-name: bus-lane; }
 .ride.near { animation-name: near-lane; animation-duration: 22s; }
 .ride.cycle { animation-name: cycle-lane; animation-duration: 44s; }
@@ -209,10 +215,10 @@ main#screen { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 @keyframes bus-lane { -0.0% { transform: translate(113.28%, 59.11%); } 11.3% { transform: translate(99.02%, 61.39%); } 59.0% { transform: translate(38.96%, 70.83%); } 100.0% { transform: translate(-12.70%, 77.02%); } }
 @keyframes near-lane { 0.0% { transform: translate(-12.70%, 80.01%); } 29.9% { transform: translate(25.00%, 75.33%); } 56.7% { transform: translate(58.69%, 71.09%); } 86.4% { transform: translate(96.19%, 65.36%); } 100.0% { transform: translate(113.28%, 62.76%); } }
 @keyframes cycle-lane { 0.0% { transform: translate(-12.70%, 82.16%); } 24.3% { transform: translate(17.87%, 78.26%); } 44.7% { transform: translate(43.65%, 75.00%); } 60.2% { transform: translate(63.18%, 72.27%); } 78.1% { transform: translate(85.64%, 69.34%); } 100.0% { transform: translate(113.28%, 65.43%); } }
-.map.manha .traffic img { filter: brightness(1.05) saturate(.92) hue-rotate(-6deg); }
-.map.noite .traffic img { filter: brightness(.5) saturate(.75) hue-rotate(12deg) contrast(1.05); }
+.map.manha .traffic img, .map.manha .veh svg { filter: brightness(1.05) saturate(.92) hue-rotate(-6deg); }
+.map.noite .traffic img, .map.noite .veh svg { filter: brightness(.5) saturate(.75) hue-rotate(12deg) contrast(1.05); }
 /* Settings → Moving traffic. The owner chose On by default, even when the device asks for less motion */
-.traffic-off .ride { animation-play-state: paused; }
+.traffic-off .ride, .traffic-off .spin { animation-play-state: paused; }
 .pin { position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; background: var(--paper); border: 2px solid #3a2f52; border-radius: 16px; padding: 6px 10px 5px; min-width: 92px; box-shadow: 0 4px 0 rgba(0,0,0,.18); }
 .pin:active { transform: translate(-50%, -46%); box-shadow: 0 1px 0 rgba(0,0,0,.18); }
 .pin.news { border-color: var(--accent); }
