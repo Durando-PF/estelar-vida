@@ -345,3 +345,15 @@ main#screen { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .in-bubble.mine small { color: var(--accent-d); }
 .in-bubble p { margin: 1px 0 0; font-size: clamp(15px, 3.6cqw, 22px); font-weight: 600; line-height: 1.25; }
 .in-talk { flex: none; width: 100%; max-width: 560px; padding: 18px 16px calc(18px + env(safe-area-inset-bottom)); }
+
+/* the painted places: like the room, but the padaria shift keeps its counter */
+.place-pic { position: absolute; inset: 0; }
+.place-pic img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.counter:not(.atwork) .scene:has(.place-pic) { min-height: max(250px, min(47%, 420px)); padding-bottom: 14px; }
+.counter:not(.atwork) .scene:has(.place-pic)::after { display: none; }
+.counter:not(.atwork) .scene:has(.place-pic) .who:has(.pic) { height: 62%; }
+.counter:not(.atwork) .scene:has(.place-pic) .who:not(:has(.pic)) { bottom: 0; }
+.scene:has(.place-pic) .tapnext { text-shadow: 0 1px 3px #000; }
+.place-pic.noite img { filter: brightness(.6) saturate(.95); }
+.place-pic.noite::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgba(20,25,90,.45), rgba(60,40,110,.2) 55%, rgba(255,180,90,.16)); }
+.place-pic.tarde img { filter: saturate(1.03) sepia(.08); }

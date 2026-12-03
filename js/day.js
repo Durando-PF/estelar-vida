@@ -101,7 +101,7 @@ const Day = (() => {
   async function storyBeat() {
     const ch = chapter(), s = slot();
     G.phase = 'story'; store();
-    UI.frame({ place: '⭐ ' + ch.pt, backdrop: backdrop(s.id) }); bind();
+    UI.frame({ place: '⭐ ' + ch.pt, backdrop: placePic(G.at, s.id) }); bind();
     setClock(...(G.now || s.time));
     sfx('done');
     await storyLines(ch.done);
@@ -254,11 +254,10 @@ const Day = (() => {
   }
 
   /* ---------- a place ---------- */
-  const backdropFor = (id, s) => id === 'casa' ? room(s) : id === 'praca' ? park(s) : id === 'escola' ? classroom() : backdrop(s);
   async function place(id) {
     G.phase = 'place'; G.at = id; store();
     const P = D().PLACES.find(p => p.id === id), s = slot();
-    UI.frame({ place: P.pt, backdrop: backdropFor(id, s.id) }); bind();
+    UI.frame({ place: P.pt, backdrop: placePic(id, s.id) }); bind();
     setClock(...timeNow());
     const who = here(id, s.id);
     if (who.length) { UI.setWho(PP().WHO[who[0]], 'happy'); UI.enter(); } else UI.speak({ pt: emptyLine(id, s.id), en: emptyLineEn(id, s.id) });
@@ -350,7 +349,7 @@ const Day = (() => {
   async function job(jid) {
     const J = PP().JOBS[jid];
     G.jobsToday[jid] = true; useEnergy(J.kind); G.stats.jobs++; store();
-    UI.frame({ place: D().PLACES.find(p => p.id === J.place).pt + ' · bico', backdrop: backdropFor(J.place, slot().id) }); bind();
+    UI.frame({ place: D().PLACES.find(p => p.id === J.place).pt + ' · bico', backdrop: placePic(J.place, slot().id) }); bind();
     setClock(...timeNow());
     const r = await Jobs.run(jid, { slot: slot().id, word });
     G.money = Math.round((G.money + r.earned) * 100) / 100; G.today.earned += r.earned;

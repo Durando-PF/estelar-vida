@@ -57,6 +57,14 @@ function backdrop(slot) {
 function room(slot) {
   return `<div class="room-pic ${slot === 'noite' ? 'noite' : ''}"><img src="art/room.webp" alt="" aria-hidden="true" draggable="false"></div>`;
 }
+// a place's background: its painted picture (pic in content/day.js) over the drawn one, which shows if the picture can't load
+function placePic(id, slot) {
+  const P = C.day.PLACES.find(p => p.id === id) || {};
+  if (id === 'casa') return room(slot);
+  const drawn = id === 'praca' ? park(slot) : id === 'escola' ? classroom() : backdrop(slot);
+  if (!P.pic) return drawn;
+  return `${drawn}<div class="place-pic ${slot || ''}"><img src="${P.pic}" style="object-position:${P.focus || '50% 50%'}" alt="" aria-hidden="true" draggable="false" onerror="this.parentNode.remove()"></div>`;
+}
 // the classroom: chalkboard (nothing written on it: the game draws any text), desks
 function classroom() {
   return `<svg viewBox="0 0 400 200" preserveAspectRatio="xMidYMid slice" class="backdrop-svg" aria-hidden="true">

@@ -32,7 +32,7 @@ const Shift = (() => {
 
   /* ---------- frame ---------- */
   function frame() {
-    UI.frame({ place: 'Padaria', slot: S.slot, hideDay: true });
+    UI.frame({ place: 'Padaria', backdrop: placePic('padaria', S.slot), cls: 'atwork', hideDay: true });
     U.hints = CFG().translateHints; U.hintsUsed = 0;
     U.onChunk = c => S.words.chunks.add(c); U.onHud = hud;
     hud();
