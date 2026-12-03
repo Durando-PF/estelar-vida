@@ -4,7 +4,7 @@
    Calm version (only if chosen: Settings → Intro animation): the warp turns slowly and the ship glides in; no shake, zoom, spin, flash or blinking. */
 'use strict';
 const Intro = (() => {
-  const ART = { ship: 'art/intro/ship.webp', warp: 'art/intro/warp.webp', room: 'art/room.webp', council: 'art/intro/council.webp' };
+  const ART = { ship: 'art/intro/ship.webp', warp: 'art/intro/warp.webp', room: 'art/places/casa-manha.webp', council: 'art/intro/council.webp' };
 
   function play(done) {
     const T = C.intro, calm = SET.motion === 'calm';

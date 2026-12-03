@@ -53,9 +53,10 @@ function backdrop(slot) {
     <rect x="0" y="0" width="14" height="200" fill="#e9e2d0"/><rect x="386" y="0" width="14" height="200" fill="#e9e2d0"/>
   </svg>`;
 }
-// the rented room: a painted picture (art/room.webp), dimmed to blue at night
+// the rented room: a painted picture for each time of day (pics in content/day.js); art/room.webp if one can't load
 function room(slot) {
-  return `<div class="room-pic ${slot === 'noite' ? 'noite' : ''}"><img src="art/room.webp" alt="" aria-hidden="true" draggable="false"></div>`;
+  const P = C.day.PLACES.find(p => p.id === 'casa'), src = P.pics && P.pics[slot];
+  return `<div class="room-pic ${slot === 'noite' && !src ? 'noite' : ''}"><img src="${src || P.pic}" onerror="this.onerror=null;this.src='${P.pic}'" alt="" aria-hidden="true" draggable="false"></div>`;
 }
 // a place's background: its painted picture (pic in content/day.js) over the drawn one, which shows if the picture can't load
 function placePic(id, slot) {
@@ -63,8 +64,8 @@ function placePic(id, slot) {
   if (id === 'casa') return room(slot);
   const drawn = id === 'praca' ? park(slot) : id === 'escola' ? classroom() : backdrop(slot);
   if (!P.pic) return drawn;
-  const night = slot === 'noite' && P.picNight;
-  return `${drawn}<div class="place-pic ${night ? '' : slot || ''}"><img src="${night || P.pic}" style="object-position:${P.focus || '50% 50%'}" alt="" aria-hidden="true" draggable="false" onerror="this.parentNode.remove()"></div>`;
+  const own = P.pics && P.pics[slot]; // a picture for this time of day
+  return `${drawn}<div class="place-pic ${own ? '' : slot || ''}"><img src="${own || P.pic}" style="object-position:${P.focus || '50% 50%'}" alt="" aria-hidden="true" draggable="false" onerror="this.parentNode.remove()"></div>`;
 }
 // the classroom: chalkboard (nothing written on it: the game draws any text), desks
 function classroom() {
