@@ -18,8 +18,8 @@ it says which voice it found. On Windows, add one under Settings → Time & lang
 Tap **Start day 1** (or **Continue**). One day takes about 15–20 minutes:
 
 0. **The intro** (about a minute, only on a new game; Skip or Esc ends it). Your ship flies, a warp swallows it, the alien council
-   sends you to Earth (its lines wait for a tap), and you open your eyes in the room. The ship and the council speak English, so the first Portuguese is the translator's "Boa sorte!". Devices with reduced motion get a
-   calm version (slow warp, ship glides in); ⚙ Settings → Intro animation picks Full or Calm instead.
+   sends you to Earth (its lines wait for a tap), and you open your eyes in the room. The ship and the council speak English, so the first Portuguese is the translator's "Boa sorte!". The full version plays
+   on every device; ⚙ Settings → Intro animation → Calm gives a slow warp and a gliding ship.
    **The story.** The council sent you back to Earth ("Dimension B-17") and you wake up in São Paulo. Earn the R$ 5.000 crossing fee,
    paid at the council's office (the Alfândega), and learn the language: until then, you stay. Four short chapters, each with ⭐ goals
    on the map and phone: **1 · Dimensão B-17** (meet Dona Ivone and Seu Zé, work, pay rent), **2 · O CPF** (a numbered ticket,

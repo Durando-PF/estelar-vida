@@ -1,13 +1,13 @@
 /* Estelar Vida: the opening intro (new games only). The ship flies, a warp swallows it, the council gives you your task,
    you open your eyes in the room.
    It covers the page, then calls done(), which starts the day underneath while the cover fades away.
-   Calm version (reduced motion, or Settings → Intro animation): the warp turns slowly and the ship glides in; no shake, zoom, spin, flash or blinking. */
+   Calm version (only if chosen: Settings → Intro animation): the warp turns slowly and the ship glides in; no shake, zoom, spin, flash or blinking. */
 'use strict';
 const Intro = (() => {
   const ART = { ship: 'art/intro/ship.webp', warp: 'art/intro/warp.webp', room: 'art/room.webp', council: 'art/intro/council.webp' };
 
   function play(done) {
-    const T = C.intro, calm = SET.motion === 'calm' || (SET.motion !== 'full' && matchMedia('(prefers-reduced-motion: reduce)').matches);
+    const T = C.intro, calm = SET.motion === 'calm';
     const root = el('div', 'intro' + (calm ? ' calm' : ''));
     root.setAttribute('role', 'dialog'); root.setAttribute('aria-label', 'Intro');
     root.innerHTML = `<div class="in-space"><canvas></canvas><img class="in-warp" src="${ART.warp}" alt=""><div class="in-ship"><img src="${ART.ship}" alt=""></div></div>

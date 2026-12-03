@@ -1,7 +1,8 @@
 /* Estelar Vida: title screen and settings. Starts the day (step 2) or a single test shift (step 1). */
 'use strict';
 const SET_KEY = 'estelar_vida_settings';
-const SET = Object.assign({ sound: true, voice: true, playerG: 'm', slot: 'manha', motion: 'auto', traffic: true }, JSON.parse(localStorage.getItem(SET_KEY) || '{}'));
+const SET = Object.assign({ sound: true, voice: true, playerG: 'm', slot: 'manha', motion: 'full', traffic: true }, JSON.parse(localStorage.getItem(SET_KEY) || '{}'));
+if (SET.motion === 'auto') SET.motion = 'full'; // older saves: Full is the normal intro, whatever the device asks for (the owner's choice)
 function applySettings() { SFX.on = SET.sound; TTS.on = SET.voice; document.body.classList.toggle('traffic-off', !SET.traffic); localStorage.setItem(SET_KEY, JSON.stringify(SET)); }
 applySettings();
 
@@ -18,7 +19,7 @@ function settings() {
     ${row('Sound effects', 'sound', [[true, 'On'], [false, 'Off']])}
     ${row('Voices', 'voice', [[true, 'On'], [false, 'Off']])}
     ${row('I say “thank you” as', 'playerG', [['m', 'obrigado'], ['f', 'obrigada']])}
-    ${row('Intro animation', 'motion', [['auto', 'Auto'], ['full', 'Full'], ['calm', 'Calm']])}
+    ${row('Intro animation', 'motion', [['full', 'Full'], ['calm', 'Calm']])}
     ${row('Moving traffic', 'traffic', [[true, 'On'], [false, 'Off']])}
     ${row('Test shift time of day', 'slot', [['manha', 'Morning'], ['tarde', 'Afternoon'], ['noite', 'Evening']])}
     <p class="hint">${TTS.ok ? (TTS.voice ? 'Voice: ' + esc(TTS.voice.name) : 'No Portuguese voice found on this device.') : 'This browser has no text-to-speech.'}</p>
@@ -35,7 +36,7 @@ function title() {
   hush(); U.keys = {}; U.skip = null;
   $('#hud-shift').innerHTML = ''; $('#hud-day').innerHTML = ''; $('#hud-day').hidden = false; $('#clock').textContent = ''; $('#phone').hidden = true;
   const g = Save.load();
-  const T = C.intro.title, still = SET.motion === 'calm' || (SET.motion !== 'full' && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const T = C.intro.title, still = SET.motion === 'calm';
   $('#sign').textContent = '';
   $('#screen').innerHTML = `<div class="title${still ? ' still' : ''}">
     <div class="title-art" aria-hidden="true"><img class="t-warp" src="art/intro/warp.webp" alt=""><img class="t-ship" src="art/intro/ship.webp" alt=""></div>
