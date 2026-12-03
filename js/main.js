@@ -24,12 +24,17 @@ function settings() {
     ${row('Moving traffic', 'traffic', [[true, 'On'], [false, 'Off']])}
     ${row('Test shift time of day', 'slot', [['manha', 'Morning'], ['tarde', 'Afternoon'], ['noite', 'Evening']])}
     <p class="hint">${TTS.ok ? (TTS.voice ? 'Voice: ' + esc(TTS.voice.name) : 'No Portuguese voice found on this device.') : 'This browser has no text-to-speech.'}</p>
+    ${Review.unknown.list().length ? `<div class="set-row"><span>Night answers not understood (${Review.unknown.list().length})<small class="hint">Only on this device</small></span><div class="seg"><button id="unk-copy">Copy</button><button id="unk-clear">Clear</button></div></div>` : ''}
     <button class="primary wide" id="set-close">Done</button></div>`;
   s.hidden = false;
-  s.querySelectorAll('.seg button').forEach(b => b.onclick = () => {
+  s.querySelectorAll('.seg button[data-k]').forEach(b => b.onclick = () => {
     const v = b.dataset.v; SET[b.dataset.k] = v === 'true' ? true : v === 'false' ? false : v; applySettings(); settings();
   });
   $('#set-close').onclick = () => { s.hidden = true; };
+  if ($('#unk-copy')) {
+    $('#unk-copy').onclick = async () => { try { await navigator.clipboard.writeText(Review.unknown.text()); $('#unk-copy').textContent = 'Copied'; } catch (e) { $('#unk-copy').textContent = "Can't copy"; } };
+    $('#unk-clear').onclick = () => { Review.unknown.clear(); settings(); };
+  }
 }
 $('#gear').onclick = settings;
 

@@ -1,7 +1,7 @@
 /* Estelar Vida: the shared talk screen (backdrop, portrait, speech bubble with 🔊 🐢 EN, one decision panel).
    Used by the padaria shift, every place in the bairro, conversations and side jobs. */
 'use strict';
-const U = { keys: {}, skip: null, who: null, mood: null, line: null, lineShown: false, helped: false, hints: 0, hintsUsed: 0, onChunk: null, onHud: null };
+const U = { keys: {}, skip: null, who: null, mood: null, line: null, lineShown: false, helped: false, hints: 0, hintsUsed: 0, onChunk: null, onHud: null, onLine: null };
 const UI = (() => {
   // draw the scene. place: the sign text in the header (drawn by the game, not baked into art)
   function frame(o) {
@@ -43,6 +43,7 @@ const UI = (() => {
   const enter = () => { const w = $('#who'); w.classList.remove('enter'); void w.offsetWidth; w.classList.add('enter'); };
   function speak(l) {
     U.line = l; U.lineShown = false;
+    if (U.onLine) U.onLine(l.pt); // the night review never asks what tonight's scenes showed
     const b = $('#bubble'); b.hidden = false; b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop');
     $('#b-pt').textContent = l.pt; $('#b-en').textContent = l.en; $('#b-en').hidden = true;
     $('#b-tr').disabled = U.hints <= 0;
@@ -95,6 +96,7 @@ const UI = (() => {
   }
   // opts: [{label, sub, en, locked: 'card name', bonus, disabled: 'why'}]; help: {note} or true (shows a ❔ button when any option has en)
   function choices(prompt, opts, help) {
+    if (U.onLine) opts.forEach(o => U.onLine(o.label));
     if (help === true || (help == null && opts.some(o => o.en))) help = {};
     return new Promise(res => {
       const p = setPanel(`<div class="prompt-row"><p class="prompt">${prompt}</p>${helpBtn(help)}</div>${helpNote(help)}<div class="choices">${opts.map((o, i) => {

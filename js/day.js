@@ -171,7 +171,7 @@ const Day = (() => {
 
   /* ---------- wake ---------- */
   function resume(g, quit) {
-    G = g; onQuit = quit; hud();
+    U.onLine = null; G = g; onQuit = quit; hud();
     $('#phone').hidden = false; $('#phone').onclick = phone;
     ({ wake, map, story: map, place: () => place(G.at), night, journal }[G.phase] || wake)();
   }
@@ -378,7 +378,8 @@ const Day = (() => {
 
   /* ---------- night: rent ---------- */
   async function night(forced) {
-    G.phase = 'night'; G.at = 'casa'; G.slot = 3; store();
+    G.phase = 'night'; G.at = 'casa'; G.slot = 3; G.today.shown = []; store();
+    U.onLine = t => { G.today.shown.push(t); };
     UI.frame({ place: 'Casa · Dia ' + G.day, backdrop: room('noite') }); bind();
     UI.setWho(me(), 'smile');
     const t = setClock(21, 0);
@@ -419,8 +420,11 @@ const Day = (() => {
   }
 
   /* ---------- journal and sleep ---------- */
-  function journal() {
-    G.phase = 'journal'; store();
+  async function journal() {
+    G.phase = 'journal'; U.onLine = null; store();
+    $('#sign').textContent = 'Casa · Dia ' + G.day; $('#hud-shift').innerHTML = '';
+    setClock(21, 30, true); // digits only: the header must not give a time answer away
+    await Review.run(G, store);
     $('#sign').textContent = 'Diário · Dia ' + G.day;
     $('#hud-shift').innerHTML = ''; $('#hud-day').hidden = false;
     setClock(21, 30);

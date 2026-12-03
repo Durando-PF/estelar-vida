@@ -11,6 +11,7 @@ of São Paulo Brazilian Portuguese** before it ships (plan §0, §5.11). Tick a 
 | `content/replies.js` | The player's greetings and goodbyes; which ones count as polite or curt | ☐ |
 | `content/shift.js` | The boss's intro and end-of-shift verdicts | ☐ |
 | `content/school.js` | Card names and what each card teaches | ☐ |
+| `content/review.js` | The night review: phrases, accepted answers and known mistakes | ☐ |
 | `content/story.js` | The story: the intro letter, chapter lines, food names, buying lines ("Me vê…"), the crossing-fee lines | ☐ |
 | `content/help.js` | The ❔ Help grammar notes: correct, short, and the way a teacher would put it | ☐ |
 | `content/people.js` | Everyone in the city (incl. Seu Wilson at the Mercadão, Dona Keiko in Liberdade, Duda at the Beco do Batman, and the grammar `note`s on answers): their talks, small talk, what they teach, the side jobs (Ivone's shopping list, Jú's flyer offers and reactions) | ☐ |
