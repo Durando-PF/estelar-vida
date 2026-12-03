@@ -80,6 +80,8 @@
     POLITE_STARTS: ['com licença', 'licença', 'desculpa', 'desculpe', 'por gentileza', 'moço', 'moça', 'opa', 'olá', 'amigo', 'amiga', 'bom dia', 'boa tarde', 'boa noite', 'então', 'ah', 'e aí', 'tudo bem'],
     POLITE_ENDS: ['obrigado', 'obrigada', 'valeu', 'por gentileza', 'moço', 'moça', 'amigo', 'amiga', 'viu', 'tá', 'senhor', 'senhora', 'tudo bem', 'tudo bom'],
     NAMES: ['Zé', 'Ivone', 'Antônio', 'Jú', 'Lucas', 'Helena', 'Wilson', 'Keiko', 'Duda', 'Osvaldo'],
+    // order cues: the plain English name, where the shop's own name has a container that the Portuguese answer doesn't
+    CUES: { agua: ['water', 'waters'], leite: ['milk', 'milks'], manteiga: ['butter', 'butters'], 'cafe-em-po': ['ground coffee', 'ground coffees'] },
     ORDER_ENDS: ['pra viagem', 'para viagem', 'é pra viagem']
   };
 })();

@@ -15,7 +15,7 @@ const Review = (() => {
   const cue = q => q.kind === 'phrase' ? K.sitOf(q).en
     : q.kind === 'price' ? C.review.COPY.price
     : q.kind === 'time' ? C.review.COPY.time
-    : `Order ${['', 'one', 'two', 'three'][q.n]} ${q.n > 1 ? ITEM[q.item].enPlural : ITEM[q.item].en}.`;
+    : `Order ${['', 'one', 'two', 'three'][q.n]} ${(C.review.CUES[q.item] || [ITEM[q.item].en, ITEM[q.item].enPlural])[q.n > 1 ? 1 : 0]}.`;
   const shown = q => cue(q) + (q.kind === 'price' ? ' ' + VIDA.num.digits(q.cents) : q.kind === 'time' ? ' ' + VIDA.clockDigits(...q.at) : '');
   function clock(h, m) {
     const hand = (deg, len, w) => `<line x1="50" y1="50" x2="${50 + len * Math.sin(deg * Math.PI / 180)}" y2="${50 - len * Math.cos(deg * Math.PI / 180)}" stroke-width="${w}"/>`;
