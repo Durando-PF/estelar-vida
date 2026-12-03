@@ -80,5 +80,7 @@ const Review = (() => {
       box.focus();
     });
   }
-  return { run, unknown };
+  // something went wrong: no more review tonight
+  const stop = G => { try { P.finish(G); } catch (e) { G.review = null; } U.keys = {}; U.skip = null; };
+  return { run, stop, unknown };
 })();

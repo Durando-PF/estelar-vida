@@ -51,6 +51,21 @@ T(or('pao-de-queijo', 2), 'mistake', 'duas pães de queijo', 'dois cafezinhos');
 T(pr(850), 'mistake', 'sete e cinquenta', 'oito e quinze');
 T(ti(13, 0), 'mistake', 'são uma hora');
 T(ti(8, 30), 'mistake', 'sete e meia', 'oito e meia da noite');
+// right answers the audit found rejected
+for (const sit of [0, 1]) T(ph('quanto-e', sit), 'right', 'Quanto custa?', 'Quanto é?', 'Quanto é isso?', 'quanto tá?', 'Quanto custa isso, por favor?');
+T(ph('troco'), 'right', 'Tem troco pra cinquenta reais?', 'Você tem troco para cinquenta?', 'cê tem troco pra cinquenta?', 'Só tenho cinquenta reais. Tem troco?');
+T(ph('troco', 1), 'right', 'Você tem troco para cem reais?');
+T(ph('troco'), 'digits', 'Tem troco pra 50?', 'Tem troco para R$ 50?'); T(ph('troco', 1), 'digits', 'tem troco pra 100');
+T(ph('posso', 1), 'right', 'Posso provar esta camisa?', 'posso experimentar esta?'); T(ph('posso'), 'right', 'posso provar este?');
+for (const sit of [0, 1]) T(ph('pra-viagem', sit), 'right', 'Vou levar pra viagem', 'vou levar para viagem', 'é para viagem');
+T(ti(12, 45), 'right', 'É quinze pra uma', 'É quinze para uma', 'São quinze pra uma', 'quinze para a uma', 'faltam quinze para uma');
+T(ti(11, 45), 'right', 'É quinze pro meio-dia', 'quinze para o meio-dia'); T(ti(8, 45), 'right', 'quinze para as nove', 'São quinze pras nove');
+// and still not wrong meanings
+T(ph('quanto-e'), 'mistake', 'quando é a coxinha', 'quanto é o coxinha'); T(ph('quanto-e'), 'unknown', 'quanto é o suco de laranja', 'quanto é tudo', 'que horas são', 'quanto');
+T(ph('troco'), 'unknown', 'tem troco pra cem', 'tem troco pra cem reais', 'tem troco pra cinquenta centavos', 'não tem troco'); T(ph('troco', 1), 'unknown', 'tem troco pra cinquenta reais');
+T(ph('posso', 1), 'unknown', 'posso provar este camisa', 'posso levar esta camisa'); T(ph('posso'), 'mistake', 'pode provar');
+T(ph('pra-viagem'), 'mistake', 'para ir', 'para viajar'); T(ph('pra-viagem'), 'unknown', 'vou viajar', 'vou comer aqui'); T(ph('de-nada'), 'mistake', 'para nada');
+T(ti(12, 45), 'mistake', 'É quinze pras duas', 'É quinze pro meio-dia', 'É uma e quinze'); T(ti(8, 45), 'unknown', 'É quinze pras nove', 'São faltam quinze pras nove'); T(ti(13, 0), 'mistake', 'É quinze pra uma');
 // not understood: never called wrong
 T(ph('quanto-e'), 'unknown', 'asdf', 'qual o valor da coxinha');
 T(ph('troco', 1), 'unknown', 'tem troco pra cinquenta');
@@ -105,6 +120,18 @@ for (let k = 0; k < 200; k++) {
   const G = g0(); G.day = 3; G.journal = [{ day: 1, items: V.content.items.ITEMS.map(i => i.id), chunks: ['Prazer!', 'De nada'], amounts: ['cem reais'] }];
   const l = P.pick(G, day(1)); ok(l.length === 5, 'an old save fills the review');
   ok(l.filter(k => !['p:troco', 'price:cents'].includes(k)).length >= 2, '2 or more from earlier days');
+}
+{ // a saved question whose phrase, situation or item is gone from the game
+  const gone = [{ key: 'p:gone', q: { kind: 'phrase', id: 'gone', sit: 0 }, tries: 0, help: 0, res: null }, { key: 'p:troco', q: { kind: 'phrase', id: 'troco', sit: 9 }, tries: 1, help: 0, res: null },
+    { key: 'o:gone', q: { kind: 'order', item: 'gone', n: 1 }, tries: 0, help: 0, res: null }, { key: 'x' }, null];
+  const good = { key: 'time', q: { kind: 'time', at: [8, 0] }, tries: 0, help: 0, res: null };
+  const save = list => ({ ...g0(), review: { items: { 'p:gone': { s: 1, due: '2025-01-01', miss: null, last: null }, 'o:gone': { s: 0, due: null, miss: 0 } }, tonight: { day: 1, list }, doneDay: 0 } });
+  let G = save([...gone, good]), t = P.tonight(G, day(1));
+  ok(t && t.list.length === 1 && t.list[0].key === 'time', 'gone questions are left out, the rest are asked');
+  ok(t.list.every(x => K.answer(x.q) && K.check(x.q, 'oi nada')), 'and can be answered');
+  G = save(gone); ok(P.tonight(G, day(1)) === null && G.review.doneDay === 1, 'nothing left: the review is over');
+  ok(P.pick({ ...save([]), day: 3 }, day(1)).every(k => !/gone/.test(k)), 'gone ids are never picked again');
+  for (const r of [undefined, null, 5, {}, { items: null }, { items: {}, tonight: { day: 1 }, doneDay: 0 }]) { G = { ...g0(), review: r }; let e = null; try { P.tonight(G, day(1)); P.finish(G); } catch (x) { e = x; } ok(!e, 'a damaged review does not crash: ' + JSON.stringify(r)); }
 }
 console.log(bad ? `\n${bad} of ${n} failed` : `\nReview OK: ${n} checks`);
 process.exit(bad ? 1 : 0);

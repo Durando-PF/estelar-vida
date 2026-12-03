@@ -1,18 +1,19 @@
 /* The night review: phrases to say from memory (pure data). NOT CHECKED YET BY A NATIVE SPEAKER: see content/REVIEW.md.
    chunks: the journal phrases that count as having met this one; start: true = met from day 1.
    Each situation: en (what to do, never the Portuguese), best (the usual answer), accept, mistakes [what they wrote, why].
-   Accents, capitals, punctuation, "eu", "oi" and "por favor" don't matter. item: {x} in the answers becomes that item.
+   Accents, capitals, punctuation, "eu", "oi" and "por favor" don't matter, and "para" = "pra". Numbers in digits get a hint to write them in words. item: {x} in the answers becomes that item.
    Not here on purpose (the rent scene shows them every night): Posso pagar amanhã, Aqui está, boa noite, obrigado. */
 (window.VIDA = window.VIDA || { content: {} }).content.review = (() => {
   const all = (accept, best, mistakes, ens) => ens.map(en => ({ en, best, accept, mistakes }));
   const price = (en, item) => ({
     en, item, best: 'Quanto é {x}?',
-    accept: ['quanto é {x}', 'quanto custa {x}', 'quanto tá {x}', 'quanto que tá {x}', 'quanto que é {x}', 'quanto fica {x}', 'quanto sai {x}', '{x} é quanto', '{x} tá quanto', '{x} custa quanto', 'quanto {x} custa', 'quanto {x} tá'],
+    accept: ['quanto é {x}', 'quanto custa {x}', 'quanto tá {x}', 'quanto que tá {x}', 'quanto que é {x}', 'quanto fica {x}', 'quanto sai {x}', '{x} é quanto', '{x} tá quanto', '{x} custa quanto', 'quanto {x} custa', 'quanto {x} tá',
+      'quanto é', 'quanto custa', 'quanto tá', 'quanto que é', 'quanto que tá', 'quanto é isso', 'quanto custa isso', 'quanto tá isso'], // pointing at it
     mistakes: [['quanto são {x}', 'One thing: "quanto é".'], ['quando é {x}', '"Quando" means when. "Quanto" means how much.'], ['como custa {x}', '"Quanto" means how much.']]
   });
   const change = (en, w) => ({
     en, best: 'Tem troco?',
-    accept: ['tem troco', 'tem troco pra ' + w, 'tem troco para ' + w, 'você tem troco', 'cê tem troco', 'você tem troco pra ' + w, 'tem como trocar', 'consegue trocar', 'só tenho ' + w + ' tem troco'],
+    accept: [...['tem troco', 'você tem troco', 'cê tem troco'].flatMap(t => [t, `${t} pra ${w}`, `${t} pra ${w} reais`]), 'tem como trocar', 'consegue trocar', `só tenho ${w} tem troco`, `só tenho ${w} reais tem troco`],
     mistakes: [['tem mudança', 'Money back is "troco". "Mudança" is a change or a move.'], ['tem câmbio', '"Câmbio" is foreign money. Money back is "troco".']]
   });
   const tryIt = (en, extra) => ({
@@ -40,11 +41,11 @@
         ['quanto deu', 'quanto ficou', 'quanto deu tudo', 'quanto é tudo', 'quanto é', 'quanto fica', 'deu quanto', 'ficou quanto', 'quanto ficou tudo', 'quanto deu no total'], 'Quanto deu?',
         [['quando deu', '"Quando" means when. "Quanto" means how much.']], ['You have three things at the till. Ask what you owe.', 'You finished eating. Ask what it all came to.']) },
       { id: 'pra-viagem', chunks: ['pra viagem'], situations: all(
-        ['pra viagem', 'é pra viagem', 'para viagem', 'é para viagem', 'pra levar', 'é pra levar', 'vou levar', 'para levar', 'é para levar', 'quero pra viagem', 'quero para viagem', 'quero pra levar'], 'É pra viagem.',
+        ['pra viagem', 'é pra viagem', 'para viagem', 'é para viagem', 'pra levar', 'é pra levar', 'vou levar', 'para levar', 'é para levar', 'quero pra viagem', 'quero para viagem', 'quero pra levar', 'vou levar pra viagem'], 'É pra viagem.',
         [['para ir', 'Not word for word: "pra viagem".'], ['pra ir', 'Not word for word: "pra viagem".'], ['pra viajar', '"Viajar" is to travel. Say "pra viagem".']],
         ['They are putting your food on a plate, but you are leaving. Say so.', 'Eat here, or take it away? You want to take it away.']) },
       { id: 'troco', chunks: ['Tem troco?'], situations: [change('You only have a R$ 50 note. Ask if they have change.', 'cinquenta'), change('You pay for a coffee with R$ 100. Ask about change.', 'cem')] },
-      { id: 'posso', chunks: ['Posso…?', 'Quer provar?'], situations: [tryIt('Dona Keiko has a new pastry. Ask if you can try it.', ['posso provar um', 'posso provar esse', 'posso experimentar um']), tryIt('You see a shirt you like. Ask if you can try it on.', ['posso provar essa camisa', 'posso experimentar essa camisa', 'posso provar essa', 'posso experimentar essa'])] },
+      { id: 'posso', chunks: ['Posso…?', 'Quer provar?'], situations: [tryIt('Dona Keiko has a new pastry. Ask if you can try it.', ['posso provar um', 'posso provar esse', 'posso provar este', 'posso experimentar um']), tryIt('You see a shirt you like. Ask if you can try it on.', ['posso provar essa camisa', 'posso experimentar essa camisa', 'posso provar essa', 'posso experimentar essa', 'posso provar esta camisa', 'posso experimentar esta camisa', 'posso provar esta', 'posso experimentar esta'])] },
       { id: 'que-horas', chunks: ['Que horas são?'], situations: all(
         ['que horas são', 'que hora são', 'que horas é', 'que hora é', 'que horas tem', 'tem horas', 'você tem horas', 'sabe que horas são', 'você sabe que horas são', 'me diz que horas são'], 'Que horas são?',
         [['que tempo é', '"Tempo" is time in general, or the weather.'], ['quantas horas são', 'Say "que horas são".']],

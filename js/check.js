@@ -4,8 +4,8 @@
 (function (root) {
   const V = root.VIDA = root.VIDA || { content: {} };
   const R = () => V.content.review;
-  // "Oi, eu queria duas águas, por favor!" → "queria duas aguas"
-  const norm = s => (' ' + V.num.strip(s).replace(/[^a-z0-9$]+/g, ' ') + ' ').replace(/ por favor(?= )/g, ' ').replace(/ (eu|oi)(?= )/g, ' ').replace(/\s+/g, ' ').trim();
+  // "Oi, eu queria duas águas, por favor!" → "queria duas aguas" ("para" and "pra" are the same)
+  const norm = s => (' ' + V.num.strip(s).replace(/[^a-z0-9$]+/g, ' ') + ' ').replace(/ por favor(?= )/g, ' ').replace(/ (eu|oi)(?= )/g, ' ').replace(/ para(?= )/g, ' pra').replace(/\s+/g, ' ').trim();
   const right = () => ({ kind: 'right' }), unknown = () => ({ kind: 'unknown' }), mistake = why => ({ kind: 'mistake', why });
   const same = (a, b) => norm(a) === norm(b);
   const item = id => V.content.items.ITEMS.find(i => i.id === id);
@@ -21,9 +21,10 @@
   const best = s => s.item ? s.best.replace('{x}', (item(s.item).gender === 'f' ? 'a ' : 'o ') + item(s.item).pt) : s.best;
   const accepts = s => s.accept.flatMap(a => spread(a, s));
   function phrase(s, text) {
+    if (/\d/.test(norm(text))) return { kind: 'digits' };
     for (const [m, why] of s.mistakes) if (spread(m, s).some(x => same(x, text))) return mistake(why);
     const it = s.item && item(s.item);
-    if (it && s.accept.some(a => badXs(it).some(x => same(a.replace('{x}', x), text)))) return mistake(`"${it.pt}" is ${it.gender === 'f' ? 'feminine: "a"' : 'masculine: "o"'}.`);
+    if (it && s.accept.some(a => a.includes('{x}') && badXs(it).some(x => same(a.replace('{x}', x), text)))) return mistake(`"${it.pt}" is ${it.gender === 'f' ? 'feminine: "a"' : 'masculine: "o"'}.`);
     return accepts(s).some(a => same(a, text)) ? right() : unknown();
   }
 
@@ -83,7 +84,7 @@
     if (m === 45) {
       const nx = (h + 1) % 24;
       const to = nx === 12 ? ['pro', 'para o', 'pra'] : nx === 0 || nx === 1 || nx === 13 ? ['pra', 'para a'] : ['pras', 'para as', 'pra'];
-      for (const p of to) out.push(`quinze ${p} ${name(nx)}`, `faltam quinze ${p} ${name(nx)}`, `quinze minutos ${p} ${name(nx)}`);
+      for (const p of to.map(norm)) out.push(`quinze ${p} ${name(nx)}`, `faltam quinze ${p} ${name(nx)}`, `quinze minutos ${p} ${name(nx)}`);
     }
     return out;
   }
@@ -107,9 +108,10 @@
     if (!hits) return unknown();
     const [h, m] = q.at;
     if (!hits.some(([a, b]) => a === h && b === m)) return mistake('That is a different time.');
-    const one = /^(uma|meio dia|meia noite)\b/.test(t);
+    if (verb && t.startsWith('faltam ')) return unknown(); // "são faltam quinze"
+    const one = /^(uma|meio dia|meia noite)\b/.test(t), toOne = /^quinze (minutos )?.+ (uma|meio dia|meia noite)$/.test(t); // "é quinze pra uma"
     if (verb === 'sao' && one) return mistake('One o\'clock, noon and midnight use "é".');
-    if (verb === 'e' && !one) return unknown(); // "é oito horas": a native has to decide
+    if (verb === 'e' && !one && !toOne) return unknown(); // "é oito horas": a native has to decide
     const fits = h < 12 ? ['manha'] : h < 18 ? ['tarde'] : h === 18 ? ['tarde', 'noite'] : ['noite'];
     if (part && !fits.includes(part)) return mistake('The time is right, but not the part of the day.');
     return right();

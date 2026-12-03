@@ -35,3 +35,11 @@ Things a reviewer may want to decide:
 - Slang: is "da hora", "mano", "Ibira" (for Ibirapuera) and "Cê acostuma" natural for a young paulistana, and not dated?
 - The Alfândega scenes (Seu Osvaldo: "Pega uma senha", "comprovante de residência", "carimbo") and the sarau poem lines: natural and funny, not mocking?
 - The map picture (`art/city/city.webp`, not text, but worth a look): does it read as São Paulo to a paulistano? Known nitpick: the yellow taxi (SP taxis are white).
+
+**Night review: answers newly accepted as right (please check each one):**
+- Asking the price of one thing, pointing at it: "Quanto é?", "Quanto custa?", "Quanto tá?", "Quanto que é?", "Quanto que tá?", "Quanto é isso?", "Quanto custa isso?", "Quanto tá isso?"
+- Change: "(Você / Cê) tem troco pra cinquenta?", "(Você / Cê) tem troco pra cinquenta reais?", "Só tenho cinquenta reais, tem troco?" (the same with "cem")
+- Takeaway: "Vou levar pra viagem"
+- Trying a shirt on: "Posso provar / experimentar esta camisa?", "Posso provar / experimentar esta?". Trying a pastry: "Posso provar este?"
+- Time: "É quinze pra uma", "É quinze pro meio-dia", "É quinze pra meia-noite" (with "é" only before uma, meio-dia and meia-noite; "É quinze pras nove" is not decided, so it is neither right nor wrong). "São faltam quinze…" is no longer right.
+- "para" and "pra" count as the same word everywhere, so "para as nove" = "pra as nove"

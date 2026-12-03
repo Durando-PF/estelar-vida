@@ -1,6 +1,6 @@
 /* Estelar Vida: one padaria shift (the core gameplay).
    Shift.start({slot, types, cards, playerG, done}) draws the counter into #screen, serves the customers one at a time,
-   then shows the end-of-shift summary and calls done(result) when the player taps on.
+   then calls finished(result), shows the end-of-shift summary and calls done(result) when the player taps on.
    Every customer: greet → their request (type 1 price / 2 order / 3 total + change) → goodbye.
    One decision on screen at a time; at most one correction, said by the customer; no red X. */
 'use strict';
@@ -286,6 +286,7 @@ const Shift = (() => {
       share, log, hintsUsed: U.hintsUsed, cardUses: S.cardUses,
       words: { items: [...S.words.items], chunks: [...S.words.chunks], amounts: [...S.words.amounts] }
     };
+    if (S.opts.finished) S.opts.finished(result);
     const typeIc = { 1: '🏷️', 2: '🧺', 3: '💵' };
     const boss = Object.assign({}, CFG().boss.look);
     $('#screen').innerHTML = `<div class="summary">

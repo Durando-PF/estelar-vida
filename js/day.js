@@ -56,7 +56,14 @@ const Day = (() => {
     return t;
   }
   const me = () => Object.assign({}, D().PEOPLE.me, { g: SET.playerG });
-  function store() { Save.save(G); hud(); }
+  // saves; a save that doesn't work shows a warning bar until one does
+  function store() {
+    const ok = Save.save(G); hud();
+    let w = $('#savewarn');
+    if (ok) { if (w) w.remove(); }
+    else if (!w) { w = el('div', '', "⚠️ Not saved: this device's storage is full or blocked. Keep this page open, or today is lost."); w.id = 'savewarn'; w.setAttribute('role', 'alert'); $('#top').after(w); }
+    return ok;
+  }
   const word = (kind, v) => { const T = G.today[kind]; if (T && !T.includes(v)) { T.push(v); if (kind === 'chunks') xp(STS().xp.chunk); } };
   // home, map and conversations: translation is free, and their phrases go into today's journal
   function bind() { U.hints = 99; const b = $('#b-hints'); if (b) b.textContent = ''; U.onHud = null; U.onChunk = c => word('chunks', c); }
@@ -97,15 +104,23 @@ const Day = (() => {
   async function storyLines(list) {
     for (const l of list || []) { const p = speaker(l.who), same = U.who && U.who.name === p.name; UI.setWho(p, l.mood || 'happy'); if (!same) UI.enter(); await UI.talk(line(l, {})); }
   }
-  // a chapter's goals are all done: close it, open the next one, then back to the map
-  async function storyBeat() {
-    const ch = chapter(), s = slot();
+  function storyFrame(ch) {
+    const s = slot();
     G.phase = 'story'; store();
     UI.frame({ place: '⭐ ' + ch.pt, backdrop: placePic(G.at, s.id) }); bind();
     setClock(...(G.now || s.time));
+  }
+  // a chapter's goals are all done: close it, open the next one, then back to the map
+  async function storyBeat() {
+    const ch = chapter();
+    storyFrame(ch);
     sfx('done');
     await storyLines(ch.done);
-    G.ch++; store();
+    G.ch++; G.opening = true; store();
+    await openChapter();
+  }
+  // the new chapter's first lines, then the map. G.opening stays on until they have been seen, so closing the page in them doesn't skip them
+  async function openChapter() {
     const next = chapter();
     if (next) {
       await storyLines(next.intro);
@@ -113,6 +128,7 @@ const Day = (() => {
     } else {
       await UI.choices(`⭐ ${esc(SY().END.text)}`, [{ label: 'Back to the map', icon: '🗺️' }]);
     }
+    G.opening = false;
     map();
   }
 
@@ -197,6 +213,7 @@ const Day = (() => {
   /* ---------- the map ---------- */
   let mapAt = null; // where the map was scrolled to, so coming back shows the same part
   function map() {
+    if (G.opening && G.slot < 3) { storyFrame(chapter() || SY().CHAPTERS[G.ch - 1]); return openChapter(); } // the page was closed in a chapter's first lines
     if (chapterDone() && G.slot < 3) return storyBeat();
     G.phase = 'map'; store();
     const s = slot();
@@ -221,6 +238,7 @@ const Day = (() => {
       <div class="mapbar"><b>${esc(s.pt)}</b> · ${esc(s.en)} · ${3 - G.slot} slot${3 - G.slot > 1 ? 's' : ''} left
         ${goalList(goals().slice(0, 3))}
         <span class="hint">${hover ? 'Point at a place to see it, click to go in.' : 'Swipe to see the whole city. Tap a place to see it, tap again to go in.'} Talking and walking are free. 📱 = all goals.</span></div></div>`;
+    loadPlaces(s.id);
     City.start($('#screen').querySelector('.board'), s.id);
     if (DEV) {
       const b = el('button', 'primary wide', '⏩ Skip ahead');
@@ -342,27 +360,32 @@ const Day = (() => {
   }
 
   /* ---------- things that use a slot ---------- */
+  // Energy, pay, learning, the done mark and the slot are saved together when the work is finished.
+  // Closing the page before that costs nothing and gives nothing: the work can be done again from the start.
   function shift() {
-    useEnergy('shift'); G.stats.shifts++; store();
     Shift.start({
       wage: wage(),
       slot: slot().id, types: hasCard('numeros') ? [1, 2, 3] : [1, 2], cards: { numeros: hasCard('numeros') }, playerG: SET.playerG,
       doneLabel: 'Back to the map',
-      done: r => {
+      finished: r => { // the last customer has left: the summary is about to show
+        useEnergy('shift'); G.stats.shifts++;
         G.money = Math.round((G.money + r.earned) * 100) / 100; G.today.earned += r.earned;
         ['items', 'chunks', 'amounts'].forEach(k => (r.words[k] || []).forEach(v => word(k, v)));
         useCard('numeros', (r.cardUses || {}).numeros || 0);
         G.today.did.push('padaria'); xp(STS().xp.shift);
-        advance();
-      }
+        endSlot();
+      },
+      done: goOn
     });
   }
   async function job(jid) {
-    const J = PP().JOBS[jid];
-    G.jobsToday[jid] = true; useEnergy(J.kind); G.stats.jobs++; store();
+    const J = PP().JOBS[jid], met = [];
     UI.frame({ place: D().PLACES.find(p => p.id === J.place).pt + ' · bico', backdrop: placePic(J.place, slot().id) }); bind();
+    U.onChunk = c => met.push(['chunks', c]);
     setClock(...timeNow());
-    const r = await Jobs.run(jid, { slot: slot().id, word });
+    const r = await Jobs.run(jid, { slot: slot().id, word: (k, v) => met.push([k, v]) });
+    G.jobsToday[jid] = true; useEnergy(J.kind); G.stats.jobs++;
+    met.forEach(([k, v]) => word(k, v));
     G.money = Math.round((G.money + r.earned) * 100) / 100; G.today.earned += r.earned;
     if (r.ok) G.hearts[J.who] = Math.min(5, (G.hearts[J.who] || 0) + (J.hearts || 0));
     G.today.did.push(jid); xp(r.ok ? STS().xp.job : Math.round(STS().xp.job / 2));
@@ -375,19 +398,19 @@ const Day = (() => {
     G.energy = Math.min(STS().energyMax, G.energy + STS().nap);
     advance();
   }
-  function advance() {
-    G.slot++; G.talked = {};
-    store();
-    if (G.slot >= 3) night(true); else { showToast(`${slot().pt} · ${slot().en}`); map(); }
-  }
+  // the slot is over, and saved as over
+  function endSlot() { G.slot++; G.talked = {}; G.phase = G.slot >= 3 ? 'night' : 'map'; store(); }
+  function goOn() { if (G.slot >= 3) night(true); else { showToast(`${slot().pt} · ${slot().en}`); map(); } }
+  function advance() { endSlot(); goOn(); }
 
   /* ---------- night: rent ---------- */
   async function night(forced) {
-    G.phase = 'night'; G.at = 'casa'; G.slot = 3; G.today.shown = []; store();
+    G.phase = 'night'; G.at = 'casa'; G.slot = 3; if (!G.today.rent || !G.today.shown) G.today.shown = []; store();
     U.onLine = t => { G.today.shown.push(t); };
     UI.frame({ place: 'Casa · Dia ' + G.day, backdrop: room('noite') }); bind();
     UI.setWho(me(), 'smile');
     const t = setClock(21, 0);
+    if (G.today.rent) return afterRent(); // the page was closed after the rent was settled: never ask twice
     await UI.talk(line(forced ? D().HOME.night : D().HOME.evening, { time: t }, { time: timeEn() }));
     const R = D().RENT, rent = due(), words = N.money(N.toCents(rent));
     UI.setWho(PP().WHO.ivone, 'happy'); UI.enter(); sfx('soft');
@@ -396,7 +419,11 @@ const Day = (() => {
     const c = await UI.choices(`Rent: ${reais(rent)} · you have ${reais(G.money)}`, opts, { note: C.help.rent });
     const r = R.replies[c];
     if (r.chunk) word('chunks', r.chunk);
+    word('amounts', words);
     UI.you(fill(r.pt, { rent: words }));
+    // a polite answer wins her back, so being rude earlier never closes her errand for good
+    if (r.polite && met('ivone') && (G.hearts.ivone || 0) < (R.winBack || 0)) { G.hearts.ivone = R.winBack; showToast(`${PP().WHO.ivone.name} ❤️`); }
+    // what changes is saved at once, before her answer (G.today.rent = settled for today)
     if (r.pay) {
       G.money = Math.round((G.money - rent) * 100) / 100; G.owed = 0; G.today.rent = 'paid'; G.stats.rentPaid++;
       sfx('coin'); store();
@@ -410,18 +437,21 @@ const Day = (() => {
       await UI.talk(line(r.polite ? R.laterOk : R.laterCurt, { fee: N.money(N.toCents(D().lateFee)) }, { fee: reais(D().lateFee) }));
       if (part > 0) { sfx('coin'); await UI.talk(line(R.partial, { paid: N.money(N.toCents(part)) }, { paid: reais(part) })); }
     }
-    word('amounts', words);
-    if (chapterDone()) await nightBeat();
-    journal();
+    afterRent();
   }
-
-  async function nightBeat() {
-    const ch = chapter();
-    sfx('done');
-    await storyLines(ch.done);
-    G.ch++; store();
-    const next = chapter();
-    if (next) { await storyLines(next.intro); showToast(`⭐ New: ${next.pt}`); }
+  // a chapter may end with the rent; then the journal
+  async function afterRent() {
+    if (!G.opening && chapterDone()) {
+      sfx('done');
+      await storyLines(chapter().done);
+      G.ch++; G.opening = true; store();
+    }
+    if (G.opening) {
+      const next = chapter();
+      if (next) { await storyLines(next.intro); showToast(`⭐ New: ${next.pt}`); }
+      G.opening = false;
+    }
+    journal();
   }
 
   /* ---------- journal and sleep ---------- */
@@ -429,7 +459,8 @@ const Day = (() => {
     G.phase = 'journal'; U.onLine = null; store();
     $('#sign').textContent = 'Casa · Dia ' + G.day; $('#hud-shift').innerHTML = '';
     setClock(21, 30, true); // digits only: the header must not give a time answer away
-    await Review.run(G, store);
+    // whatever goes wrong in the review, the journal and sleep always come next
+    try { await Review.run(G, store); } catch (e) { console.error(e); Review.stop(G); store(); }
     $('#sign').textContent = 'Diário · Dia ' + G.day;
     $('#hud-shift').innerHTML = ''; $('#hud-day').hidden = false;
     setClock(21, 30);
@@ -464,10 +495,10 @@ const Day = (() => {
     const t = setClock(...D().SLEEP);
     G.journal.push({ day: G.day, items: G.today.items, chunks: G.today.chunks, amounts: G.today.amounts, earned: G.today.earned, rent: G.today.rent });
     G.day++; G.phase = 'wake'; G.slot = 0; G.talked = {}; G.jobsToday = {}; G.today = Save.blankDay(G.money); G.energy = STS().energyMax;
-    store();
+    const saved = store();
     await UI.talk(line(D().HOME.sleep, { time: t }, { time: timeEn() }));
     sfx('done');
-    const c = await UI.choices('Saved. Sleep well!', [{ label: `Start day ${G.day}`, icon: '☀️' }, { label: 'Back to the title screen', icon: '🏠' }]);
+    const c = await UI.choices(saved ? 'Saved. Sleep well!' : '⚠️ Not saved: storage is full or blocked.', [{ label: `Start day ${G.day}`, icon: '☀️' }, { label: 'Back to the title screen', icon: '🏠' }]);
     if (c) onQuit && onQuit(); else wake();
   }
   return { resume, setClock };

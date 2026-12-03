@@ -9,7 +9,20 @@
   const plus = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
   const rnd = a => a[Math.floor(Math.random() * a.length)];
   const mix = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-  const state = G => G.review || (G.review = { items: {}, tonight: null, doneDay: 0 });
+  function state(G) {
+    const r = G.review;
+    if (!r || typeof r !== 'object' || !r.items || typeof r.items !== 'object') G.review = { items: {}, tonight: null, doneDay: 0 };
+    return G.review;
+  }
+  // can this saved question still be asked? (a phrase or an item may be gone from the game since)
+  function canAsk(x) {
+    const q = x && x.q;
+    if (!q || typeof x.key !== 'string') return false;
+    if (q.kind === 'phrase') { const p = R().PHRASES.find(y => y.id === q.id); return !!p && !!p.situations[q.sit]; }
+    if (q.kind === 'order') return V.content.items.ITEMS.some(i => i.id === q.item) && [1, 2, 3].includes(q.n);
+    if (q.kind === 'price') return Number.isFinite(q.cents);
+    return q.kind === 'time' && Array.isArray(q.at);
+  }
   const typeOf = k => k.startsWith('price') ? 'price' : k === 'time' ? 'time' : k[0]; // 'p' phrase, 'o' order
   const itemOf = k => V.content.items.ITEMS.find(i => i.id === k.slice(2));
   const phraseOf = k => R().PHRASES.find(p => p.id === k.slice(2));
@@ -89,6 +102,7 @@
     const S = state(G);
     if (S.doneDay === G.day) return null;
     if (!S.tonight || S.tonight.day !== G.day) S.tonight = { day: G.day, list: pick(G, now).map(key => ({ key, q: ask(G, key), tries: 0, help: 0, res: null })) };
+    S.tonight.list = (Array.isArray(S.tonight.list) ? S.tonight.list : []).filter(canAsk);
     if (S.tonight.list.length) return S.tonight;
     finish(G); return null;
   }
