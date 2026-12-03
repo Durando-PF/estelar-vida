@@ -9,7 +9,7 @@ applySettings();
 // load the main character's faces ahead of time, so changing face never blinks
 const FACES = Object.values(C.day.PEOPLE.me.moods).map(src => { const i = new Image(); i.src = src; return i; });
 // and the places, so a place is already painted when you walk in
-const SCENES = C.day.PLACES.filter(p => p.pic).map(p => { const i = new Image(); i.src = p.pic; return i; });
+const SCENES = C.day.PLACES.flatMap(p => [p.pic, p.picNight]).filter(Boolean).map(src => { const i = new Image(); i.src = src; return i; });
 
 function settings() {
   const s = $('#settings');

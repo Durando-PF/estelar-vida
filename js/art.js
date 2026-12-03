@@ -63,7 +63,8 @@ function placePic(id, slot) {
   if (id === 'casa') return room(slot);
   const drawn = id === 'praca' ? park(slot) : id === 'escola' ? classroom() : backdrop(slot);
   if (!P.pic) return drawn;
-  return `${drawn}<div class="place-pic ${slot || ''}"><img src="${P.pic}" style="object-position:${P.focus || '50% 50%'}" alt="" aria-hidden="true" draggable="false" onerror="this.parentNode.remove()"></div>`;
+  const night = slot === 'noite' && P.picNight;
+  return `${drawn}<div class="place-pic ${night ? '' : slot || ''}"><img src="${night || P.pic}" style="object-position:${P.focus || '50% 50%'}" alt="" aria-hidden="true" draggable="false" onerror="this.parentNode.remove()"></div>`;
 }
 // the classroom: chalkboard (nothing written on it: the game draws any text), desks
 function classroom() {

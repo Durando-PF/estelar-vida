@@ -90,7 +90,7 @@ The save is in the browser's localStorage (`estelar_vida_save`). "New game" keep
 | `art/city/*.webp` | the pieces on the map: vehicles (side view facing right; `-back`/`-front` for the middle road), walkers (4 steps facing right; `-up`/`-down` have 2), seated and standing people. `s/` has small copies, so they stay sharp on ordinary screens |
 | `art/city/front.webp` | copies of trees, lampposts, the bus shelter and so on, cut from the city picture, so pieces can pass behind them. A new city picture needs new cut-outs (`FRONT` in `js/city.js`) |
 | `js/city.js` | the moving map: lanes, walks, who sits where and when, and the layering (lower on the map = in front). Positions are pixels of the city picture |
-| `art/places/*.webp` | the painted places (AI-generated, supplied by the owner): `pic` and `focus` in `content/day.js`; dimmed in the evening in `css/vida.css`; the drawn backdrop shows if one can't load |
+| `art/places/*.webp` | the painted places (AI-generated, supplied by the owner): `pic`, `picNight` (evening) and `focus` in `content/day.js`; without `picNight`, dimmed in the evening in `css/vida.css`; the drawn backdrop shows if one can't load |
 | `art/room.webp` | the player's room (AI-generated, supplied by the owner); dimmed at night in `css/vida.css` |
 | `art/intro/*.webp` | the intro's ship (copied from Estelar: Português, `art/hub/rocket.webp`) and warp (AI-generated, supplied by the owner) |
 | `js/intro.js` | plays the opening intro: stars, ship, warp, eyes opening, sounds |
