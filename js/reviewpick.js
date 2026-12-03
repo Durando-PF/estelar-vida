@@ -68,8 +68,9 @@
       if (key === 'price:whole') for (let r = 2; r <= 60; r++) pool.push({ kind: 'price', cents: r * 100 });
       else for (let r = 2; r < 30; r++) for (const c of [20, 25, 50, 75, 80, 90]) pool.push({ kind: 'price', cents: r * 100 + c });
       pool = pool.filter(q => !banned.includes(q.cents) && !text.includes(' ' + V.check.norm(V.num.money(q.cents)) + ' '));
-    } else { // the night scene says nine o'clock, so nothing from 8:45 to 9:45
-      for (let h = 7; h <= 20; h++) for (const m of [0, 15, 30, 45]) if (h !== 9 && !(m === 45 && (h === 8 || h === 20))) pool.push({ kind: 'time', at: [h, m] });
+    } else { // the night scene says nine o'clock, so nothing from 8:45 to 9:45. Before the clock card: only whole and half hours
+      const mins = (G.cards || {}).horas ? [0, 15, 30, 45] : [0, 30];
+      for (let h = 7; h <= 20; h++) for (const m of mins) if (h !== 9 && !(m === 45 && (h === 8 || h === 20))) pool.push({ kind: 'time', at: [h, m] });
     }
     const ok = pool.filter(q => JSON.stringify(q) !== last);
     return rnd(ok.length ? ok : pool);

@@ -7,7 +7,7 @@
   const all = (accept, best, mistakes, ens) => ens.map(en => ({ en, best, accept, mistakes }));
   const price = (en, item) => ({
     en, item, best: 'Quanto é {x}?',
-    accept: ['quanto é {x}', 'quanto custa {x}', 'quanto tá {x}', 'quanto que tá {x}', 'quanto que é {x}', 'quanto fica {x}', 'quanto sai {x}', '{x} é quanto', '{x} tá quanto', '{x} custa quanto'],
+    accept: ['quanto é {x}', 'quanto custa {x}', 'quanto tá {x}', 'quanto que tá {x}', 'quanto que é {x}', 'quanto fica {x}', 'quanto sai {x}', '{x} é quanto', '{x} tá quanto', '{x} custa quanto', 'quanto {x} custa', 'quanto {x} tá'],
     mistakes: [['quanto são {x}', 'One thing: "quanto é".'], ['quando é {x}', '"Quando" means when. "Quanto" means how much.'], ['como custa {x}', '"Quanto" means how much.']]
   });
   const change = (en, w) => ({
@@ -40,7 +40,7 @@
         ['quanto deu', 'quanto ficou', 'quanto deu tudo', 'quanto é tudo', 'quanto é', 'quanto fica', 'deu quanto', 'ficou quanto', 'quanto ficou tudo', 'quanto deu no total'], 'Quanto deu?',
         [['quando deu', '"Quando" means when. "Quanto" means how much.']], ['You have three things at the till. Ask what you owe.', 'You finished eating. Ask what it all came to.']) },
       { id: 'pra-viagem', chunks: ['pra viagem'], situations: all(
-        ['pra viagem', 'é pra viagem', 'para viagem', 'é para viagem', 'pra levar', 'é pra levar', 'vou levar', 'para levar', 'é para levar'], 'É pra viagem.',
+        ['pra viagem', 'é pra viagem', 'para viagem', 'é para viagem', 'pra levar', 'é pra levar', 'vou levar', 'para levar', 'é para levar', 'quero pra viagem', 'quero para viagem', 'quero pra levar'], 'É pra viagem.',
         [['para ir', 'Not word for word: "pra viagem".'], ['pra ir', 'Not word for word: "pra viagem".'], ['pra viajar', '"Viajar" is to travel. Say "pra viagem".']],
         ['They are putting your food on a plate, but you are leaving. Say so.', 'Eat here, or take it away? You want to take it away.']) },
       { id: 'troco', chunks: ['Tem troco?'], situations: [change('You only have a R$ 50 note. Ask if they have change.', 'cinquenta'), change('You pay for a coffee with R$ 100. Ask about change.', 'cem')] },
@@ -50,14 +50,15 @@
         [['que tempo é', '"Tempo" is time in general, or the weather.'], ['quantas horas são', 'Say "que horas são".']],
         ['Your phone is dead. Ask the time.', 'You may be late for class. Ask a stranger the time.']) },
       { id: 'nome', chunks: ['Qual é o seu nome?'], situations: all(
-        ['qual é o seu nome', 'qual é seu nome', 'qual o seu nome', 'qual seu nome', 'qual é o teu nome', 'qual teu nome', 'como você se chama', 'como cê chama', 'como você chama', 'como é seu nome', 'como é o seu nome', 'seu nome'], 'Qual é o seu nome?',
+        ['qual é o seu nome', 'qual é seu nome', 'qual o seu nome', 'qual seu nome', 'qual é o teu nome', 'qual teu nome', 'como você se chama', 'como cê chama', 'como você chama', 'como é seu nome', 'como é o seu nome', 'seu nome', 'como se chama', 'qual o nome', 'qual é o nome'], 'Qual é o seu nome?',
         [['o que é seu nome', 'Use "qual" to ask a name.'], ['que é seu nome', 'Use "qual" to ask a name.']],
         ['You meet a new neighbour. Ask their name.', 'You are writing a name on a cup. Ask the customer.']) },
       { id: 'de-onde', chunks: ['De onde você é?'], situations: all(
         ['de onde você é', 'de onde cê é', 'você é de onde', 'cê é de onde', 'da onde você é', 'de que cidade você é', 'você vem de onde'], 'De onde você é?',
         [['onde você é', 'Add "de": from where.'], ['de onde você está', 'Use "é" for where you come from.']],
         ['You hear an accent. Ask where the person is from.', 'A new student sits by you. Ask where they come from.']) },
-      { id: 'prazer', chunks: ['Prazer!'], situations: all(
+      { id: 'prazer', chunks: ['Prazer!'], tail: '(sou( [oa])?|me chamo|meu nome e) .+', // a name after it is fine
+         situations: all(
         ['prazer', 'muito prazer', 'prazer em conhecer', 'prazer em te conhecer', 'prazer em conhecer você', 'prazer te conhecer', 'é um prazer'], 'Prazer!',
         [['bom conhecer você', 'Not word for word: "prazer".']],
         ['Someone just told you their name. Say nice to meet you.', 'A friend introduces you to someone. Be friendly.']) },
@@ -75,6 +76,10 @@
     ],
     // ways to start an order; the food alone is fine too, so this tests the food, number and gender, not "me vê"
     ORDER_STARTS: ['pode me ver', 'você pode me ver', 'me vê', 'me dá', 'me traz', 'queria', 'quero', 'vou querer', 'gostaria de', 'você me vê'],
+    // polite words around an answer, ignored (as are the names of people in the game, with or without seu / dona)
+    POLITE_STARTS: ['com licença', 'licença', 'desculpa', 'desculpe', 'por gentileza', 'moço', 'moça', 'opa', 'olá', 'amigo', 'amiga', 'bom dia', 'boa tarde', 'boa noite', 'então', 'ah', 'e aí', 'tudo bem'],
+    POLITE_ENDS: ['obrigado', 'obrigada', 'valeu', 'por gentileza', 'moço', 'moça', 'amigo', 'amiga', 'viu', 'tá', 'senhor', 'senhora', 'tudo bem', 'tudo bom'],
+    NAMES: ['Zé', 'Ivone', 'Antônio', 'Jú', 'Lucas', 'Helena', 'Wilson', 'Keiko', 'Duda', 'Osvaldo'],
     ORDER_ENDS: ['pra viagem', 'para viagem', 'é pra viagem']
   };
 })();

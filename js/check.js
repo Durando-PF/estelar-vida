@@ -58,6 +58,9 @@
     const t = norm(text);
     if (/\d/.test(t)) return { kind: 'digits' };
     if (/\b(?!um\b)[a-z]+ real\b/.test(t)) return unknown(); // "dois real": a native has to decide
+    // "vinte cinco": only the "e" is missing
+    const joined = t.replace(/\b(vinte|trinta|quarenta|cinquenta|sessenta|setenta|oitenta|noventa) (?=(um|uma|dois|duas|tres|quatro|cinco|seis|sete|oito|nove)\b)/g, '$1 e ');
+    if (joined !== t && V.num.parse(joined) === q.cents) return mistake('Add "e": "' + joined + '".');
     const v = V.num.parse(text);
     return v == null ? unknown() : v === q.cents ? right() : mistake(`That is ${V.num.digits(v)}.`);
   }
@@ -69,6 +72,7 @@
     const K = V.content.day.clock, out = [];
     const name = x => x === 12 ? 'meio dia' : x === 0 ? 'meia noite' : norm(K.HOURS[x % 12 || 12]);
     const hs = [name(h)];
+    if (h === 12) hs.push('doze', 'doze horas');
     if (h > 12) hs.push(norm(V.num.intWords(h, true)));
     for (const H of hs) for (const b of h === 12 || h === 0 ? [H] : [H, H + ' hora', H + ' horas']) {
       if (m === 0) { out.push(b, b + ' em ponto'); continue; }
@@ -115,9 +119,27 @@
   /* ---------- one door for all four ---------- */
   // q: {kind:'phrase', id, sit} | {kind:'order', item, n} | {kind:'price', cents} | {kind:'time', at:[h,m]}
   const sitOf = q => R().PHRASES.find(p => p.id === q.id).situations[q.sit];
+  // the answer with polite words and names taken off: first only the end ("boa tarde, Dona Keiko" → "boa tarde"), then the start too
+  function plain(text) {
+    const C = R(), name = `(?:(?:seu|dona|professora) )?(?:${C.NAMES.map(norm).join('|')})`;
+    const starts = new RegExp(`^(?:${longest(C.POLITE_STARTS).join('|')}|${name}) (?=.)`), ends = new RegExp(` (?:${name}|${longest(C.POLITE_ENDS).join('|')})$`);
+    const all = (t, re) => { let was; do { was = t; t = t.replace(re, ''); } while (t !== was); return t; };
+    const end = all(norm(text), ends);
+    return [end, all(end, starts)];
+  }
+  function once(q, text) {
+    if (q.kind !== 'phrase') return { order, price, time }[q.kind](q, text);
+    const r = phrase(sitOf(q), text), tail = R().PHRASES.find(p => p.id === q.id).tail;
+    if (r.kind !== 'unknown' || !tail) return r;
+    const m = norm(text).match(new RegExp('^(.+?) ' + tail + '$'));
+    return m ? phrase(sitOf(q), m[1]) : r;
+  }
   function check(q, text) {
     if (!norm(text)) return { kind: 'empty' };
-    return q.kind === 'phrase' ? phrase(sitOf(q), text) : { order, price, time }[q.kind](q, text);
+    const r = once(q, text);
+    if (r.kind !== 'unknown') return r;
+    for (const p of plain(text)) if (p && p !== norm(text)) { const x = once(q, p); if (x.kind !== 'unknown') return x; }
+    return r;
   }
   const answer = q => q.kind === 'phrase' ? best(sitOf(q)) : { order: orderBest, price: priceBest, time: timeBest }[q.kind](q);
   V.check = { norm, check, answer, sitOf, accepts, forms };

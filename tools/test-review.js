@@ -30,6 +30,16 @@ T(ti(13, 0), 'right', 'é uma hora', 'uma da tarde', 'treze horas');
 T(ti(12, 45), 'right', 'quinze pra uma');
 T(ti(11, 45), 'right', 'quinze pro meio-dia');
 T(ti(20, 0), 'right', 'oito da noite', 'são vinte horas');
+// polite words and names
+T(ph('que-horas'), 'right', 'com licença, que horas são?', 'Desculpa, que horas são?', 'moço, que horas são?', 'Boa tarde, que horas são, seu Zé?');
+T(ph('bom-dia', 1), 'right', 'boa tarde, Dona Keiko'); T(ph('bom-dia'), 'right', 'bom dia, seu Zé');
+T(ph('ate-amanha'), 'right', 'até amanhã, seu Zé'); T(ph('prazer'), 'right', 'prazer, eu sou o Alex', 'muito prazer, meu nome é Ana');
+T(or('agua', 2), 'right', 'me vê duas águas, obrigado', 'bom dia, me vê duas águas'); T(ph('nome'), 'right', 'como se chama?', 'qual o nome?', 'Qual é o seu nome, moça?');
+T(ph('pra-viagem'), 'right', 'quero pra viagem'); T(ph('quanto-e'), 'right', 'quanto a coxinha custa?');
+T(ti(12, 30), 'right', 'doze e meia', 'doze e trinta', 'são doze e meia'); T(ti(12, 0), 'right', 'doze horas', 'são doze horas');
+T(ph('bom-dia', 1), 'mistake', 'bom dia, Dona Keiko'); T(or('agua', 2), 'mistake', 'dois águas, obrigado'); T(pr(2500), 'mistake', 'vinte cinco reais');
+ok(K.check(pr(2500), 'vinte cinco').why.startsWith('Add "e"'), 'says the "e" is missing');
+T(pr(2550), 'right', 'vinte e cinco e cinquenta'); T(ph('prazer'), 'unknown', 'eu sou o Alex');
 // known mistakes
 T(ph('quanto-e'), 'mistake', 'quando é a coxinha', 'quanto é o coxinha');
 T(ph('de-onde'), 'mistake', 'onde você é');
@@ -89,6 +99,7 @@ for (let k = 0; k < 200; k++) {
   go('unknown', 5); ok(it().s === 2, 'not understood keeps the gap');
   go('second', 5); ok(it().s === 2, 'a second try keeps the gap');
   go('helped', 5); ok(it().s === 1, 'help lowers it');
+  for (let k = 0; k < 100; k++) ok([0, 30].includes(P.ask(g0(), 'time').at[1]), 'whole and half hours before the clock card');
 }
 {
   const G = g0(); G.day = 3; G.journal = [{ day: 1, items: V.content.items.ITEMS.map(i => i.id), chunks: ['Prazer!', 'De nada'], amounts: ['cem reais'] }];
