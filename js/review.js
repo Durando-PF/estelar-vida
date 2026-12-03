@@ -4,11 +4,11 @@
 'use strict';
 const Review = (() => {
   const P = VIDA.reviewPick, K = VIDA.check;
-  const KEY = 'estelar_vida_unknown', MAX = 50;
+  const KEY = DEV ? 'estelar_vida_dev_unknown' : 'estelar_vida_unknown', MAX = 50;
   // answers the game didn't understand, kept on this device only (Settings can copy or clear them)
   const unknown = {
     list() { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) { return []; } },
-    add(x) { if (DEV) return; try { localStorage.setItem(KEY, JSON.stringify([...unknown.list(), x].slice(-MAX))); } catch (e) { } },
+    add(x) { try { localStorage.setItem(KEY, JSON.stringify([...unknown.list(), x].slice(-MAX))); } catch (e) { } },
     clear() { try { localStorage.removeItem(KEY); } catch (e) { } },
     text() { return unknown.list().map(x => `${x.cue} → ${x.said}`).join('\n'); }
   };
@@ -25,7 +25,7 @@ const Review = (() => {
 
   // runs the review, then resolves. store: saves the game
   async function run(G, store) {
-    const T = P.tonight(G, new Date());
+    const T = P.tonight(G, today());
     store();
     if (!T) return;
     for (let i = 0; i < T.list.length; i++) {
@@ -48,7 +48,7 @@ const Review = (() => {
       </div></div>`;
       const out = $('#rv-out'), box = $('#rv-in');
       const note = html => { out.innerHTML = `<div class="rv-note">${html}</div>`; };
-      const end = result => { x.res = result; P.mark(G, x.key, q, result, new Date()); store(); };
+      const end = result => { x.res = result; P.mark(G, x.key, q, result, today()); store(); };
       const next = v => { hush(); sfx('tap'); res(v); };
       const showHelp = () => { note(x.help > 1 ? `💡 ${bold}` : `💡 ${esc(best.split(' ')[0])}${best.includes(' ') ? ' …' : ''}`); if (x.help > 1) $('#rv-help').hidden = true; };
       // the answer is in: show the usual way and go on (retype: practice only, never needed)

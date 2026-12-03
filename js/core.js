@@ -3,6 +3,15 @@
 'use strict';
 const VIDA = window.VIDA;
 const C = VIDA.content;
+// development mode (add ?dev to the address): its own save, a skip button on the map, and pretend dates. The real game's save is never read or changed
+const DEV = new URLSearchParams(location.search).has('dev');
+// today's real date, for everything that waits real days. Development mode can move it forward; without ?dev it is always the true date
+const DevDays = {
+  KEY: 'estelar_vida_dev_days',
+  get() { try { return DEV ? Math.max(0, parseInt(localStorage.getItem(this.KEY), 10) || 0) : 0; } catch (e) { return 0; } },
+  set(n) { if (DEV) try { localStorage.setItem(this.KEY, String(n)); } catch (e) { } }
+};
+function today() { const d = new Date(); d.setDate(d.getDate() + DevDays.get()); return d; }
 const $ = (s, el) => (el || document).querySelector(s);
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };

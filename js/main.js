@@ -68,9 +68,16 @@ function title() {
   if (g) $('#cont').onclick = () => { Day.resume(g, title); };
   $('#quick').onclick = () => { quickShift(); };
 }
-// development mode (add ?dev to the address): a skip button on the map, and nothing is saved, so the real game is safe
-const DEV = new URLSearchParams(location.search).has('dev');
-if (DEV) { Save.save = () => { }; Save.clear = () => { }; }
+// development mode: a bar to skip real days (only the date: the game day, money and story don't move)
+if (DEV) {
+  const bar = el('div', 'devbar'); $('#top').after(bar);
+  const draw = () => {
+    const n = DevDays.get();
+    bar.innerHTML = `<b>DEV</b><span>${today().toDateString()}${n ? ` (+${n})` : ''}</span><button data-n="1">+1 day</button><button data-n="7">+7</button><button data-n="0"${n ? '' : ' disabled'}>Reset</button>`;
+    bar.querySelectorAll('button').forEach(b => b.onclick = () => { const k = +b.dataset.n; DevDays.set(k ? DevDays.get() + k : 0); draw(); });
+  };
+  draw();
+}
 function quickShift() {
   Shift.start({ slot: SET.slot, types: [1, 2, 3], cards: { numeros: true }, playerG: SET.playerG, doneLabel: 'Back to the title screen', done: () => title() });
 }

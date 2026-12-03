@@ -4,7 +4,7 @@
    A save with an unknown version is never thrown away: it is copied to a backup key first. */
 'use strict';
 const Save = (() => {
-  const KEY = 'estelar_vida_save', VERSION = 3;
+  const KEY = DEV ? 'estelar_vida_dev_save' : 'estelar_vida_save', VERSION = 3;
   const blankDay = money => ({ items: [], chunks: [], amounts: [], did: [], earned: 0, startMoney: money, rent: null });
   function fresh() {
     return {
