@@ -70,7 +70,10 @@ Which customer type was most fun, which a chore? Was anything confusing, too slo
 
 Tuning lives in the content files: rent, starting money and the map in `content/day.js`; people, talks and side jobs in `content/people.js`; wage, tips and speed in `content/shift.js`.
 
-The save is in the browser's localStorage (`estelar_vida_save`). "New game" keeps the old save as a backup key.
+The save is in the browser's localStorage (`estelar_vida_save`). "New game" first keeps a dated copy of the old save;
+⚙ Settings → Older saves → Restore brings one back (it asks first, and copies the game you have now). The newest 8 copies and the one that got furthest are kept.
+A save that can't be read is never replaced before it is copied. If storage is full or blocked, the game says so.
+A shift or side job is saved when it is finished: closing the page in the middle costs nothing, and you start it again.
 
 ## Files
 
@@ -105,18 +108,20 @@ The save is in the browser's localStorage (`estelar_vida_save`). "New game" keep
 | `js/talk.js` | a conversation with someone in the bairro: lines, replies, practice, cards, job offers |
 | `js/jobs.js` | the side jobs: Dona Ivone's shopping, Jú's flyers |
 | `js/day.js` | the day: wake, the map, places, three slots, rent, journal, sleep |
-| `js/save.js` | the versioned save (unknown versions are backed up, never deleted) |
+| `js/save.js` | the versioned save, its dated copies and Restore (unknown versions are copied, never deleted) |
 | `js/main.js` | title screen and settings |
 | `css/vida.css` | styles, phone-first |
 | `tools/validate.js` | content validator |
+| `tools/test-save.js` | tests saving, copies, old saves, full storage, and closing the page at any moment |
 
 ## Check the content
 
 ```
 node tools/validate.js
+node tools/test-save.js
 ```
 
-It loads the content like the browser does and checks ids, translations, template slots, genders, prices,
+The validator loads the content like the browser does and checks ids, translations, template slots, genders, prices,
 that every amount from R$ 0,05 to R$ 9.999 reads back from its own words, that the drawer can make any change,
 that every reply's required card exists, that the clock has words for every time, that every journal phrase
 has an English gloss, that places, people, talks and side jobs fit together (every card is taught by someone,

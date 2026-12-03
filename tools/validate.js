@@ -271,11 +271,22 @@ const PE = C.people || {};
     const maxHearts = steps => (steps || []).reduce((n, st) => n + (st.hearts || 0) + (st.replies ? Math.max(0, ...st.replies.map(r => (r.hearts || 0) + maxHearts(r.then))) : 0), 0);
     const list = PE.TALKS[pid] || [];
     const gives = t => t.repeat && maxHearts(t.steps) > 0 ? 5 : maxHearts(t.steps);
-    const jobHearts = Object.values(PE.JOBS || {}).filter(J => J.who === pid).reduce((n, J) => n + (J.hearts || 0), 0);
+    const has = (steps, test) => (steps || []).some(st => test(st) || (st.replies || []).some(r => has(r.then, test)));
+    const needOf = t => (t.need || {}).hearts || 0;
+    const offers = (o, jid) => has(o.steps, st => st.job === jid);
+    // the person's jobs that can be had before t opens: offered by someone else, or by a talk that needs fewer hearts (never by t itself)
+    const jobsBefore = t => Object.keys(PE.JOBS || {}).filter(j => PE.JOBS[j].who === pid && PE.JOBS[j].hearts > 0
+      && Object.keys(PE.TALKS).some(p => PE.TALKS[p].some(o => o !== t && offers(o, j) && (p !== pid || needOf(o) < (needOf(t) || 1)))));
+    const winBack = pid === 'ivone' ? (D.RENT.winBack || 0) : 0; // the rent: a polite answer brings her back
     list.forEach((t, i) => {
       const w = `people.TALKS.${pid}[${i}] ${t.id}`;
-      const reachable = jobHearts + list.filter(o => o !== t && !(o.need && o.need.hearts >= ((t.need || {}).hearts || 0) && (o.need.hearts || 0) > 0)).reduce((n, o) => n + gives(o), 0);
-      if (t.need && t.need.hearts > reachable) err(w, `needs ${t.need.hearts} hearts but other talks and jobs give at most ${reachable}`);
+      const before = list.filter(o => o !== t && !(needOf(o) >= needOf(t) && needOf(o) > 0));
+      const jobs = jobsBefore(t);
+      const reachable = (jobs.length ? 5 : 0) + winBack + before.reduce((n, o) => n + gives(o), 0);
+      if (needOf(t) > reachable) err(w, `needs ${needOf(t)} hearts but other talks and jobs give at most ${reachable}`);
+      // a talk that offers a job or moves the story must stay reachable after every rude answer: only what can be done again counts
+      const again = Math.max(winBack, jobs.length || before.some(o => o.repeat && gives(o) === 5) ? 5 : 0);
+      if (needOf(t) > again && has(t.steps, st => st.job || st.flag)) err(w, `needs ${needOf(t)} hearts, but after rude answers only ${again} can be won back`);
       if (t.need) needs.push([w, t.need]);
       if (!t.id || talkIds.has(t.id)) err(w, 'missing or duplicate id (ids are saved: never reuse one)'); talkIds.add(t.id);
       if (t.need && t.need.card && !cardIdsAll.has(t.need.card)) err(w, `needs unknown card ${t.need.card}`);

@@ -74,6 +74,7 @@
       { id: 'r-later', pt: 'Desculpa, Dona Ivone… Posso pagar amanhã?', en: 'Sorry, Dona Ivone… Can I pay tomorrow?', later: true, polite: 2, chunk: 'Posso pagar amanhã?' },
       { id: 'r-curt', pt: 'Agora não dá.', en: "Can't right now.", later: true, polite: 0 }
     ],
+    winBack: 1, // a polite answer (paying or asking to pay tomorrow) brings her back up to this many hearts
     paid: { pt: 'Certinho! {obrigado}, viu? Dorme bem.', en: 'All correct! Thank you. Sleep well.' },
     laterOk: { pt: 'Tá bom, mas amanhã sem falta, viu? Vou pôr uma multinha de {fee}.', en: "OK, but tomorrow without fail, alright? I'll add a small fee of {fee}." },
     laterCurt: { pt: 'Hmm… amanhã a gente conversa. Com multa de {fee}.', en: "Hmm… we'll talk tomorrow. With a fee of {fee}." },
