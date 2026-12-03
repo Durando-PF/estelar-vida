@@ -93,6 +93,6 @@ function park(slot) {
   </svg>`;
 }
 // the São Paulo map: an empty city picture; js/city.js adds the people, vehicles and front objects into .city
-function mapArt() {
-  return `<img class="map-img" src="art/city/city.webp" alt="" draggable="false"><div class="city" aria-hidden="true"></div>`;
+function mapArt(slot) {
+  return `<img class="map-img" src="art/city/city-${slot}.webp" onerror="this.onerror=null;this.src='art/city/city.webp'" alt="" draggable="false"><div class="city" aria-hidden="true"></div>`;
 }

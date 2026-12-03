@@ -1,5 +1,5 @@
 /* Estelar Vida: the moving city map.
-   art/city/city.webp is an EMPTY city (1536×1024, no people or vehicles). Everything else is a separate piece placed on it here.
+   art/city/city-manha, -tarde and -noite.webp are one EMPTY city in three lights (1536×1024, no people or vehicles). Everything else is a separate piece placed on it here.
    All positions are pixels of that picture; y is where a piece touches the ground. Lower on the map = drawn in front (z-index = y),
    so FRONT (copies of trees, lampposts, the shelter…, cut from the picture) hides whatever passes behind it.
    Settings → Moving traffic stops everything. It ignores the device's reduced-motion setting on purpose (the owner's choice). */
@@ -76,7 +76,7 @@ const City = (() => {
 
   // art/city/s/ has small copies, sharper when the map shows pieces at about their own size or less
   let small = true;
-  const art = n => `art/city/${small ? 's/' : ''}${n}.webp`;
+  const art = n => `art/city/${small ? 's/' : ''}${rush ? 'noite/' : ''}${n}.webp`; // noite/: the same pieces, darker
   let box, acts, vehicles, turner, last, rush = false, clock = 0;
 
   function el(cls, html = '') { const d = document.createElement('div'); d.className = 'act ' + cls; d.innerHTML = html; box.append(d); return d; }
@@ -94,6 +94,7 @@ const City = (() => {
   function car(n, lane, x) {
     const c = CARS[n], s = c.s * (lane.small ? .86 : 1), w = c.w * s, h = c.h * s;
     const d = el('car', `<i style="left:${-w / 2}px;top:${-h}px;width:${w}px;height:${h}px"><img src="${art(n)}" alt="" draggable="false">${wheelHtml(n, c, s)}</i>`);
+    d.classList.add('lit'); d.style.setProperty('--w', w + 'px'); d.style.setProperty('--h', h + 'px'); // its lights, in the evening
     const v = { n, lane, x, len: w, r: ((c.wheels || c.spokes)[0][2] + 16) * s, d, wheels: [...d.querySelectorAll('.wh')], spin: 0, speed: lane.v, wait: 0, off: Math.random() };
     vehicles.push(v); return v;
   }

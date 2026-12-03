@@ -212,7 +212,7 @@ const Day = (() => {
         <span class="pin-ic">${p.icon}</span>${f.news ? '<b class="dot"></b>' : ''}<span class="faces">${faces(f.who)}</span><kbd>${i + 1}</kbd></button>`;
     }).join('');
     $('#screen').innerHTML = `<div class="mapscreen">
-      <div class="map ${s.id}"><div class="board">${mapArt()}<div class="spot"></div>${pins}<div class="cardlayer"></div></div></div>
+      <div class="map ${s.id}"><div class="board">${mapArt(s.id)}<div class="spot"></div>${pins}<div class="cardlayer"></div></div></div>
       <div class="mapbar"><b>${esc(s.pt)}</b> · ${esc(s.en)} · ${3 - G.slot} slot${3 - G.slot > 1 ? 's' : ''} left
         ${goalList(goals().slice(0, 3))}
         <span class="hint">${hover ? 'Point at a place to see it, click to go in.' : 'Swipe to see the whole city. Tap a place to see it, tap again to go in.'} Talking and walking are free. 📱 = all goals.</span></div></div>`;
