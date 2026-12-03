@@ -179,9 +179,14 @@ const Day = (() => {
     G.phase = 'wake'; G.at = 'casa'; store();
     UI.frame({ place: 'Casa · Dia ' + G.day, backdrop: room('manha') }); bind();
     UI.setWho(me(), 'asleep');
-    const t = setClock(...D().WAKE);
-    sfx('bell');
-    await UI.talk(line(D().HOME.alarm, { time: t }, { time: timeEn() }));
+    setClock(...D().WAKE);
+    // the alarm rings (a sound, nobody says it) until it is turned off, or for 20 seconds
+    let rings = 0;
+    const ring = setInterval(() => { if (++rings > 19 || !$('#panel .choice')) clearInterval(ring); else sfx('alarm'); }, 1000);
+    sfx('alarm');
+    const A = D().HOME.alarm;
+    await UI.choices('⏰ ' + VIDA.clockDigits(...D().WAKE), [{ label: A.pt, sub: A.en, icon: '⏰' }], false);
+    clearInterval(ring);
     if (!G.intro) { await storyLines((chapter() || {}).intro); G.intro = true; store(); UI.setWho(me(), 'happy'); }
     UI.setMood('happy');
     UI.speak(line(D().HOME.wake, {}));

@@ -57,7 +57,7 @@
   },
 
   HOME: {
-    alarm: { pt: 'Trrrim! {time}!', en: "Brrring! It's {time}!" },
+    alarm: { pt: 'Desligar o alarme', en: 'Turn off the alarm' }, // the button; the alarm itself is only a sound
     wake: { pt: 'Hora de levantar. O que eu faço hoje?', en: 'Time to get up. What do I do today?', chunk: 'Hora de levantar' },
     plan: { pt: '{time}. Aonde eu vou agora?', en: "It's {time}. Where do I go now?", chunk: 'Aonde eu vou?' },
     nap: { pt: 'Um cochilo rapidinho…', en: 'A quick nap…' },
