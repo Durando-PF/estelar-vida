@@ -221,6 +221,7 @@ const Day = (() => {
       <div class="mapbar"><b>${esc(s.pt)}</b> · ${esc(s.en)} · ${3 - G.slot} slot${3 - G.slot > 1 ? 's' : ''} left
         ${goalList(goals().slice(0, 3))}
         <span class="hint">${hover ? 'Point at a place to see it, click to go in.' : 'Swipe to see the whole city. Tap a place to see it, tap again to go in.'} Talking and walking are free. 📱 = all goals.</span></div></div>`;
+    loadPlaces(s.id);
     City.start($('#screen').querySelector('.board'), s.id);
     if (DEV) {
       const b = el('button', 'primary wide', '⏩ Skip ahead');

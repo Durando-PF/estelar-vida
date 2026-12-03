@@ -8,8 +8,9 @@ applySettings();
 
 // load the main character's faces ahead of time, so changing face never blinks
 const FACES = Object.values(C.day.PEOPLE.me.moods).map(src => { const i = new Image(); i.src = src; return i; });
-// and the places, so a place is already painted when you walk in
-const SCENES = C.day.PLACES.flatMap(p => p.pics ? [...Object.values(p.pics), ...(Object.keys(p.pics).length < 3 ? [p.pic] : [])] : [p.pic]).filter(Boolean).map(src => { const i = new Image(); i.src = src; return i; });
+// the places for this time of day are loaded when the map opens, so a place is already painted when you walk in (and your morning room, for waking up)
+const SCENES = {};
+const loadPlaces = slot => [...C.day.PLACES.map(p => (p.pics && p.pics[slot]) || p.pic), C.day.PLACES.find(p => p.id === 'casa').pics.manha].forEach(src => { if (src && !SCENES[src]) { SCENES[src] = new Image(); SCENES[src].src = src; } });
 
 function settings() {
   const s = $('#settings');
