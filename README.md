@@ -29,7 +29,7 @@ Tap **Start day 1** (or **Continue**). One day takes about 15–20 minutes:
    level (XP from right answers, new phrases, cards and work), and 🧾 the crossing fee (pay any amount at the Alfândega, never required).
 1. **Casa, 6:30.** The alarm rings; the clock in the header is always in Portuguese ("São seis e meia"). Tap it to hear it.
 2. **The map of São Paulo**: one empty city picture (`art/city/city.webp`) with a building for each place and moving people and vehicles on top; not geographic, so each name tag says
-   the district on hover and on the place screen. Cars, a bus, motoboys and a cyclist use the streets and people walk and sit around (⚙ Moving traffic stops everything); the evening tints it to dusk. Your room and the padaria are in
+   the district on hover and on the place screen. Cars, a bus, motoboys and a cyclist use the streets and people walk and sit around (⚙ Moving traffic stops everything): few cars in the morning, more in the afternoon, a rush hour in the evening (`manha` and `noite` in `LANES`, `js/city.js`); the evening tints it to dusk. Your room and the padaria are in
    **Bela Vista**; the language school is on **Avenida Paulista**; Seu Antônio and Jú are in **Ibirapuera** park; Seu Wilson sells
    mortadella sandwiches at the **Mercadão** (Centro); Dona Keiko has a gyoza stall at the **Liberdade** street market (afternoon and
    evening); Duda paints at the **Beco do Batman** (Vila Madalena). Each place is a small round marker (dots = who is there, orange dot = something new). Point at it (desktop) or tap it once
@@ -90,7 +90,8 @@ The save is in the browser's localStorage (`estelar_vida_save`). "New game" keep
 | `art/city/*.webp` | the pieces on the map: vehicles (side view facing right; `-back`/`-front` for the middle road), walkers (4 steps facing right; `-up`/`-down` have 2), seated and standing people. `s/` has small copies, so they stay sharp on ordinary screens |
 | `art/city/front.webp` | copies of trees, lampposts, the bus shelter and so on, cut from the city picture, so pieces can pass behind them. A new city picture needs new cut-outs (`FRONT` in `js/city.js`) |
 | `js/city.js` | the moving map: lanes, walks, who sits where and when, and the layering (lower on the map = in front). Positions are pixels of the city picture |
-| `js/cityaudio.js` | the city sounds on the map, made in code (no sound files); off in Settings → City sounds on the map |
+| `js/cityaudio.js` | the city sounds on the map, different by time of day, made in code (no sound files); off in Settings → City sounds on the map |
+| `?dev` in the address | development mode: a "Skip ahead" button on the map goes to the next time of day; nothing is saved |
 | `art/places/*.webp` | the painted places (AI-generated, supplied by the owner): `pic`, `picNight` (evening) and `focus` in `content/day.js`; without `picNight`, dimmed in the evening in `css/vida.css`; the drawn backdrop shows if one can't load |
 | `art/room.webp` | the player's room (AI-generated, supplied by the owner); dimmed at night in `css/vida.css` |
 | `art/intro/*.webp` | the intro's ship (copied from Estelar: Português, `art/hub/rocket.webp`) and warp (AI-generated, supplied by the owner) |

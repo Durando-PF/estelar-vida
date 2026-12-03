@@ -63,6 +63,9 @@ function title() {
   if (g) $('#cont').onclick = () => { Day.resume(g, title); };
   $('#quick').onclick = () => { quickShift(); };
 }
+// development mode (add ?dev to the address): a skip button on the map, and nothing is saved, so the real game is safe
+const DEV = new URLSearchParams(location.search).has('dev');
+if (DEV) { Save.save = () => { }; Save.clear = () => { }; }
 function quickShift() {
   Shift.start({ slot: SET.slot, types: [1, 2, 3], cards: { numeros: true }, playerG: SET.playerG, doneLabel: 'Back to the title screen', done: () => title() });
 }

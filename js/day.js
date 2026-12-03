@@ -217,6 +217,11 @@ const Day = (() => {
         ${goalList(goals().slice(0, 3))}
         <span class="hint">${hover ? 'Point at a place to see it, click to go in.' : 'Swipe to see the whole city. Tap a place to see it, tap again to go in.'} Talking and walking are free. 📱 = all goals.</span></div></div>`;
     City.start($('#screen').querySelector('.board'), s.id);
+    if (DEV) {
+      const b = el('button', 'primary wide', '⏩ Skip ahead');
+      b.id = 'dev-skip'; $('#screen').querySelector('.mapbar').prepend(b);
+      b.onclick = () => { G.talked = {}; if (++G.slot > 2) { G.slot = 0; G.day++; } G.now = null; map(); };
+    }
     CityAudio.start($('#screen').querySelector('.mapscreen'), s.id);
     const board = $('#screen').querySelector('.board'), layer = board.querySelector('.cardlayer');
     const box = $('#screen').querySelector('.map');

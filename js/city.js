@@ -22,16 +22,23 @@ const City = (() => {
     bike: { w: 350, h: 350, s: .128, spokes: [[74, 288, 55], [288, 288, 55]] }
   };
   // lanes: left to right (dir 1) or right to left (-1); y at the picture's left and right edge. Vehicles in a lane never overlap:
-  // each keeps its distance from the one ahead. `small`: the upper street, where vehicles are a bit smaller
+  // each keeps its distance from the one ahead. `small`: the upper street, where vehicles are a bit smaller.
+  // cars = the afternoon; manha and noite = the calm morning and the evening rush (none there = the same as the afternoon)
   const LANES = [
-    { dir: -1, y: [318, 318], v: 62, small: 1, cars: ['red', 'moto'] },
-    { dir: 1, y: [341, 340], v: 62, small: 1, cars: ['taxi', 'white'] },
-    { dir: -1, y: [583, 577], v: 84, cars: ['silver'] },
-    { dir: -1, y: [605, 599], v: 98, cars: ['red', 'white', 'moto'] },
-    { dir: 1, y: [630, 625], v: 98, cars: ['silver', 'moto', 'white'] },
-    { dir: 1, y: [653, 648], v: 80, cars: ['bus', 'taxi', 'van'], stop: 785 },
-    { dir: 1, y: [674, 669], v: 58, cars: ['bike'] }
+    { dir: -1, y: [318, 318], v: 62, small: 1, cars: ['red', 'moto'], manha: ['red'], noite: ['red', 'white', 'taxi', 'silver', 'red', 'van'] },
+    { dir: 1, y: [341, 340], v: 62, small: 1, cars: ['taxi', 'white'], manha: ['taxi'], noite: ['taxi', 'white', 'silver', 'red'] },
+    { dir: -1, y: [583, 577], v: 84, cars: ['silver'], manha: [], noite: ['silver', 'taxi', 'white', 'red'] },
+    { dir: -1, y: [605, 599], v: 98, cars: ['red', 'white', 'moto'], manha: ['white'], noite: ['red', 'white', 'van', 'silver', 'taxi', 'bus', 'white'] },
+    { dir: 1, y: [630, 625], v: 98, cars: ['silver', 'moto', 'white'], manha: ['silver'], noite: ['silver', 'taxi', 'white', 'red', 'van', 'silver', 'taxi', 'red'] },
+    { dir: 1, y: [653, 648], v: 80, cars: ['bus', 'taxi', 'van'], manha: ['bus'], noite: ['bus', 'taxi', 'van', 'white', 'red', 'bus'], stop: 785 },
+    { dir: 1, y: [674, 669], v: 58, cars: ['bike'] },
+    // the evening: motorbikes ride between the rows of waiting cars
+    { dir: -1, y: [594, 588], v: 105, cars: [], noite: ['moto', 'moto'] },
+    { dir: 1, y: [642, 637], v: 112, cars: [], noite: ['moto', 'moto'] }
   ];
+  // the evening rush: cars go slowly and stop and go in waves that roll back along each lane (bikes and motorbikes don't)
+  const RUSH = .55;
+  const crawl = v => Math.sin(v.x * v.lane.dir / 170 + clock * .55 + LANES.indexOf(v.lane) * 2) > .25 ? 0 : RUSH;
   const ROAD = { x: 846, top: 340, bottom: 579 };            // the middle road: one vehicle at a time
   const TURNERS = ['white', 'moto', 'taxi', 'red'];          // these have -back and -front pictures
 
@@ -70,7 +77,7 @@ const City = (() => {
   // art/city/s/ has small copies, sharper when the map shows pieces at about their own size or less
   let small = true;
   const art = n => `art/city/${small ? 's/' : ''}${n}.webp`;
-  let box, acts, vehicles, turner, last;
+  let box, acts, vehicles, turner, last, rush = false, clock = 0;
 
   function el(cls, html = '') { const d = document.createElement('div'); d.className = 'act ' + cls; d.innerHTML = html; box.append(d); return d; }
   const put = (d, x, y, flip) => { d.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)${flip ? ' scaleX(-1)' : ''}`; d.style.zIndex = Math.round(y); };
@@ -111,7 +118,7 @@ const City = (() => {
       v.hidden = false; v.x = x0; v.stopped = false; v.d.style.display = '';
     }
     const g = gap(v);
-    let want = Math.min(l.v, Math.max(0, (g - 14) * 1.6));
+    let want = Math.min(l.v * (rush && !CARS[v.n].spokes && !v.turning ? crawl(v) : 1), Math.max(0, (g - 14) * 1.6));
     if (v.n === 'bus' && l.stop && !v.stopped) { // the bus stops at the shelter
       const to = (l.stop - v.x) * l.dir;
       if (to > 0) want = Math.min(want, Math.max(3, to * .9));
@@ -120,7 +127,7 @@ const City = (() => {
     v.speed = Math.max(0, v.speed + Math.max(-220 * dt, Math.min(60 * dt, want - v.speed)));
     const step = Math.min(v.speed * dt, Math.max(0, g - 6));
     v.x += step * l.dir; v.spin += step / v.r;
-    if (l.dir > 0 ? v.x > W + EDGE : v.x < -EDGE) { v.hidden = true; v.wait = 1 + Math.random() * 6; v.d.style.display = 'none'; }
+    if (l.dir > 0 ? v.x > W + EDGE : v.x < -EDGE) { v.hidden = true; v.wait = (rush ? .2 : 1) + Math.random() * (rush ? 1.5 : 6); v.d.style.display = 'none'; }
   }
   function showCar(v) {
     if (v.hidden) return;
@@ -146,7 +153,7 @@ const City = (() => {
     }
     if (t.mid) {
       const end = t.up ? ROAD.top : ROAD.bottom, lane = LANES[t.up ? 1 : 2];
-      const clear = laneFree(lane, ROAD.x, 170), left = Math.abs(end - t.y);
+      const clear = laneFree(lane, ROAD.x, rush ? 115 : 170), left = Math.abs(end - t.y);
       t.y += Math.sign(end - t.y) * Math.min(left, (left < 24 && !clear ? 0 : 46) * dt);
       put(t.mid, ROAD.x + (t.up ? 4 : -2), t.y);
       if (left < 1 && clear) { t.mid.remove(); t.mid = null; t.v = car(t.n, lane, ROAD.x); t.v.speed = 20; t.turned = true; t.v.turning = true; }
@@ -188,13 +195,14 @@ const City = (() => {
   }
 
   function tick(dt) {
+    clock += dt;
     vehicles.forEach(v => drive(v, dt)); turn(dt); vehicles.forEach(showCar);
     acts.forEach(a => { walk(a, dt); showMan(a); });
   }
   // board: the map's .board; slot: manha | tarde | noite
   function start(board, slot) {
     const mine = box = board.querySelector('.city');
-    acts = []; vehicles = []; last = performance.now();
+    acts = []; vehicles = []; rush = slot === 'noite'; last = performance.now();
     small = board.clientWidth / W * (window.devicePixelRatio || 1) <= 1.15;
     const fit = () => { mine.style.transform = `scale(${board.clientWidth / W})`; };
     fit(); new ResizeObserver(fit).observe(board);
@@ -205,7 +213,7 @@ const City = (() => {
       if (when && !when.includes(slot)) return;
       put(el('man still', `<img src="${art(n)}" alt="" draggable="false" style="height:${h}px">`), x, y);
     });
-    LANES.forEach((l, k) => l.cars.forEach((n, i) => car(n, l, ((i + .3 + k * .37 % 1) / l.cars.length * W + 60) % W)));
+    LANES.forEach((l, k) => (l[slot] || l.cars).forEach((n, i, cars) => car(n, l, ((i + .3 + k * .37 % 1) / cars.length * W + 60) % W)));
     turner = { wait: 2, up: false, i: Math.floor(Math.random() * 4), v: null, mid: null };
     WALKS.forEach(w => person(w)); UPWALKS.forEach(w => person(w, true));
     tick(0);
