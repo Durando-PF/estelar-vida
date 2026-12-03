@@ -38,16 +38,16 @@
     { id: 'paulista', pt: 'Av. Paulista', en: 'the big avenue' },
     { id: 'ibirapuera', pt: 'Ibirapuera', en: 'the big park' }
   ],
-  // pic: the painted background (without it, or if it can't load, the drawn one shows); picNight: its evening picture (without it, pic is darkened); focus: the part kept in view when it is cropped
+  // pic: the painted background (without it, or if it can't load, the drawn one shows); pics: pictures for a time of day (pic is used for the others, darkened in the evening); focus: the part kept in view when it is cropped
   PLACES: [
-    { id: 'casa', district: 'belavista', icon: '🏠', pt: 'Casa', en: 'Your room', x: 35.4, y: 20.1 },
-    { id: 'padaria', pic: 'art/places/padaria.webp', focus: '62% 55%', district: 'belavista', icon: '🥖', pt: 'Padaria', en: 'Your job', x: 16.4, y: 20.1, open: ['manha', 'tarde'], closed: { pt: 'A padaria já fechou.', en: 'The padaria has closed.' } },
+    { id: 'casa', pic: 'art/room.webp', pics: { manha: 'art/places/casa-manha.webp', tarde: 'art/places/casa-tarde.webp', noite: 'art/places/casa-noite.webp' }, focus: '50% 30%', district: 'belavista', icon: '🏠', pt: 'Casa', en: 'Your room', x: 35.4, y: 20.1 },
+    { id: 'padaria', pic: 'art/places/padaria.webp', pics: { manha: 'art/places/padaria-manha.webp', tarde: 'art/places/padaria-tarde.webp', noite: 'art/places/padaria-noite.webp' }, focus: '62% 55%', district: 'belavista', icon: '🥖', pt: 'Padaria', en: 'Your job', x: 16.4, y: 20.1, open: ['manha', 'tarde'], closed: { pt: 'A padaria já fechou.', en: 'The padaria has closed.' } },
     { id: 'mercadao', pic: 'art/places/mercadao.webp', focus: '50% 60%', district: 'centro', icon: '🥪', pt: 'Mercadão', en: 'City market', x: 81.6, y: 20.1, open: ['manha', 'tarde'], closed: { pt: 'O Mercadão já fechou. Abre amanhã cedo.', en: 'The Mercadão has closed. It opens early tomorrow.' } },
     { id: 'alfandega', pic: 'art/places/alfandega.webp', focus: '36% 70%', district: 'centro', icon: '🏛️', pt: 'Alfândega', en: 'Customs office', x: 57.8, y: 20.1, open: ['manha', 'tarde'], closed: { pt: 'A Alfândega só abre de dia. Repartição, né?', en: "Customs only opens during the day. It's a government office." } },
-    { id: 'feira', pic: 'art/places/feira.webp', picNight: 'art/places/feira-night.webp', focus: '50% 60%', district: 'liberdade', icon: '🏮', pt: 'Feirinha', en: 'Street market', x: 70.8, y: 40.4, open: ['tarde', 'noite'], closed: { pt: 'A feirinha só abre à tarde.', en: 'The street market only opens in the afternoon.' } },
-    { id: 'beco', pic: 'art/places/beco.webp', picNight: 'art/places/beco-night.webp', focus: '45% 60%', district: 'vilamadalena', icon: '🎨', pt: 'Beco do Batman', en: 'Graffiti alley', x: 85.9, y: 43.0 },
+    { id: 'feira', pic: 'art/places/feira.webp', pics: { noite: 'art/places/feira-night.webp' }, focus: '50% 60%', district: 'liberdade', icon: '🏮', pt: 'Feirinha', en: 'Street market', x: 70.8, y: 40.4, open: ['tarde', 'noite'], closed: { pt: 'A feirinha só abre à tarde.', en: 'The street market only opens in the afternoon.' } },
+    { id: 'beco', pic: 'art/places/beco.webp', pics: { noite: 'art/places/beco-night.webp' }, focus: '45% 60%', district: 'vilamadalena', icon: '🎨', pt: 'Beco do Batman', en: 'Graffiti alley', x: 85.9, y: 43.0 },
     { id: 'escola', pic: 'art/places/escola.webp', focus: '50% 60%', district: 'paulista', icon: '📚', pt: 'Escola', en: 'Language school', x: 11.9, y: 46.3 },
-    { id: 'praca', pic: 'art/places/praca.webp', picNight: 'art/places/praca-night.webp', focus: '62% 60%', district: 'ibirapuera', icon: '🌳', pt: 'Ibirapuera', en: 'The park', x: 24.4, y: 77.1 }
+    { id: 'praca', pic: 'art/places/praca.webp', pics: { noite: 'art/places/praca-night.webp' }, focus: '62% 60%', district: 'ibirapuera', icon: '🌳', pt: 'Ibirapuera', en: 'The park', x: 24.4, y: 77.1 }
   ],
 
   PEOPLE: {
@@ -57,7 +57,7 @@
   },
 
   HOME: {
-    alarm: { pt: 'Trrrim! {time}!', en: "Brrring! It's {time}!" },
+    alarm: { pt: 'Desligar o alarme', en: 'Turn off the alarm' }, // the button; the alarm itself is only a sound
     wake: { pt: 'Hora de levantar. O que eu faço hoje?', en: 'Time to get up. What do I do today?', chunk: 'Hora de levantar' },
     plan: { pt: '{time}. Aonde eu vou agora?', en: "It's {time}. Where do I go now?", chunk: 'Aonde eu vou?' },
     nap: { pt: 'Um cochilo rapidinho…', en: 'A quick nap…' },

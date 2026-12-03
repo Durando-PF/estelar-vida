@@ -92,8 +92,8 @@ The save is in the browser's localStorage (`estelar_vida_save`). "New game" keep
 | `js/city.js` | the moving map: lanes, walks, who sits where and when, and the layering (lower on the map = in front). Positions are pixels of the city picture |
 | `js/cityaudio.js` | the city sounds on the map, different by time of day, made in code (no sound files); off in Settings → City sounds on the map |
 | `?dev` in the address | development mode: a "Skip ahead" button on the map goes to the next time of day; nothing is saved |
-| `art/places/*.webp` | the painted places (AI-generated, supplied by the owner): `pic`, `picNight` (evening) and `focus` in `content/day.js`; without `picNight`, dimmed in the evening in `css/vida.css`; the drawn backdrop shows if one can't load |
-| `art/room.webp` | the player's room (AI-generated, supplied by the owner); dimmed at night in `css/vida.css` |
+| `art/places/*.webp` | the painted places (AI-generated, supplied by the owner): `pic`, `pics` (by time of day) and `focus` in `content/day.js`; without an evening picture, dimmed in the evening in `css/vida.css`; the drawn backdrop shows if one can't load |
+| `art/room.webp` | the player's room (the first picture; now only a backup for `art/places/casa-*.webp`) |
 | `art/intro/*.webp` | the intro's ship (copied from Estelar: Português, `art/hub/rocket.webp`) and warp (AI-generated, supplied by the owner) |
 | `js/intro.js` | plays the opening intro: stars, ship, warp, eyes opening, sounds |
 | `art/intro/council.webp`, `art/people/me-suit.webp` | the council, and the main character in a space suit (AI-generated, supplied by the owner) |

@@ -49,6 +49,7 @@ function sfx(kind) {
       o.connect(g); g.connect(a.destination); o.start(t + t0); o.stop(t + t0 + d + 0.05);
     };
     if (kind === 'bell') { tone(1320, 0, 0.6, 'sine', 0.08); tone(1760, 0.08, 0.6, 'sine', 0.06); }
+    else if (kind === 'alarm') [0, .12, .24, .36].forEach(t => tone(2000, t, 0.09, 'square', 0.04));
     else if (kind === 'coin') { tone(988, 0, 0.12, 'square', 0.05); tone(1319, 0.08, 0.3, 'square', 0.05); }
     else if (kind === 'tap') tone(660, 0, 0.06, 'triangle', 0.06);
     else if (kind === 'soft') tone(392, 0, 0.25, 'sine', 0.08);
