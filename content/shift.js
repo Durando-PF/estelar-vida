@@ -2,19 +2,20 @@
    Lines are NEEDS NATIVE REVIEW: see content/REVIEW.md. */
 (window.VIDA = window.VIDA || { content: {} }).content.shift = {
   customers: 6,            // customers per shift (plan: 5–8)
-  wage: 45,                // reais for working the shift, whatever happens
+  wage: 55,                // reais for a finished shift, the same however it went (+ story.WAGE_RAISE after the CPF). No tips.
   translateHints: 6,       // tap-to-translate uses per shift
-  // tip per customer, in reais
-  tip: { right: 1.00, polite: 0.50, fast: 1.00, bonusReply: 1.50 },
-  // seconds from the request to your answer. fast = tip; patience = when the face stops smiling (nobody ever walks out)
+  // seconds from the request to your answer. fast = a happier goodbye and the boss's verdict; patience = when the face stops smiling (nobody ever walks out)
   speed: { 1: { fast: 8, patience: 20 }, 2: { fast: 14, patience: 30 }, 3: { fast: 22, patience: 45 } },
   // how many of each type, roughly (weights); the first customer is always the easiest unlocked type
   mix: { 1: 2, 2: 3, 3: 2 },
   orderItems: { min: 1, max: 3, maxQty: 3, cats: ['cafe', 'salgado', 'doce', 'bebida'] }, // type 2: different items from these shelf groups, up to maxQty of each
   changeItems: { min: 1, max: 3 },             // type 3: items brought to the till (any group; add cats: [...] to limit)
-  // the cash drawer, in reais; the customer pays with the smallest note that covers the bill (sometimes the next one up)
+  // type 3 cash, in reais: the customer pays with the smallest note that covers the bill (sometimes the next one up),
+  // or now and then the exact amount. The till works out the change; the player never counts it.
   notes: [2, 5, 10, 20, 50, 100],
-  coins: [0.05, 0.10, 0.25, 0.50, 1],
+  exactPay: 0.2,           // share of cash customers who pay the exact amount
+  // the till's receipt after they pay ({change} = R$ 9,50)
+  receipt: { change: 'Troco · Change: {change}', none: 'Sem troco · No change.' },
   boss: { name: 'Seu Zé', look: { img: 'art/people/ze.webp', skin: '#b07a50', hair: 'bald', hairColor: '#555', shirt: '#f4f1ea' } },
   // the boss's verdict at the end, by share of points earned (from: lowest share for this line)
   verdict: [

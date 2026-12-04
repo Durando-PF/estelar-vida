@@ -5,7 +5,7 @@
 (window.VIDA = window.VIDA || { content: {} }).content.school = {
   CARDS: [
     { id: 'numeros', name: 'Numbers & prices', pt: 'Números e preços', uses: 8, from: 'Seu Zé',
-      unlocks: ['Customers who pay cash (you make change)', 'The goodbye "Deu…" (telling an order its total) for a bigger tip'] },
+      unlocks: ['Customers who pay cash (you tell them the total)', 'The goodbye "Deu…" (telling an order its total)'] },
     { id: 'horas', name: 'Telling the time', pt: 'As horas', uses: 3, from: 'Seu Antônio',
       unlocks: ['Seu Antônio asks you the time whenever you meet (friendship)'] }
   ]

@@ -25,7 +25,7 @@
     { id: 'b-ate', pt: 'Valeu! Até amanhã!', en: 'Thanks! See you tomorrow!', polite: 2, chunk: 'Até amanhã!' },
     { id: 'b-ta', pt: 'Tá.', en: 'Yep.', polite: 0 },
     { id: 'b-proximo', pt: 'Próximo!', en: 'Next!', polite: 0 },
-    // the reward for going to class: tell an ordering customer their total. Earns a bigger tip.
+    // the reward for learning numbers: tell an ordering customer their total (practice; the shift pay is fixed).
     { id: 'b-total', pt: 'Deu {total}. {obrigado}, volte sempre!', en: 'That comes to {total}. Thank you, come back soon!', polite: 2, bonus: true, requires: 'numeros', for: [2], chunk: 'Deu…' }
   ]
 };

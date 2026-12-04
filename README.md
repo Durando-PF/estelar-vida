@@ -38,7 +38,7 @@ Tap **Start day 1** (or **Continue**). One day takes about 15–20 minutes:
    ❔ **Help** on every answer shows the English under each answer and a short grammar tip (for prices, only the rule).
    It's free, but an answer given with Help doesn't count toward a card's ★.
 3. **Three slots: manhã, tarde, noite.** Walking and talking are free. Working uses the slot:
-   a padaria shift (morning or afternoon, R$ 45 + tips), a side job, or a nap at home.
+   a padaria shift (morning or afternoon, R$ 55; R$ 65 after the CPF), a side job, or a nap at home.
 4. **People teach you.** No classes. Seu Zé (padaria) teaches you to say prices and gives you the 📇 card
    *Números e preços*; Seu Antônio (praça) teaches you to tell the time (📇 *As horas*), then asks you the time
    whenever you meet. Using a card at the counter or with people makes it permanent ★. Talks build friendship ♥.
@@ -57,10 +57,11 @@ The question to feel: **does the bairro make you want to come back tomorrow?**
 - 🏷️ **Price:** a customer points at an item. Say the price: pick the right words, or tap "Type it instead".
 - 🧺 **Order:** a customer orders by name. Tap the items on the shelf into the tray, then hand it over.
   If something's wrong, the customer tells you once and you can fix it.
-- 💵 **Cash:** a customer brings items to the till. Say the total, then count out the change from the drawer.
-- 🙂 **Politeness:** greet them and say goodbye. The right time of day ("Bom dia" in the morning) earns tips;
+- 💵 **Cash:** a customer brings items to the till. Say the total; they pay, and the till shows the change ("Troco · Change: R$ 9,50").
+- 🙂 **Politeness:** greet them and say goodbye. The right time of day ("Bom dia" in the morning) gets a warmer goodbye;
   "Boa noite" at 8 a.m. gets a friendly correction; "Fala." gets a look.
-- Speed: the bar under the customer. Fast answers earn a tip. Nobody ever walks out.
+- Speed: the bar under the customer. Fast answers cheer the customer up. Nobody ever walks out.
+- 💰 **Pay:** a fixed wage for each finished shift, however it went (no tips). Leaving in the middle pays nothing.
 - 🔊 hear the line again, 🐢 slowly, **EN** translates (6 per shift; free at home and in class).
 - Desktop: keys 1–4 pick a choice, Enter hands over or gives change, Space skips a pause.
 - ⚙ Settings: sound, voices, obrigado / obrigada, and the time of day for the test shift.
@@ -68,7 +69,7 @@ The question to feel: **does the bairro make you want to come back tomorrow?**
 Questions for the playtest: Did you want to play day 2? Was there always something you wanted to do next?
 Which customer type was most fun, which a chore? Was anything confusing, too slow or too fast?
 
-Tuning lives in the content files: rent, starting money and the map in `content/day.js`; people, talks and side jobs in `content/people.js`; wage, tips and speed in `content/shift.js`.
+Tuning lives in the content files: rent, starting money and the map in `content/day.js`; people, talks and side jobs in `content/people.js`; wage and speed in `content/shift.js`.
 
 The save is in the browser's localStorage (`estelar_vida_save`). "New game" first keeps a dated copy of the old save;
 ⚙ Settings → Older saves → Restore brings one back (it asks first, and copies the game you have now). The newest 8 copies and the one that got furthest are kept.
@@ -122,7 +123,7 @@ node tools/test-save.js
 ```
 
 The validator loads the content like the browser does and checks ids, translations, template slots, genders, prices,
-that every amount from R$ 0,05 to R$ 9.999 reads back from its own words, that the drawer can make any change,
+that every amount from R$ 0,05 to R$ 9.999 reads back from its own words, that the shift pays a fixed wage with no tips,
 that every reply's required card exists, that the clock has words for every time, that every journal phrase
 has an English gloss, that places, people, talks and side jobs fit together (every card is taught by someone,
 every job is offered in a talk), and that one shift alone doesn't cover the rent but a shift plus a side job can. It must print `Content OK`.
