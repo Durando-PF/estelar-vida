@@ -63,7 +63,7 @@ The question to feel: **does the bairro make you want to come back tomorrow?**
 - Speed: the bar under the customer. Fast answers cheer the customer up. Nobody ever walks out.
 - 💰 **Pay:** a fixed wage for each finished shift, however it went (no tips). Leaving in the middle pays nothing.
 - 🔊 hear the line again, 🐢 slowly, **EN** translates (6 per shift; free at home and in class).
-- Desktop: keys 1–4 pick a choice, Enter hands over or gives change, Space skips a pause.
+- Desktop: keys 1–4 pick a choice, Enter hands over the order, Space skips a pause.
 - ⚙ Settings: sound, voices, obrigado / obrigada, and the time of day for the test shift.
 
 Questions for the playtest: Did you want to play day 2? Was there always something you wanted to do next?
