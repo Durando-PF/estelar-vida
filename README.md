@@ -83,6 +83,12 @@ The save is in the browser's localStorage (`estelar_vida_save`). "New game" firs
 A save that can't be read is never replaced before it is copied. If storage is full or blocked, the game says so.
 A shift or side job is saved when it is finished: closing the page in the middle costs nothing, and you start it again.
 
+**Browser Back** (VID-016): going into a place from the map is one step in the browser's history, so Back (or an iPhone edge swipe)
+from a place menu returns to the map where it was, and Forward reopens that place's menu. **Back to the map** uses the same step.
+Back during a talk, a purchase or a shift waits until it has finished and saved, then goes to the map: nothing is ever repeated
+or half done. After a reload in a place, Back to the map goes straight to the map. A Home Screen app has no browser Back:
+use **Back to the map**.
+
 ## Files
 
 | Path | What it is |
@@ -129,6 +135,7 @@ A shift or side job is saved when it is finished: closing the page in the middle
 | `tools/test-recap.js` | tests the night recap: rows, repeats, an empty day, Continue saved once, reloads, the quiz flag |
 | `tools/test-save.js` | tests saving, copies, old saves, full storage, and closing the page at any moment |
 | `tools/test-guide.js` | tests the map bar guide: its five steps, where the card and arrow go (phone upright and sideways, PC), hidden symbols, the iPhone safe area, the "seen" setting, and the real guide run on a pretend page |
+| `tools/test-history.js` | tests browser Back/Forward between the map and a place: one step per visit, none for redraws, Back during a talk, purchase or shift waits, a reloaded place goes straight to the map, and Back/Forward never repeat an action |
 
 ## Check the content
 
@@ -138,6 +145,7 @@ node tools/test-review.js
 node tools/test-recap.js
 node tools/test-save.js
 node tools/test-guide.js
+node tools/test-history.js
 ```
 
 The validator loads the content like the browser does and checks ids, translations, template slots, genders, prices,

@@ -6,10 +6,52 @@
    Stats: ⚡ energy (work uses it; food and naps bring it back), 🗣️ Portuguese level (XP from right answers, phrases, cards),
    and the crossing fee (paid at the Alfândega). The story (content/story.js) runs in chapters; goals show on the map and phone. */
 'use strict';
+/* ---------- browser Back/Forward: one step per map → place visit (VID-016) ----------
+   The map's history entry is marked { vida: 'map' } (replaceState). Tapping a place on the map adds one same-URL entry
+   { vida: 'place', id, parent: true } (pushState); redraws of the map or of the same place add nothing. sid: this page load,
+   so an entry left by an earlier load (a reload, a restored page) is never taken for "a map behind this place".
+   History only moves the player between the map and a place menu: it never repeats or undoes anything. win: the page
+   (a pretend one in tools/test-history.js). With no usable history (very old browser, a sandbox), everything is a no-op. */
+function placeNav(win, sid) {
+  const h = win && win.history, ok = !!(h && typeof h.pushState === 'function' && typeof h.replaceState === 'function');
+  let silent = 0; // our own history.back() calls still to arrive as popstate: they only tidy history, nothing on screen moves
+  const state = () => { try { return h.state; } catch (e) { return null; } };
+  const put = (how, s) => { if (!ok) return false; try { h[how](Object.assign({ sid }, s), ''); return true; } catch (e) { return false; } };
+  const mine = s => !!(s && s.sid === sid && (s.vida === 'map' || s.vida === 'place'));
+  // on our own place entry with our map entry right behind it
+  const hasParent = () => { const s = state(); return mine(s) && s.vida === 'place' && s.parent === true; };
+  return {
+    ok,
+    // the playable map is on screen. If we are still on the place entry (a shift or a job ended on the map), step back onto
+    // the map's entry quietly, so Back from the map leaves like normal instead of landing on an empty step.
+    atMap() {
+      if (!ok) return;
+      if (hasParent()) { silent++; try { h.back(); } catch (e) { silent--; put('replaceState', { vida: 'map' }); } return; }
+      put('replaceState', { vida: 'map' });
+    },
+    // a deliberate tap from the map into a place: one new entry
+    enter(id) { put('pushState', { vida: 'place', id, parent: true }); },
+    // a place drawn without coming from the map (reload, restored save): this entry is the place, no map behind it
+    restored(id) { const s = state(); if (!(mine(s) && s.vida === 'place' && s.id === id)) put('replaceState', { vida: 'place', id, parent: false }); },
+    // the in-game "Back to the map": the same history step when the map is verified to be right behind; false = go directly
+    back() { if (!hasParent()) return false; try { h.back(); return true; } catch (e) { return false; } },
+    // a popstate: what it means for the game. 'quiet' (our own tidy-up), 'map' (back to our map entry),
+    // { place: id } (forward onto our place entry), or null (not ours)
+    read(s) {
+      if (silent > 0) { silent--; return 'quiet'; }
+      if (!mine(s)) return null;
+      return s.vida === 'map' ? 'map' : { place: s.id };
+    }
+  };
+}
 const Day = (() => {
   const D = () => C.day, PP = () => C.people, SY = () => C.story, STS = () => C.story.STATS;
   const N = VIDA.num;
   let G = null, onQuit = null;
+  // VID-016: browser Back/Forward between the map and a place (placeNav above). live: the day is on screen (not the title).
+  // placeGen: which place menu is current (an older one's answer is ignored); placeIdle: the place menu is waiting for a tap,
+  // so Back can leave now; backQueued: Back came during a talk, a purchase, a shift…, so it waits until that flow is over.
+  let nav = null, live = false, placeGen = 0, placeIdle = 0, backQueued = false;
   // the night screen: the recap "Hoje você aprendeu" (VID-011). The typed quiz is off, not gone: VIDA.nightQuiz = true
   // (set before this file loads) brings it back. Its code (js/review.js), content (content/review.js) and tests stay.
   const QUIZ = VIDA.nightQuiz === true;
@@ -216,7 +258,9 @@ const Day = (() => {
 
   /* ---------- wake ---------- */
   function resume(g, quit) {
-    U.onLine = null; G = g; onQuit = quit; hud();
+    U.onLine = null; G = g; onQuit = () => { live = false; quit && quit(); }; hud();
+    live = true; backQueued = false;
+    if (!nav) { nav = placeNav(window, Date.now().toString(36) + Math.random().toString(36).slice(2)); if (nav.ok) addEventListener('popstate', onPop); }
     $('#phone').hidden = false; $('#phone').onclick = phone;
     ({ wake, map, story: map, place: () => place(G.at), night, journal }[G.phase] || wake)();
   }
@@ -247,9 +291,11 @@ const Day = (() => {
   let mapGen = 0, mapTry = 0;
   const MAP_WAIT = 8000; // after this long without the picture, the list of places and Retry show (the picture can still arrive)
   function map() {
+    backQueued = false; placeIdle = 0; placeGen++; // any older place menu is over
     if (G.opening && G.slot < 3) { storyFrame(chapter() || SY().CHAPTERS[G.ch - 1]); return openChapter(); } // the page was closed in a chapter's first lines
     if (chapterDone() && G.slot < 3) return storyBeat();
     G.phase = 'map'; store();
+    nav.atMap(); // VID-016: this is the map's history entry
     const s = slot();
     setClock(...timeNow());
     $('#sign').textContent = 'São Paulo'; $('#hud-shift').innerHTML = ''; $('#hud-day').hidden = false;
@@ -313,7 +359,7 @@ const Day = (() => {
       setTimeout(() => offerList('slow'), MAP_WAIT);
     }
     let sel = null;
-    const go = id => { sfx('tap'); place(id); };
+    const go = id => { sfx('tap'); place(id, 'map'); };
     const show = id => {
       sel = id;
       const p = D().PLACES.find(x => x.id === id), f = info(p);
@@ -344,7 +390,14 @@ const Day = (() => {
   }
 
   /* ---------- a place ---------- */
-  async function place(id) {
+  // how: 'map' (tapped on the map: one new history step), 'history' (Forward onto its step), or nothing (the same place drawn
+  // again after a talk or a purchase, or a reload: no new step)
+  async function place(id, how) {
+    // Back came while a talk or a purchase was going on: it is over and saved now, so go to the map instead of the menu
+    if (backQueued && !how && G.phase === 'place') { backQueued = false; return map(); }
+    backQueued = false;
+    if (how === 'map') nav.enter(id); else if (!how) nav.restored(id);
+    const gen = ++placeGen;
     G.phase = 'place'; G.at = id; store();
     const P = D().PLACES.find(p => p.id === id), s = slot();
     UI.frame({ place: P.pt, backdrop: placePic(id, s.id) }); bind();
@@ -369,9 +422,40 @@ const Day = (() => {
     });
     if (id === 'casa' && G.slot < 2) opts.push({ icon: '😴', label: 'Take a nap', sub: `+⚡${STS().nap} · uses the ${s.en.toLowerCase()}`, go: nap });
     if (id === 'casa' && G.slot === 2) opts.push({ icon: '🛏️', label: 'Go to bed', sub: 'Rent, journal, sleep', go: night });
-    opts.push({ icon: '🗺️', label: 'Back to the map', go: map });
+    opts.push({ icon: '🗺️', label: 'Back to the map', back: true, go: map });
+    placeIdle = gen;
     const c = await UI.choices(`${esc(P.pt)} · ${esc(D().DISTRICTS.find(d => d.id === P.district).pt)} · ${esc(s.en)}`, opts);
+    if (gen !== placeGen) return; // this menu was left (Back) before the tap: nothing it offered may run
+    // Back to the map: the same step as the browser's Back when the map is right behind (the popstate then leaves, below);
+    // otherwise (a reload, a restored page, no history) straight to the map
+    if (opts[c].back && nav.back()) return;
+    placeIdle = 0;
     opts[c].go();
+  }
+  // leave the place menu for the map: its choices, keys and speech are dropped first
+  function leavePlace() {
+    placeIdle = 0; placeGen++; hush(); U.keys = {};
+    const sh = $('#phone-sheet'); if (sh && !sh.hidden) { sh.hidden = true; sh.onkeydown = null; }
+    map();
+  }
+  // the browser's Back or Forward (VID-016). Only moves between the map and a place menu; a flow in progress is never cut,
+  // repeated or undone: Back during it waits (backQueued) until the flow has finished and saved.
+  function onPop(e) {
+    if (!live || !G) return;
+    const r = nav.read(e.state);
+    if (!r || r === 'quiet') return;
+    if (r === 'map') {
+      if (G.phase !== 'place') return; // already on the map, or past it (night): nothing to undo
+      if (placeIdle && placeIdle === placeGen) leavePlace(); else backQueued = true;
+      return;
+    }
+    // Forward onto a place step: open that place's menu from today's state, only from the plain map.
+    // Forward again during a flow whose Back was waiting: the player stays, so the wait is off.
+    if (G.phase === 'place') { backQueued = false; return; }
+    if (G.phase === 'map' && !guideOn) {
+      const sh = $('#phone-sheet'); if (sh && !sh.hidden) { sh.hidden = true; sh.onkeydown = null; }
+      sfx('tap'); place(r.place, 'history');
+    } else if (G.phase === 'map') nav.atMap();
   }
   const emptyLine = (id, s) => { const P = placeOf(id); return !isOpen(P, s) && P.closed ? P.closed.pt : 'Não tem ninguém aqui agora.'; };
   const emptyLineEn = (id, s) => { const P = placeOf(id); return !isOpen(P, s) && P.closed ? P.closed.en : "There's nobody here right now."; };
@@ -466,6 +550,7 @@ const Day = (() => {
 
   /* ---------- night: rent ---------- */
   async function night(forced) {
+    backQueued = false; placeIdle = 0; placeGen++;
     G.phase = 'night'; G.at = 'casa'; G.slot = 3; if (!G.today.rent || !G.today.shown) G.today.shown = []; store();
     U.onLine = t => { G.today.shown.push(t); };
     UI.frame({ place: 'Casa · Dia ' + G.day, backdrop: room('noite') }); bind();
