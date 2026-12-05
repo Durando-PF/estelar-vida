@@ -85,6 +85,19 @@
   // the night recap before the journal (VID-011): today's phrases, prices and orders, tap to hear
   RECAP: { title: 'Hoje você aprendeu', sub: 'Today you learned. Tap one to hear it.', next: 'Continuar', nextEn: 'Continue' },
 
+  // the map bar guide (VID-012): one step per header symbol, in this order. role: which header item it points at.
+  // example: what shows in the card (labelled "Example") when that item is hidden or off the screen
+  MAP_GUIDE: {
+    title: 'Your map bar', skip: 'Skip', next: 'Next', done: 'Done', example: 'Example',
+    STEPS: [
+      { role: 'money', name: 'Money (dinheiro).', text: 'This is what you can spend.', example: '💰 R$ 20,00' },
+      { role: 'energy', name: 'Energy (energia).', text: 'Work uses it. Food and rest refill it.', example: '⚡80' },
+      { role: 'level', name: 'Portuguese level.', text: 'Earn XP to level up.', example: '🗣️ 1' },
+      { role: 'card', name: 'Learning card.', text: '3/8 means 3 correct uses without Help out of 8 needed. ★ means you keep the card.', example: '📇 3/8' },
+      { role: 'phone', name: 'Phone.', text: 'Tap it to see your goals and contacts.', example: '📱' }
+    ]
+  },
+
   // the journal names phrases met during the day; every chunk the game can show needs an English gloss here
   GLOSSARY: {
     'Onde eu tô?': 'Where am I?', 'CPF': 'Brazilian tax ID number (you need it for everything)', 'Será que…?': 'I wonder if…', 'senha': 'ticket number (in a queue); also password',

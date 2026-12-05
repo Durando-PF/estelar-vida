@@ -30,10 +30,10 @@ const Day = (() => {
   function hud() {
     const cards = Object.keys(G.cards).map(id => {
       const c = G.cards[id], d = cardOf(id);
-      return `<span title="${esc(d.pt)} (${c.state})">📇${c.state === 'provisional' ? `<sup>${c.uses}/${d.uses}</sup>` : '★'}</span>`;
+      return `<span data-g="card" data-state="${c.state}" title="${esc(d.pt)} (${c.state})">📇${c.state === 'provisional' ? `<sup>${c.uses}/${d.uses}</sup>` : '★'}</span>`;
     }).join('');
     const e = G.energy, low = e < 25;
-    $('#hud-day').innerHTML = `<span title="Money">💰 ${reais(G.money)}</span><span class="${low ? 'low' : ''}" title="Energy">⚡${Math.round(e)}</span><span title="Portuguese level">🗣️ ${level()}</span>${cards}`;
+    $('#hud-day').innerHTML = `<span data-g="money" title="Money">💰 ${reais(G.money)}</span><span data-g="energy" class="${low ? 'low' : ''}" title="Energy">⚡${Math.round(e)}</span><span data-g="level" title="Portuguese level">🗣️ ${level()}</span>${cards}`;
   }
   /* ---------- stats ---------- */
   const level = () => STS().levels.filter(x => G.xp >= x).length;
@@ -173,33 +173,30 @@ const Day = (() => {
       <div><span>🧾 Taxa de travessia</span><b class="debt">${G.intro ? reais(G.debt) : '?'}</b></div>
       <div><span>⭐ História</span><b>${ch ? esc(ch.pt) : 'to be continued'}</b></div></div>`;
   }
-  /* ---------- the map bar guide (VID-010) ---------- */
-  // what the header icons mean. Shows once, at the first map that is ready (after its picture, VID-009); the phone has it again.
-  // "Seen" is its own little setting, kept apart from the game save (?dev has its own), and in memory if the device won't store it
-  const GUIDE_KEY = DEV ? 'estelar_vida_dev_mapguide' : 'estelar_vida_mapguide';
-  let guideSeenHere = false, guideOn = null;
-  function guideSeen() { if (guideSeenHere) return true; try { return localStorage.getItem(GUIDE_KEY) === '1'; } catch (e) { return false; } }
-  function markGuideSeen() { guideSeenHere = true; try { localStorage.setItem(GUIDE_KEY, '1'); } catch (e) { } }
-  // back: what gets the focus when it closes (the 📱 button when opened from the phone)
+  /* ---------- the map bar guide (VID-012, was a list in VID-010) ---------- */
+  // points at each header symbol in turn: 💰 ⚡ 🗣️ 📇 📱. Shows once, at the first map that is ready (after its picture, VID-009);
+  // the phone has it again (from step 1). "Seen" is its own little setting, kept apart from the game save (?dev has its own),
+  // and in memory if the device won't store it. The key has a 2: players who closed the old list see the new guide once.
+  const GUIDE_KEY = DEV ? 'estelar_vida_dev_mapguide2' : 'estelar_vida_mapguide2';
+  let guideOn = null, gf = null;
+  const guideFlag = () => gf || (gf = UI.flag(GUIDE_KEY));
+  // the header item each step points at; for 📇 the first card still being learned, else the first kept (★) one
+  const hudPart = role => [...document.querySelectorAll(`#hud-day [data-g="${role}"]`)];
+  const FIND = {
+    money: () => hudPart('money'), energy: () => hudPart('energy'), level: () => hudPart('level'),
+    card: () => [...hudPart('card').filter(e => e.dataset.state === 'provisional'), ...hudPart('card').filter(e => e.dataset.state !== 'provisional')],
+    phone: () => [$('#phone')]
+  };
+  // back: what gets the focus when it closes (the 📱 button when opened from the phone; else a place on the map)
   function guide(back) {
     if (guideOn) return;
-    const row = (ic, name, text) => `<li><span class="g-ic" aria-hidden="true">${ic}</span><span><b>${name}</b> ${text}</span></li>`;
-    guideOn = UI.modal(`<h3 id="modal-h">Your map bar</h3>
-      <ul class="guide">
-        ${row('💰', 'Money.', 'What you can spend.')}
-        ${row('⚡', 'Energy.', 'Work uses it. Food and rest bring it back.')}
-        ${row('🗣️', 'Portuguese level.', 'Your XP shows how close the next level is.')}
-        ${row('📇<sup>3/8</sup>', 'A learning card.', '3/8 means 3 good uses out of 8 toward making that card permanent. ★ means it is permanent.')}
-        ${row('📱', 'Phone.', 'Opens your goals and contacts.')}
-      </ul>
-      <div class="row guide-btns"><button class="primary" data-ok autofocus>Got it</button><button class="ghost" data-skip>Skip</button></div>`,
-    { back, onEsc: () => done() });
-    const done = () => { sfx('tap'); markGuideSeen(); const m = guideOn; guideOn = null; m.close(); };
-    guideOn.el.querySelector('[data-ok]').onclick = done;
-    guideOn.el.querySelector('[data-skip]').onclick = done;
+    const T = D().MAP_GUIDE;
+    if (!back) back = UI.spotPick($('#screen') ? [...$('#screen').querySelectorAll('.pin')] : [], innerWidth, innerHeight) || $('#phone');
+    guideOn = UI.spotlight(T.STEPS.map(s => Object.assign({}, s, { find: FIND[s.role] })),
+      { title: T.title, skip: T.skip, next: T.next, done: T.done, example: T.example, back, onClose: () => { guideFlag().set(); guideOn = null; } });
   }
   // the map's picture is ready and everything shows (VID-009): the guide's first time
-  function mapReady() { if (G.phase === 'map' && !guideSeen()) guide(); }
+  function mapReady() { if (G.phase === 'map' && !guideFlag().get()) guide(); }
   function phone() {
     const sh = $('#phone-sheet'), slots = D().SLOTS;
     const contacts = Object.keys(PP().WHO).filter(met).map(pid => {
