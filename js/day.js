@@ -545,11 +545,14 @@ const Day = (() => {
       <button class="primary wide" id="sleep">😴 Dormir (sleep and save)</button>
       <button class="linkbtn" id="quit">Back to the title screen</button></div>`;
     $('#screen').querySelectorAll('.jrow').forEach(b => b.onclick = () => say(b.dataset.say));
-    U.keys = { Enter: () => sleep() };
+    // Enter sleeps, but not a quick second press of the Enter that closed the recap (VID-018): that one is too soon
+    const shown = Date.now();
+    U.keys = { Enter: () => { if (Date.now() - shown >= 600) sleep(); } };
     $('#sleep').onclick = sleep;
     $('#quit').onclick = () => onQuit && onQuit();
   }
   async function sleep() {
+    if (G.phase !== 'journal') return; // once only: an Enter and a tap together must not skip two days
     U.keys = {};
     UI.frame({ place: 'Casa · Dia ' + G.day, backdrop: room('noite') }); bind();
     UI.setWho(me(), 'asleep');
