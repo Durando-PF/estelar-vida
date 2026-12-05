@@ -4,7 +4,7 @@
    requires: a grammar card id (content/school.js). Before you have it, the reply shows greyed out as "(Requires: …)".
    answersThanks: only offered when the customer has just said thank you.
    for: which customer types may get this reply (default: all).
-   {obrigado} agrees with the player (Settings: "I say obrigado / obrigada"). {total}: the bill in words. */
+   The player is a man: he says "obrigado". {total}: the bill in words. */
 (window.VIDA = window.VIDA || { content: {} }).content.replies = {
   GREET: [
     { id: 'g-bomdia', pt: 'Bom dia! O que vai ser?', en: "Good morning! What'll it be?", polite: 2, slot: 'manha', chunk: 'O que vai ser?' },
@@ -18,7 +18,7 @@
     { id: 'g-ha', pt: 'Hã?', en: 'Huh?', polite: 0 }
   ],
   BYE: [
-    { id: 'b-volte', pt: '{obrigado}! Volte sempre!', en: 'Thank you! Come back soon!', polite: 2, chunk: 'Volte sempre!' },
+    { id: 'b-volte', pt: 'Obrigado! Volte sempre!', en: 'Thank you! Come back soon!', polite: 2, chunk: 'Volte sempre!' },
     { id: 'b-denada', pt: 'De nada! Bom dia pra você!', en: 'You are welcome! Have a good day!', polite: 2, slot: 'manha', chunk: 'De nada', answersThanks: true },
     { id: 'b-denada-t', pt: 'De nada! Boa tarde pra você!', en: 'You are welcome! Have a good afternoon!', polite: 2, slot: 'tarde', chunk: 'De nada', answersThanks: true },
     { id: 'b-denada-n', pt: 'De nada! Boa noite pra você!', en: 'You are welcome! Have a good evening!', polite: 2, slot: 'noite', chunk: 'De nada', answersThanks: true },
@@ -26,6 +26,6 @@
     { id: 'b-ta', pt: 'Tá.', en: 'Yep.', polite: 0 },
     { id: 'b-proximo', pt: 'Próximo!', en: 'Next!', polite: 0 },
     // the reward for learning numbers: tell an ordering customer their total (practice; the shift pay is fixed).
-    { id: 'b-total', pt: 'Deu {total}. {obrigado}, volte sempre!', en: 'That comes to {total}. Thank you, come back soon!', polite: 2, bonus: true, requires: 'numeros', for: [2], chunk: 'Deu…' }
+    { id: 'b-total', pt: 'Deu {total}. Obrigado, volte sempre!', en: 'That comes to {total}. Thank you, come back soon!', polite: 2, bonus: true, requires: 'numeros', for: [2], chunk: 'Deu…' }
   ]
 };

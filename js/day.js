@@ -58,7 +58,7 @@ const Day = (() => {
     setClock(t[0], t[1], true);
     return t;
   }
-  const me = () => Object.assign({}, D().PEOPLE.me, { g: SET.playerG });
+  const me = () => D().PEOPLE.me;
   // saves; a save that doesn't work shows a warning bar until one does
   function store() {
     const ok = Save.save(G); hud();
@@ -429,7 +429,7 @@ const Day = (() => {
   function shift() {
     Shift.start({
       wage: wage(),
-      slot: slot().id, types: hasCard('numeros') ? [1, 2, 3] : [1, 2], cards: { numeros: hasCard('numeros') }, playerG: SET.playerG,
+      slot: slot().id, types: hasCard('numeros') ? [1, 2, 3] : [1, 2], cards: { numeros: hasCard('numeros') },
       doneLabel: 'Back to the map',
       finished: r => { // the last customer has left: the summary is about to show
         useEnergy('shift'); G.stats.shifts++;

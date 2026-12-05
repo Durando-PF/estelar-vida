@@ -1,5 +1,5 @@
 /* Estelar Vida: one padaria shift (the core gameplay).
-   Shift.start({slot, types, cards, playerG, done}) draws the counter into #screen, serves the customers one at a time,
+   Shift.start({slot, types, cards, done}) draws the counter into #screen, serves the customers one at a time,
    then calls finished(result), shows the end-of-shift summary and calls done(result) when the player taps on.
    Every customer: greet → their request (type 1 price / 2 order / 3 total, then the till shows the change) → goodbye.
    The shift pays a fixed wage (opts.wage) once, when it is finished; there are no tips and no drawer to count from.
@@ -117,7 +117,7 @@ const Shift = (() => {
     const hello = pick(CU().HELLO[S.slot]); speak(line(hello, P(person)));
     const G = C.replies.GREET, other = ['manha', 'tarde', 'noite'].filter(s => s !== S.slot);
     const gOpts = shuffle([pick(G.filter(r => r.slot === S.slot)), pick(G.filter(r => other.includes(r.slot))), pick(G.filter(r => !r.polite))]);
-    const gi = await choices('Greet them', gOpts.map(r => ({ label: fill(r.pt, P({ g: S.playerG })), en: fill(r.en, { obrigado: 'thank you' }) })), { note: C.help.greetAll + ' ' + C.help.polite });
+    const gi = await choices('Greet them', gOpts.map(r => ({ label: r.pt, en: r.en })), { note: C.help.greetAll + ' ' + C.help.polite });
     const g = gOpts[gi]; R.polite[0] = g.polite; you(g.pt); if (g.chunk) S.words.chunks.add(g.chunk);
     if (g.polite === 1) { setMood('neutral'); const l = line(pick(CU().REACT.wrongTime[S.slot]), { said: g.pt.split('!')[0] }); speak(l); await pause(readMs(l)); setMood('happy'); }
     else if (g.polite === 0) { setMood('neutral'); const l = line(pick(CU().REACT.curt), ...hello4()); speak(l); await pause(readMs(l)); }
@@ -184,12 +184,12 @@ const Shift = (() => {
     bOpts = shuffle(bOpts);
     if (!first) speak(line(byeT, P(person)));
     const bi = await choices(first ? 'Finish the order' : 'Say goodbye', bOpts.map(r => ({
-      label: fill(r.pt, { obrigado: thanks(S.playerG), total: r.requires && !S.cards[r.requires] ? '…' : N.money(total) }), bonus: r.bonus,
-      en: fill(r.en, { obrigado: 'thank you', total: r.requires && !S.cards[r.requires] ? '…' : N.digits(total) }),
+      label: fill(r.pt, { total: r.requires && !S.cards[r.requires] ? '…' : N.money(total) }), bonus: r.bonus,
+      en: fill(r.en, { total: r.requires && !S.cards[r.requires] ? '…' : N.digits(total) }),
       locked: r.requires && !S.cards[r.requires] ? cardName(r.requires) : null
     })), { note: C.help.bye + ' ' + C.help.polite });
     const b = bOpts[bi]; R.polite[1] = b.polite; if (b.chunk) S.words.chunks.add(b.chunk);
-    you(fill(b.pt, { obrigado: thanks(S.playerG), total: N.money(total) }));
+    you(fill(b.pt, { total: N.money(total) }));
     if (b.bonus) { R.bonus = true; S.words.amounts.add(N.money(total)); }
     if (!b.polite) { setMood('neutral'); speak(line(pick(CU().REACT.byeCurt), {})); }
     else if (first) { await wait(1200); speak(line(byeT, P(person))); }
@@ -271,7 +271,7 @@ const Shift = (() => {
   }
   function start(opts) {
     S = {
-      opts, slot: opts.slot || 'manha', types: opts.types || [1, 2, 3], cards: opts.cards || {}, playerG: opts.playerG || 'm',
+      opts, slot: opts.slot || 'manha', types: opts.types || [1, 2, 3], cards: opts.cards || {},
       n: opts.customers || CFG().customers, i: 0, log: [], cardUses: {},
       words: { items: new Set(), chunks: new Set(), amounts: new Set(), orders: [] },
     };
