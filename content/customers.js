@@ -16,7 +16,7 @@
    casual: true = slang that older customers don't use; thanks: true = it says thank you (so "De nada" can answer it).
    chunk: a phrase worth learning as a block; it goes in the evening journal.
 
-   TYPES: 1 = asks the price of an item they point at, 2 = orders by name, 3 = pays cash, you make change. */
+   TYPES: 1 = asks the price of an item they point at, 2 = orders by name, 3 = asks the total and pays cash (the till gives the change). */
 (window.VIDA = window.VIDA || { content: {} }).content.customers = {
   PEOPLE: [
     // look: skin, hair (short|long|bun|curly|cap|bald), hairColor, shirt; rate/pitch: speech; g: m|f (agreement)
@@ -65,7 +65,7 @@
   PAY: [
     { pt: 'Toma, {paid}.', en: 'Here you go, {paid}.' },
     { pt: 'Tá aqui, {paid}.', en: "Here's {paid}." },
-    { pt: 'Só tenho {paid}. Tem troco?', en: 'I only have {paid}. Do you have change?', chunk: 'Tem troco?' }
+    { pt: 'Só tenho {paid}. Tem troco?', en: 'I only have {paid}. Do you have change?', chunk: 'Tem troco?', change: true } // change: only when they need change back
   ],
 
   // what customers say back. One correction at most, always in character.
@@ -84,11 +84,9 @@
     orderGiveUp: [{ pt: 'Deixa, tá bom assim.', en: "Never mind, that's fine." }],
     totalRight: [{ pt: 'Isso, {right}.', en: 'Right, {right}.' }, { pt: 'Ah, tá.', en: 'Ah, OK.' }],
     totalWrong: [{ pt: '{said}? Na máquina tá {right}.', en: '{said}? The till says {right}.' }],
-    changeRight: [{ pt: 'Certinho, valeu!', en: 'Spot on, thanks!' }, { pt: 'Isso aí, {obrigado}!', en: "That's it, thanks!" }],
-    changeShort: [{ pt: 'Hmm, acho que tá faltando. O troco é {right}.', en: "Hmm, I think that's short. The change is {right}." }],
-    changeOver: [{ pt: 'Opa, você me deu demais! O troco é {right}. Toma de volta.', en: 'Whoa, you gave me too much! The change is {right}. Here, take it back.' }],
     bye: [{ pt: '{obrigado}! Tchau!', en: 'Thanks! Bye!', thanks: true }, { pt: 'Valeu, até amanhã!', en: 'Thanks, see you tomorrow!', thanks: true, casual: true }, { pt: 'Tchau, bom trabalho!', en: 'Bye, have a good shift!' }],
-    byeHappy: [{ pt: 'Que atendimento! Toma, uma gorjeta.', en: 'What service! Here, a tip.' }, { pt: 'Nossa, foi rapidinho, hein! Toma, uma gorjeta.', en: "Wow, that was quick! Here, a tip." }],
+    // a great customer (right, fast and polite): a warmer goodbye, nothing more
+    byeHappy: [{ pt: 'Que atendimento! {obrigado}!', en: 'What service! Thanks!', thanks: true }, { pt: 'Nossa, foi rapidinho, hein! Valeu!', en: 'Wow, that was quick! Thanks!', thanks: true, casual: true }],
     byeCurt: [{ pt: 'Tá… tchau.', en: 'OK… bye.' }]
   }
 };

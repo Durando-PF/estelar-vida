@@ -106,7 +106,7 @@ lines('customers.ORDER', CU.ORDER, { need: ['order'] });
 lines('customers.TOTAL', CU.TOTAL);
 lines('customers.PAY', CU.PAY, { need: ['paid'] });
 const REACT_NEED = { curt: [], priceRight: [], priceWrong: ['right'], orderRight: [], orderMissing: ['missing'], orderExtra: ['extra'], orderGiveUp: [],
-  totalRight: [], totalWrong: ['right'], changeRight: [], changeShort: ['right'], changeOver: ['right'], bye: [], byeHappy: [], byeCurt: [] };
+  totalRight: [], totalWrong: ['right'], bye: [], byeHappy: [], byeCurt: [] };
 for (const k in REACT_NEED) lines(`customers.REACT.${k}`, CU.REACT[k], { need: REACT_NEED[k] });
 TIMES.forEach(t => lines(`customers.REACT.wrongTime.${t}`, CU.REACT.wrongTime && CU.REACT.wrongTime[t], { need: ['said'] }));
 
@@ -140,9 +140,14 @@ for (const g of ['orderItems', 'changeItems']) {
   if (!(o.min >= 1 && o.max >= o.min)) err('shift.' + g, 'needs 1 <= min <= max');
   if (o.cats) { o.cats.forEach(c => { if (!cats.has(c)) err('shift.' + g, `unknown cat ${c}`); }); if (IT.ITEMS.filter(it => o.cats.includes(it.cat)).length < o.max) err('shift.' + g, 'not enough items in those cats'); }
 }
-// the drawer can pay out any change in 5-centavo steps
-const units = [...SH.notes, ...SH.coins].map(N.toCents).sort((a, b) => b - a);
-if (!units.includes(5)) err('shift.coins', 'needs a 0.05 coin so any change can be made');
+// pay: a fixed wage, no tips (VID-007); cash: the till works out the change, there is no drawer (VID-006)
+if (!(SH.wage > 0) || Math.round(SH.wage * 100) !== SH.wage * 100) err('shift.wage', 'needs a positive amount in whole centavos');
+if ('tip' in SH || 'coins' in SH) err('shift', 'tips and the change drawer were removed: no tip or coins');
+if (!(SH.notes || []).length || SH.notes.some(v => !(v > 0))) err('shift.notes', 'needs the notes customers pay with');
+if (!(SH.exactPay >= 0 && SH.exactPay <= 1)) err('shift.exactPay', 'needs a share from 0 to 1');
+if (!SH.receipt || !/\{change\}/.test(SH.receipt.change || '') || !SH.receipt.none) err('shift.receipt', 'needs change (with {change}) and none');
+if (!(CU.PAY || []).some(l => !l.change)) err('customers.PAY', 'needs a line without change: true, for exact payment');
+['byeHappy', 'bye'].forEach(k => (CU.REACT[k] || []).forEach((l, i) => { if (/gorjeta|\btip\b/i.test(l.pt + ' ' + l.en)) err(`customers.REACT.${k}[${i}]`, 'no tips any more'); }));
 if (!SH.verdict.some(v => v.from === 0)) err('shift.verdict', 'needs a line with from: 0');
 SH.verdict.forEach((v, i) => checkLine(`shift.verdict[${i}]`, v));
 TIMES.forEach(t => checkLine(`shift.intro.${t}`, SH.intro && SH.intro[t]));

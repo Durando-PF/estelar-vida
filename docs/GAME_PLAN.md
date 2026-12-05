@@ -10,7 +10,7 @@
 
 The prototype lives in `estelar-vida` (GitHub `Durando-PF/estelar-vida`), plain HTML/JS, no build, no backend. The content validator passes.
 
-**Playable now:** the padaria shift (customer types 1–3, politeness, tips), a full day with three slots, the Portuguese clock, energy, Portuguese level, two side jobs, nightly rent with late payment, teaching cards from people, the São Paulo map with 8 places, the ❔ Help button, the 📱 phone, the journal, saving, the rift story with 4 chapters, and painted portraits for 9 of 10 characters.
+**Playable now:** the padaria shift (customer types 1–3, politeness, a fixed wage), a full day with three slots, the Portuguese clock, energy, Portuguese level, two side jobs, nightly rent with late payment, teaching cards from people, the São Paulo map with 8 places, the ❔ Help button, the 📱 phone, the journal, saving, the rift story with 4 chapters, and painted portraits for 9 of 10 characters.
 
 **Not yet:** spaced-repetition review, bills, the weekly rhythm, the feira livre and haggling, speech input, picture events, guided free-answer conversations, the English course, native-speaker review (0 of 11 content files).
 
@@ -144,15 +144,15 @@ The game uses **one picture map of São Paulo** (not geographic) with a few plac
 - **Planned:** more teachers and cards following the learning path (§7), such as Professora Helena for the formal register and Jú for likes and dislikes.
 
 ### 5.3 The padaria shift (main gameplay)
-- 5–8 customers per shift; a morning or afternoon shift pays R$ 45 + tips (R$ 55 after the CPF).
+- 5–8 customers per shift; a morning or afternoon shift pays a fixed R$ 55 (R$ 65 after the CPF), however it went. No tips: tipping is rare at a São Paulo padaria.
 - **Customer types:**
   1. 🏷️ **Price:** points at an item → say the price (pick the words or type it)
   2. 🧺 **Order:** orders by name → tap items from the shelf into the tray; if something's wrong, they tell you once
-  3. 💵 **Cash:** brings items to the till → say the total, then count change from the drawer
+  3. 💵 **Cash:** brings items to the till → say the total; the till works out the change and shows it
   4. *(Planned)* Talks fast or uses slang ("Quanto que tá?", "mano", "meu")
   5. *(Planned, after the conditional)* Complaint or special request → polite language
-- **Politeness:** the right greeting for the time of day earns tips; "Boa noite" at 8 a.m. gets a friendly correction; "Fala." gets a look.
-- **Speed:** a bar under the customer; fast answers earn a tip. Nobody ever walks out.
+- **Politeness:** the right greeting for the time of day gets a warmer goodbye; "Boa noite" at 8 a.m. gets a friendly correction; "Fala." gets a look.
+- **Speed:** a bar under the customer; fast answers cheer the customer up and count in Seu Zé's verdict. Nobody ever walks out.
 - **Planned:** restocking as a small sorting game (laticínios, frios, limpeza…).
 
 ### 5.4 People
@@ -186,7 +186,7 @@ The game uses **one picture map of São Paulo** (not geographic) with a few plac
 |---|---|
 | Starting money | R$ 40 |
 | Rent (nightly in the prototype) | R$ 110 |
-| Padaria shift | R$ 45 + tips (R$ 55 after the CPF) |
+| Padaria shift | R$ 55 (R$ 65 after the CPF), fixed |
 | Dona Ivone's shopping errand | R$ 15 (listen to her list, pick it from the shelf) |
 | Jú's sarau flyers | R$ 10 + R$ 2 a flyer (greet each passer-by right for the time of day) |
 | Food | "Me vê…" at the padaria, Mercadão and Feirinha; restores energy |

@@ -1,7 +1,8 @@
 /* Estelar Vida: one padaria shift (the core gameplay).
    Shift.start({slot, types, cards, playerG, done}) draws the counter into #screen, serves the customers one at a time,
    then calls finished(result), shows the end-of-shift summary and calls done(result) when the player taps on.
-   Every customer: greet → their request (type 1 price / 2 order / 3 total + change) → goodbye.
+   Every customer: greet → their request (type 1 price / 2 order / 3 total, then the till shows the change) → goodbye.
+   The shift pays a fixed wage (opts.wage) once, when it is finished; there are no tips and no drawer to count from.
    One decision on screen at a time; at most one correction, said by the customer; no red X. */
 'use strict';
 const Shift = (() => {
@@ -39,12 +40,12 @@ const Shift = (() => {
   }
   function hud() {
     const h = $('#hud-shift');
-    if (h) h.innerHTML = `<span title="Customer">👤 ${Math.min(S.i + 1, S.n)}/${S.n}</span><span title="Tips this shift">🪙 ${reais(S.tips)}</span>`;
+    if (h) h.innerHTML = `<span title="Customer">👤 ${Math.min(S.i + 1, S.n)}/${S.n}</span>`;
     const b = $('#b-hints'); if (b) b.textContent = U.hints;
   }
   const { setWho, setMood, speak, you, pause, readMs, setPanel, choices, amountPanel } = UI;
 
-  /* ---------- patience (never ends a customer; only the tip and the face) ---------- */
+  /* ---------- patience (never ends a customer; only the face and the goodbye) ---------- */
   function timerStart(type) {
     S.t0 = performance.now(); S.ttype = type;
     const bar = $('#patience i'), sp = CFG().speed[type];
@@ -85,35 +86,6 @@ const Shift = (() => {
       draw();
     });
   }
-  // make change from the drawer
-  function changePanel(prompt) {
-    return new Promise(res => {
-      const pile = [];
-      const pieces = [...CFG().notes.filter(v => v <= 50).map(v => ({ v, note: true })), ...CFG().coins.slice().reverse().map(v => ({ v, note: false }))];
-      const label = v => v >= 1 ? String(v) : String(v.toFixed(2)).replace('0.', '0,');
-      const p = setPanel(`<p class="prompt">${prompt}</p>
-        <div class="pile" id="pile"></div>
-        <p class="running" id="running"></p>
-        <div class="drawer">${pieces.map((x, i) => `<button class="money ${x.note ? 'note' : 'coin'} v${String(x.v).replace('.', '_')}" data-i="${i}"><span>${label(x.v)}</span></button>`).join('')}</div>
-        <div class="row"><button class="ghost" id="clear">Clear</button><button class="primary" id="give">Give the change ✓</button></div>`, { Enter: () => give() });
-      const total = () => pile.reduce((s, x) => s + N.toCents(x.v), 0);
-      const draw = (speakIt) => {
-        $('#pile').innerHTML = pile.length ? pile.map((x, i) => `<button class="money small ${x.note ? 'note' : 'coin'} v${String(x.v).replace('.', '_')}" data-i="${i}"><span>${label(x.v)}</span></button>`).join('')
-          : '<span class="empty">Tap notes and coins to count out the change.</span>';
-        $('#pile').querySelectorAll('.money').forEach(b => b.onclick = () => { pile.splice(+b.dataset.i, 1); sfx('tap'); draw(true); });
-        const t = total();
-        $('#running').innerHTML = t ? `<b>${N.digits(t)}</b> · ${esc(N.money(t))}` : '&nbsp;';
-        $('#give').disabled = !t;
-        if (speakIt && t) say(N.money(t), null);
-      };
-      p.querySelectorAll('.drawer .money').forEach(b => b.onclick = () => { pile.push(pieces[+b.dataset.i]); sfx('coin'); draw(true); });
-      $('#clear').onclick = () => { pile.length = 0; draw(); };
-      const give = () => { if (!total()) return; U.keys = {}; res(total()); };
-      $('#give').onclick = give;
-      draw();
-    });
-  }
-
   /* ---------- the counter strip: what's on the counter ---------- */
   function stripPoint(it) {
     $('#strip').innerHTML = `<div class="pointed"><span class="hand">👉</span><span class="ic big">${it.icon}</span><span class="tag">${N.digits(N.toCents(it.price))}</span></div>`;
@@ -121,6 +93,11 @@ const Shift = (() => {
   function stripTill(items, cents, paid) {
     $('#strip').innerHTML = `<div class="goods">${items.map(x => `<span class="ic">${x.it.icon}${x.q > 1 ? `<sub>×${x.q}</sub>` : ''}</span>`).join('')}</div>
       <div class="till"><span class="till-screen">${N.digits(cents)}</span>${paid ? `<span class="paid-note">${N.digits(paid).replace(',00', '')}</span>` : ''}</div>`;
+  }
+  // the till's receipt after they pay: the change, worked out by the till (never by the player), shown before the goodbye
+  const receiptText = changeCents => changeCents > 0 ? fill(CFG().receipt.change, { change: N.digits(changeCents) }) : CFG().receipt.none;
+  function showReceipt(changeCents) {
+    setPanel(`<p class="prompt receipt"><span class="till-screen">${esc(receiptText(changeCents))}</span></p>`);
   }
   const stripClear = () => { $('#strip').innerHTML = ''; };
 
@@ -130,7 +107,7 @@ const Shift = (() => {
   const hello4 = () => { const s = C.day.SLOTS.find(x => x.id === S.slot); return [{ hello: s.hello.toLowerCase() }, { hello: s.helloEn.toLowerCase() }]; };
   const P = (p, extra) => Object.assign({ obrigado: thanks(p.g) }, extra);
   async function serve(person, type) {
-    const R = { name: person.name, type, right: 0, polite: [0, 0], fast: false, bonus: false, tip: 0 };
+    const R = { name: person.name, type, right: 0, polite: [0, 0], fast: false, bonus: false };
     S.rec = R;
     setWho(person, 'happy'); stripClear(); you('');
     UI.enter();
@@ -185,21 +162,14 @@ const Shift = (() => {
       speak(line(pick(CU().TOTAL), P(person)));
       timerStart(3);
       const a = await amountPanel('Tell them the total (it’s on the till)', total);
-      const totalOk = await amountResult(person, a, total, 'total', true);
-      const paid = payWith(total);
+      await amountResult(person, a, total, 'total'); // only the Portuguese answer is graded
+      // they pay; the till works out the change (paid − total, in whole centavos) and shows it as a receipt
+      const paid = payWith(total), change = paid - total;
       stripTill(o, total, paid);
-      you(''); const pl = line(pick(CU().PAY), { paid: N.money(paid) }, { paid: N.digits(paid) }); speak(pl);
-      const give = await changePanel(`Count out their change (${N.digits(paid)} − ${N.digits(total)})`);
-      const secs = timerStop(), right = paid - total;
-      if (give === right) {
-        R.right = totalOk ? 1 : 0.5; R.fast = secs <= CFG().speed[3].fast;
-        setMood('happy'); sfx('coin'); const l = line(react('changeRight', person), P(person)); speak(l); await pause(readMs(l));
-      } else {
-        R.right = 0; setMood('neutral'); sfx('soft');
-        const l = line(pick(CU().REACT[give < right ? 'changeShort' : 'changeOver']), { right: N.money(right) }, { right: N.digits(right) });
-        speak(l); await pause(readMs(l) + 600);
-      }
-      S.words.amounts.add(N.money(right));
+      you(''); const pl = line(pick(CU().PAY.filter(x => change > 0 || !x.change)), { paid: N.money(paid) }, { paid: N.digits(paid) }); speak(pl);
+      await pause(readMs(pl));
+      showReceipt(change); sfx('coin');
+      await pause(1600);
     }
 
     // 3. goodbye. An order's total comes before the customer's goodbye, so there the player speaks first.
@@ -223,21 +193,16 @@ const Shift = (() => {
     if (b.bonus) { R.bonus = true; S.words.amounts.add(N.money(total)); }
     if (!b.polite) { setMood('neutral'); speak(line(pick(CU().REACT.byeCurt), {})); }
     else if (first) { await wait(1200); speak(line(byeT, P(person))); }
-    // the tip
-    const T = CFG().tip;
-    let tip = T.right * R.right + R.polite.reduce((s, x) => s + T.polite * x / 2, 0) + (R.fast ? T.fast : 0) + (R.bonus ? T.bonusReply : 0);
-    tip = Math.round(tip * 20) / 20; R.tip = tip; S.tips += tip;
-    if (tip > 0) { sfx('coin'); flyTip(tip); }
     hud();
     await pause(1600);
     S.log.push(R);
   }
-  // check a spoken amount (type 1 price, type 3 total); returns true when right
-  async function amountResult(person, a, right, kind, keepTimer) {
-    const secs = keepTimer ? (performance.now() - S.t0) / 1000 : timerStop();
+  // check a spoken amount (type 1 price, type 3 total) and grade it; returns true when right
+  async function amountResult(person, a, right, kind) {
+    const secs = timerStop();
     you(cap(N.money(a.cents)) + '.');
     const ok = a.cents === right;
-    if (kind === 'price') { S.rec.right = ok ? 1 : 0; S.rec.fast = ok && secs <= CFG().speed[1].fast; }
+    S.rec.right = ok ? 1 : 0; S.rec.fast = ok && secs <= CFG().speed[S.rec.type].fast;
     S.words.amounts.add(N.money(right));
     if (ok) { if (!a.helped) cardUse('numeros'); setMood('happy'); sfx('coin'); }
     else { setMood('neutral'); sfx('soft'); }
@@ -254,15 +219,13 @@ const Shift = (() => {
     return null;
   }
   function payWith(cents) {
+    if (Math.random() < (CFG().exactPay || 0)) return cents;
     const notes = CFG().notes.map(N.toCents).filter(v => v > cents);
     if (!notes.length) return Math.ceil(cents / 10000) * 10000;
     return notes.length > 1 && Math.random() < 0.3 ? notes[1] : notes[0];
   }
   function cardUse(id) { if (S.cards[id]) S.cardUses[id] = (S.cardUses[id] || 0) + 1; }
   const cardName = id => { const c = C.school.CARDS.find(x => x.id === id); return c ? c.pt : id; };
-  function flyTip(tip) {
-    const f = el('div', 'flytip', '+' + reais(tip)); $('#scene').appendChild(f); setTimeout(() => f.remove(), 1400);
-  }
 
   /* ---------- start / end ---------- */
   async function run() {
@@ -283,8 +246,9 @@ const Shift = (() => {
     const got = log.reduce((s, r) => s + r.right + (r.polite[0] + r.polite[1]) / 4 + (r.fast ? 1 : 0), 0);
     const share = max ? got / max : 0;
     const v = CFG().verdict.find(x => share >= x.from);
+    const pay = S.opts.wage || CFG().wage; // fixed: the same for every finished shift, however it went
     const result = {
-      wage: S.opts.wage || CFG().wage, tips: Math.round(S.tips * 100) / 100, earned: Math.round(((S.opts.wage || CFG().wage) + S.tips) * 100) / 100,
+      wage: pay, earned: pay,
       share, log, hintsUsed: U.hintsUsed, cardUses: S.cardUses,
       words: { items: [...S.words.items], chunks: [...S.words.chunks], amounts: [...S.words.amounts], orders: S.words.orders }
     };
@@ -295,10 +259,10 @@ const Shift = (() => {
       <div class="boss"><div class="portrait small">${portrait(boss, share >= 0.3 ? 'happy' : 'neutral')}</div>
         <div class="bubble static"><p class="pt">${esc(v.pt)}</p><p class="en">${esc(v.en)}</p></div></div>
       <h2>End of shift</h2>
-      <table class="log"><tr><th></th><th>Customer</th><th title="Got it right">Right</th><th title="Polite">Polite</th><th title="Fast">Fast</th><th>Tip</th></tr>
+      <table class="log"><tr><th></th><th>Customer</th><th title="Got it right">Right</th><th title="Polite">Polite</th><th title="Fast">Fast</th></tr>
       ${log.map(r => `<tr><td>${typeIc[r.type]}</td><td>${esc(r.name)}</td><td>${r.right === 1 ? '⭐' : r.right ? '✨' : '·'}</td>
-        <td>${r.polite[0] + r.polite[1] >= 4 ? '😊' : r.polite[0] + r.polite[1] >= 2 ? '🙂' : '·'}</td><td>${r.fast ? '⚡' : '·'}</td><td>${reais(r.tip)}</td></tr>`).join('')}</table>
-      <div class="pay"><div><span>Wage</span><b>${reais(result.wage)}</b></div><div><span>Tips</span><b>${reais(result.tips)}</b></div><div class="sum"><span>Earned</span><b>${reais(result.earned)}</b></div></div>
+        <td>${r.polite[0] + r.polite[1] >= 4 ? '😊' : r.polite[0] + r.polite[1] >= 2 ? '🙂' : '·'}</td><td>${r.fast ? '⚡' : '·'}</td></tr>`).join('')}</table>
+      <div class="pay"><div class="sum"><span>Shift pay</span><b>${reais(result.earned)}</b></div></div>
       <p class="hint">${result.words.items.length} items and ${result.words.chunks.length} phrases met · ${U.hintsUsed} translations used</p>
       <button class="primary wide" id="sum-next">${esc(S.opts.doneLabel || 'Continue')}</button></div>`;
     sfx('done');
@@ -308,10 +272,10 @@ const Shift = (() => {
   function start(opts) {
     S = {
       opts, slot: opts.slot || 'manha', types: opts.types || [1, 2, 3], cards: opts.cards || {}, playerG: opts.playerG || 'm',
-      n: opts.customers || CFG().customers, i: 0, tips: 0, log: [], cardUses: {},
+      n: opts.customers || CFG().customers, i: 0, log: [], cardUses: {},
       words: { items: new Set(), chunks: new Set(), amounts: new Set(), orders: [] },
     };
     frame(); run();
   }
-  return { start, planTypes, orderDiff, payWith, shelfPanel, makeOrder, orderPt, orderEn };
+  return { start, planTypes, orderDiff, payWith, receiptText, shelfPanel, makeOrder, orderPt, orderEn };
 })();

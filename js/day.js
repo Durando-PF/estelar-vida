@@ -155,7 +155,7 @@ const Day = (() => {
       const J = PP().JOBS[jid];
       if (J.when.includes(s) && !G.jobsToday[jid]) out.push({ icon: '💼', text: `Side job: ${J.title} · ${placeOf(J.place).pt}` });
     });
-    if (need > 0 && isOpen(placeOf('padaria'), s)) out.push({ icon: '🥖', text: `Work a shift at the Padaria (${reais(wage())} + tips)` });
+    if (need > 0 && isOpen(placeOf('padaria'), s)) out.push({ icon: '🥖', text: `Work a shift at the Padaria (${reais(wage())})` });
     Object.keys(G.cards).forEach(id => {
       const c = G.cards[id], d = cardOf(id);
       if (c.state === 'provisional') out.push({ icon: '📇', text: `Use "${d.pt}" right ${d.uses - c.uses} more time${d.uses - c.uses > 1 ? 's' : ''} without Help` });
@@ -300,7 +300,7 @@ const Day = (() => {
       opts.push({ icon: '💬', label: `Talk to ${W.name}`, sub: `${hearts(pid)}${hasNews(pid) ? ' · something new' : G.talked[pid] ? ' · talked just now' : ''}`, go: () => talk(pid) });
     });
     if (id === 'padaria' && isOpen(P, s.id))
-      opts.push({ icon: '🥖', label: 'Work a shift', sub: `${reais(wage())} + tips · ⚡${cost('shift')} · uses the ${s.en.toLowerCase()}${hasCard('numeros') ? ' · cash customers too' : ''}`, disabled: tiredFor('shift'), go: shift });
+      opts.push({ icon: '🥖', label: 'Work a shift', sub: `${reais(wage())} shift pay · ⚡${cost('shift')} · uses the ${s.en.toLowerCase()}${hasCard('numeros') ? ' · cash customers too' : ''}`, disabled: tiredFor('shift'), go: shift });
     jobsAt(id, s.id).forEach(jid => {
       const J = PP().JOBS[jid];
       opts.push({ icon: '💼', label: J.title, sub: `${J.sub} · ⚡${cost(J.kind)} · uses the ${s.en.toLowerCase()}`, disabled: tiredFor(J.kind), go: () => job(jid) });
