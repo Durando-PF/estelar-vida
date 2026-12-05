@@ -24,7 +24,7 @@ Unmarked items are ordinary grammar or follow from how the code uses the line.
 ## 1. Wrong
 
 ### 1a. Lines that assume a man
-The obrigado / obrigada setting already exists. Neutral wording is better than two versions: no code, and nobody is mislabelled.
+Update (VID-013): the player is always a man now, so masculine lines about the player are right as they are. The table below is kept as a record.
 
 | Where | Now | Suggested | Reason |
 |---|---|---|---|

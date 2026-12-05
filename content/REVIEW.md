@@ -31,7 +31,6 @@ Things a reviewer may want to decide:
 - Clock: "São oito e quarenta e cinco" vs. "quinze pras nove"; when to add "da tarde / da noite".
 - Flyers: "Bom dia! Quer um panfleto do sarau?" and the passers-by's reactions: natural on a São Paulo praça?
 - Is "Me vê…" / "Quanto que tá…?" register right for each customer, or should older regulars be more formal?
-- Lines that talk *about* the player assume a man ("o novo inquilino", "Você é novo aqui"). The game has an obrigado/obrigada setting; should these lines follow it too?
 - Slang: is "da hora", "mano", "Ibira" (for Ibirapuera) and "Cê acostuma" natural for a young paulistana, and not dated?
 - The Alfândega scenes (Seu Osvaldo: "Pega uma senha", "comprovante de residência", "carimbo") and the sarau poem lines: natural and funny, not mocking?
 - The map picture (`art/city/city.webp`, not text, but worth a look): does it read as São Paulo to a paulistano? Known nitpick: the yellow taxi (SP taxis are white).

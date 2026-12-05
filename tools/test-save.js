@@ -31,7 +31,7 @@ function storage(data) {
   return s;
 }
 const files = [...fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8').matchAll(/<script src="([^"]+)"/g)].map(m => m[1]);
-// one page load. The screen is pretend: UI stops at each line or choice until the test answers
+// one page load. The screen is pretend: UI stops at each line or choice until the test answers (Enter on the journal waits a moment after it shows, so a test moves the clock on: Date.now = () => 9e15)
 function page(store, search) {
   const els = {}, toasts = [];
   const element = () => new Proxy({ hidden: true, textContent: '', innerHTML: '', classList: { toggle() { }, add() { }, remove() { } }, remove() { }, after(e) { if (e && e.id) els['#' + e.id] = e; }, querySelectorAll: () => [], querySelector: () => element(), getAttribute: () => '', setAttribute() { } },
@@ -54,7 +54,7 @@ function page(store, search) {
     var Shift = { start(o) { st.shift = o; } };
     var Jobs = { run(id, ctx) { st.jobCtx = ctx; return new Promise(r => { st.jobDone = r; }); } };
     var Talk = { run: () => stop({ talk: 'talk' }) };
-    var City = { start() {} }, CityAudio = { start() {} }, room = () => '', placePic = () => '', mapArt = () => { st.map++; return ''; }, waitMapArt = () => {}, MAP_READY = new Set(), loadPlaces = () => {}, showToast = t => toasts.push(t), SET = { playerG: 'm' }, sfx = () => {};
+    var City = { start() {} }, CityAudio = { start() {} }, room = () => '', placePic = () => '', mapArt = () => { st.map++; return ''; }, waitMapArt = () => {}, MAP_READY = new Set(), loadPlaces = () => {}, showToast = t => toasts.push(t), SET = {}, sfx = () => {};
     var Review = { run: async () => {}, stop: g => { st.stopped = true; }, unknown: { list: () => [] } };`);
   if (!run('typeof DEV !== "undefined"')) run('var DEV = false;');
   load('js/save.js'); load('js/day.js');
@@ -147,7 +147,7 @@ const put = g => storage({ [KEY]: JSON.stringify(g) });
     const s = put(game({ day: 2, phase: 'journal' }, { rent: 'paid' })), p = page(s); const g = p.Save.load();
     s.blocked = true; await p.start(g);
     ok(!!p.els['#savewarn'], 'a failed save shows the warning bar');
-    p.ev('U.keys.Enter()'); await tick(); await p.tap();
+    p.ev('Date.now = () => 9e15; U.keys.Enter()'); await tick(); await p.tap();
     ok(p.at('Not saved') && !p.at('Saved. Sleep'), 'it does not say "Saved" when it was not');
   }
   {
@@ -207,7 +207,7 @@ const put = g => storage({ [KEY]: JSON.stringify(g) });
     eq([p.saved().money, p.saved().phase], [40, 'journal'], 'three reloads later: paid once, at the journal');
   }
   { // a new day asks again
-    const s = put(game({ phase: 'journal', slot: 3, day: 2, money: 40 }, { rent: 'paid' })), p = page(s); await p.start(); p.ev('U.keys.Enter()'); await tick();
+    const s = put(game({ phase: 'journal', slot: 3, day: 2, money: 40 }, { rent: 'paid' })), p = page(s); await p.start(); p.ev('Date.now = () => 9e15; U.keys.Enter()'); await tick();
     eq([p.saved().day, p.saved().today.rent, p.saved().phase], [3, null, 'wake'], 'sleep starts a day with the rent not settled');
   }
   // a chapter that ends in the day: closing in the next one's first lines
@@ -266,7 +266,7 @@ const put = g => storage({ [KEY]: JSON.stringify(g) });
   { // the review breaks: the journal comes anyway, and you can sleep
     const p = page(put(game({ phase: 'journal', slot: 3, day: 2 }, { rent: 'paid' }))); p.ev('Review.run = async () => { throw new Error("a test: this error is meant to be here"); }; console = { error() {} };');
     await p.start(); ok(p.st.stopped && p.els['#screen'].innerHTML.includes('journal'), 'a broken review ends and the journal shows');
-    p.ev('U.keys.Enter()'); await tick(); eq(p.saved().day, 3, 'and you can sleep');
+    p.ev('Date.now = () => 9e15; U.keys.Enter()'); await tick(); eq(p.saved().day, 3, 'and you can sleep');
   }
 
   console.log(bad ? `\n${bad} of ${n} failed` : `\nSaves OK: ${n} checks`);
