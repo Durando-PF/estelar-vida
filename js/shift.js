@@ -159,7 +159,9 @@ const Shift = (() => {
     } else if (type === 2) {
       const OI = CFG().orderItems, o = makeOrder(OI.min, OI.max, OI.maxQty, OI.cats); total = orderCents(o);
       o.forEach(x => S.words.items.add(x.it.id));
-      speak(line(pick(CU().ORDER), P(person, { order: orderPt(o) }), { order: orderEn(o) }));
+      const ask = line(pick(CU().ORDER), P(person, { order: orderPt(o) }), { order: orderEn(o) });
+      S.words.orders.push({ pt: ask.pt, en: ask.en }); // for the night recap
+      speak(ask);
       timerStart(2);
       const tray = {};
       for (let attempt = 0; attempt < 2; attempt++) {
@@ -284,7 +286,7 @@ const Shift = (() => {
     const result = {
       wage: S.opts.wage || CFG().wage, tips: Math.round(S.tips * 100) / 100, earned: Math.round(((S.opts.wage || CFG().wage) + S.tips) * 100) / 100,
       share, log, hintsUsed: U.hintsUsed, cardUses: S.cardUses,
-      words: { items: [...S.words.items], chunks: [...S.words.chunks], amounts: [...S.words.amounts] }
+      words: { items: [...S.words.items], chunks: [...S.words.chunks], amounts: [...S.words.amounts], orders: S.words.orders }
     };
     if (S.opts.finished) S.opts.finished(result);
     const typeIc = { 1: '🏷️', 2: '🧺', 3: '💵' };
@@ -307,7 +309,7 @@ const Shift = (() => {
     S = {
       opts, slot: opts.slot || 'manha', types: opts.types || [1, 2, 3], cards: opts.cards || {}, playerG: opts.playerG || 'm',
       n: opts.customers || CFG().customers, i: 0, tips: 0, log: [], cardUses: {},
-      words: { items: new Set(), chunks: new Set(), amounts: new Set() }, 
+      words: { items: new Set(), chunks: new Set(), amounts: new Set(), orders: [] },
     };
     frame(); run();
   }

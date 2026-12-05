@@ -46,10 +46,11 @@ Tap **Start day 1** (or **Continue**). One day takes about 15–20 minutes:
    Jú at the praça pays you to hand out sarau flyers to passers-by, greeting each one right for the time of day (R$ 10 + R$ 2 for each right greeting).
 6. **Night.** Dona Ivone knocks for the rent: R$ 110. You start with R$ 40. A shift alone isn't enough; a shift plus a side job is.
    Or ask "Posso pagar amanhã?": she takes what you have and the rest, plus a R$ 5 fee, goes onto tomorrow (never a game over).
-   Then **the night review** (Antes de dormir): up to 5 things you have met, typed from memory (phrases, orders, prices, times).
-   Accents, capitals and "por favor" don't matter, "pra" = "para", and numbers must be in words. An answer the game doesn't know is never called wrong.
-   A right answer comes back after 1, 3, 7, 14, then 30 real days; a miss comes back the next game night. ❔ Help and Skip are always there.
-   It never changes money, XP, hearts, energy or sleep. ⚙ Settings can copy or clear the answers it didn't understand.
+   Then **Hoje você aprendeu** (today you learned): up to 6 things you met today, one per row, Portuguese on top and English
+   below: phrases, prices (in words, R$ below) and the orders you heard. Tap a row to hear it, then one Continuar opens the journal.
+   No typing, no grading. A day with nothing met goes straight to the journal; after Continue a reload doesn't show it again.
+   The older typed review (Antes de dormir: answers from memory, spaced repeats) is turned off, not deleted: `const QUIZ` in
+   `js/day.js` (set `VIDA.nightQuiz = true` before it loads) brings it back. Neither changes money, XP, hearts, energy or sleep.
 7. **Journal.** Cards, friends, and every item, phrase and amount you met today, with English. Tap to hear. **Dormir** saves and starts the next day.
 
 The question to feel: **does the bairro make you want to come back tomorrow?**
@@ -112,15 +113,17 @@ A shift or side job is saved when it is finished: closing the page in the middle
 | `js/talk.js` | a conversation with someone in the bairro: lines, replies, practice, cards, job offers |
 | `js/jobs.js` | the side jobs: Dona Ivone's shopping, Jú's flyers |
 | `js/day.js` | the day: wake, the map, places, three slots, rent, journal, sleep |
-| `content/review.js` | the night review: phrases, situations, accepted answers and known mistakes |
+| `content/review.js` | the typed night review (off for now): phrases, situations, accepted answers and known mistakes |
 | `js/check.js` | reads a typed answer: right, a known mistake, digits, or not understood |
-| `js/reviewpick.js` | picks tonight's questions and when each comes back; leaves out saved questions that are gone from the game |
-| `js/review.js` | the night review screen |
+| `js/reviewpick.js` | the typed review: picks tonight's questions and when each comes back; leaves out saved questions that are gone from the game |
+| `js/recap.js` | the night recap's rows: today's phrases, prices and orders, one of each in turn, 6 at most, no repeats |
+| `js/review.js` | the night screen: the recap (Hoje você aprendeu), and the typed review behind its flag |
 | `js/save.js` | the versioned save, its dated copies and Restore (unknown versions are copied, never deleted) |
 | `js/main.js` | title screen and settings |
 | `css/vida.css` | styles, phone-first |
 | `tools/validate.js` | content validator |
-| `tools/test-review.js` | tests the review's answers and its picking |
+| `tools/test-review.js` | tests the typed review's answers and its picking, and that its flag is off |
+| `tools/test-recap.js` | tests the night recap: rows, repeats, an empty day, Continue saved once, reloads, the quiz flag |
 | `tools/test-save.js` | tests saving, copies, old saves, full storage, and closing the page at any moment |
 
 ## Check the content
@@ -128,6 +131,7 @@ A shift or side job is saved when it is finished: closing the page in the middle
 ```
 node tools/validate.js
 node tools/test-review.js
+node tools/test-recap.js
 node tools/test-save.js
 ```
 

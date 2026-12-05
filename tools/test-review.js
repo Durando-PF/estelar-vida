@@ -133,5 +133,12 @@ for (let k = 0; k < 200; k++) {
   ok(P.pick({ ...save([]), day: 3 }, day(1)).every(k => !/gone/.test(k)), 'gone ids are never picked again');
   for (const r of [undefined, null, 5, {}, { items: null }, { items: {}, tonight: { day: 1 }, doneDay: 0 }]) { G = { ...g0(), review: r }; let e = null; try { P.tonight(G, day(1)); P.finish(G); } catch (x) { e = x; } ok(!e, 'a damaged review does not crash: ' + JSON.stringify(r)); }
 }
+{ // VID-011: the typed quiz is off (the recap shows instead) but kept: one flag in js/day.js brings it back.
+  // Everything above tests the quiz as it runs with the flag on; tools/test-recap.js tests the recap and the quiz screen.
+  const src = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
+  ok(/const QUIZ = VIDA\.nightQuiz === true;/.test(src('js/day.js')) && /Review\.run\(G, store, QUIZ\)/.test(src('js/day.js')), 'the quiz flag is in js/day.js, off by default');
+  ok(/async function run\(G, store, quiz\)[\s\S]*if \(!quiz\) return recap\(G, store\);[\s\S]*P\.tonight\(G, today\(\)\)/.test(src('js/review.js')), 'the quiz code is kept behind the flag');
+  ok(src('index.html').includes('content/review.js') && src('index.html').includes('js/reviewpick.js'), 'its content and picker still load');
+}
 console.log(bad ? `\n${bad} of ${n} failed` : `\nReview OK: ${n} checks`);
 process.exit(bad ? 1 : 0);

@@ -6,7 +6,8 @@
 'use strict';
 const Save = (() => {
   const KEY = DEV ? 'estelar_vida_dev_save' : 'estelar_vida_save', VERSION = 3;
-  const blankDay = money => ({ items: [], chunks: [], amounts: [], did: [], earned: 0, startMoney: money, rent: null });
+  // orders: the order lines met today, {pt, en}, for the night recap (VID-011; older saves get an empty list)
+  const blankDay = money => ({ items: [], chunks: [], amounts: [], orders: [], did: [], earned: 0, startMoney: money, rent: null });
   function fresh() {
     return {
       v: VERSION, day: 1, phase: 'wake', slot: 0, at: 'casa', money: C.day.startMoney, owed: 0, lateCount: 0,
@@ -43,7 +44,7 @@ const Save = (() => {
   const sound = g => Number.isFinite(g.day) && Number.isFinite(g.money) && isObj(g.today) && Array.isArray(g.journal);
   function fillIn(g) {
     for (const k of ['cards', 'hearts', 'done', 'talked', 'jobs', 'jobsToday', 'flags', 'stats']) if (!isObj(g[k])) g[k] = {};
-    for (const k of ['items', 'chunks', 'amounts', 'did']) if (!Array.isArray(g.today[k])) g.today[k] = [];
+    for (const k of ['items', 'chunks', 'amounts', 'orders', 'did']) if (!Array.isArray(g.today[k])) g.today[k] = [];
     return g;
   }
   // raw text → { kind: ok | old | newer | unreadable, g }

@@ -380,6 +380,9 @@ main#screen { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .rv-links { display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; margin-top: 10px; }
 .rv-links[hidden], .rv .typeform[hidden] { display: none; }
 #rv-next { margin-top: 12px; }
+/* the night recap (VID-011): journal rows, one per line so long orders fit a phone */
+.recap .jlist { grid-template-columns: 1fr; margin-top: 10px; }
+.recap .jrow { width: 100%; }
 .set-row small.hint { display: block; margin: 0; }
 
 /* development mode */

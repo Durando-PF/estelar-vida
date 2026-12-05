@@ -175,6 +175,7 @@ The game uses **one picture map of São Paulo** (not geographic) with a few plac
 - Romance: optional and light, or left out. Decide later.
 
 ### 5.5 Journal and review
+- **Built:** after the rent, **Hoje você aprendeu**: up to 6 of today's phrases, prices and orders (Portuguese, English below, tap to hear), one Continue, no typing or grading (VID-011, owner play test 2026-12-05: the typed quiz was confusing). The typed review with spaced repeats is built but turned off by one flag in `js/day.js`.
 - **Built:** each night the journal shows your cards, friends, and every item, phrase and amount you met that day, with English. Tap to hear.
 - **Next (the biggest missing piece):** a 2–3 minute nightly review with spaced repetition (FSRS). Phrases you're weak on come back on purpose in tomorrow's customers and talks.
 
