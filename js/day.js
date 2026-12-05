@@ -238,16 +238,38 @@ const Day = (() => {
       <span class="cl-status">${esc(r.status)}</span>${r.practice ? `<small>${esc(r.practice)}</small>` : ''}</li>`).join('')}</ul>` : `<p class="hint cl-empty">${esc(T.empty)}</p>`;
     sh.innerHTML = `<div class="sheet-card phone-card cards-card" role="dialog" aria-modal="true" aria-labelledby="cards-h" tabindex="-1">
       <h3 id="cards-h">${esc(T.title)}</h3>${list}<button class="primary wide" id="cards-close">${esc(fromPhone ? T.back : T.close)}</button></div>`;
-    sh.hidden = false;
+    sh.hidden = false; sh.onkeydown = null;
+    const card = $('.cards-card', sh);
+    let release = () => {};
     const close = () => {
-      sh.hidden = true; sh.onkeydown = null;
+      release(); sh.hidden = true;
       const b = (chip && $(`#hud-day [data-card="${chip}"]`)) || $('#phone'); if (b && b.focus) b.focus();
     };
-    const back = fromPhone ? () => { phone(); const b = $('#phone-cards'); if (b) b.focus(); } : close;
+    const back = fromPhone ? () => { release(); phone(); const b = $('#phone-cards'); if (b) b.focus(); } : close;
     $('#cards-close').onclick = back;
     sh.onclick = e => { if (e.target === sh) close(); };
-    sh.onkeydown = e => { if (e.key === 'Escape') { e.preventDefault(); back(); } };
-    $('.cards-card', sh).focus();
+    release = trapKeys(window, sh, card, back);
+    card.focus();
+  }
+  // While the card list is open (VID-015): the game's keys (1–8 open a place, Space/Enter go on, h for Help) never reach the
+  // screen behind, Tab stays inside the list, Esc does what its button does. One keydown listener on the window, in the
+  // capture phase, so it runs before the game's own (js/ui.js) wherever the focus is. Returns release(): the keys work again.
+  // If something else redraws or hides the sheet, the next key releases it by itself.
+  function trapKeys(win, sh, card, onEsc) {
+    const trap = e => {
+      if (sh.hidden || !card.isConnected) return release();
+      e.stopPropagation();
+      if (e.key === 'Escape') { e.preventDefault(); onEsc(); return; }
+      if (e.key !== 'Tab') return;
+      const f = [...card.querySelectorAll('button:not([disabled]), [href], input, [tabindex]:not([tabindex="-1"])')];
+      const doc = card.ownerDocument, i = f.indexOf(doc && doc.activeElement), last = f.length - 1;
+      if (!f.length) { e.preventDefault(); card.focus(); }
+      else if (e.shiftKey && i <= 0) { e.preventDefault(); f[last].focus(); }
+      else if (!e.shiftKey && (i === last || i < 0)) { e.preventDefault(); f[0].focus(); }
+    };
+    const release = () => win.removeEventListener('keydown', trap, true);
+    win.addEventListener('keydown', trap, true);
+    return release;
   }
 
   /* ---------- wake ---------- */
@@ -599,5 +621,5 @@ const Day = (() => {
     const c = await UI.choices(saved ? 'Saved. Sleep well!' : '⚠️ Not saved: storage is full or blocked.', [{ label: `Start day ${G.day}`, icon: '☀️' }, { label: 'Back to the title screen', icon: '🏠' }]);
     if (c) onQuit && onQuit(); else wake();
   }
-  return { resume, setClock, cardRows };
+  return { resume, setClock, cardRows, trapKeys };
 })();

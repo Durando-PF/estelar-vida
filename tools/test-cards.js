@@ -59,7 +59,7 @@ const { Day } = box.T, CARDS = box.C.school.CARDS, T = box.C.day.CARD_LIST;
   ok(/\$\('#hud-day'\)\.onclick = e => \{ const b = e\.target\.closest && e\.target\.closest\('\[data-g="card"\]'\); if \(b\) cardList\(b\); \}/.test(day), 'a tap on any chip opens the list');
   ok(/<button class="ghost wide" id="phone-cards">/.test(day) && !/\$\{[^}]*\?[^}]*id="phone-cards"/.test(day), 'the phone always has the 📇 Learning cards row');
   ok(/\$\('#phone-cards'\)\.onclick = \(\) => cardList\('phone'\);/.test(day), 'the phone row opens the list');
-  ok(/const back = fromPhone \? \(\) => \{ phone\(\); const b = \$\('#phone-cards'\); if \(b\) b\.focus\(\); \} : close;/.test(day), 'Back from a phone-opened list goes back to the phone, focus on its row');
+  ok(/const back = fromPhone \? \(\) => \{ release\(\); phone\(\); const b = \$\('#phone-cards'\); if \(b\) b\.focus\(\); \} : close;/.test(day), 'Back from a phone-opened list goes back to the phone, focus on its row');
   ok(/fromPhone \? T\.back : T\.close/.test(day), 'the button says Back (phone) or Close (chip)');
   ok(/\(chip && \$\(`#hud-day \[data-card="\$\{chip\}"\]`\)\) \|\| \$\('#phone'\)/.test(day), 'closing a chip-opened list gives the focus back to that chip');
   ok(/e\.key === 'Escape'/.test(day), 'Esc works like the button');
@@ -72,6 +72,56 @@ const { Day } = box.T, CARDS = box.C.school.CARDS, T = box.C.day.CARD_LIST;
   ok(/if \(ok && !U\.helped\) ctx\.useCard\('numeros'\);/.test(talk) && /if \(ok && !U\.helped\) ctx\.useCard\('horas'\);/.test(talk), 'talks: a right answer without Help moves its own card');
   ok(/if \(ok\) \{ if \(!a\.helped\) cardUse\('numeros'\);/.test(shift), 'shifts: a right total without Help moves numeros');
   ok(/useCard\('numeros', \(r\.cardUses \|\| \{\}\)\.numeros \|\| 0\);/.test(day) && /finished: r =>/.test(day), 'shift credit is given when the shift is finished');
+}
+
+/* ---------- the game's keys while the list is open (Vida Reviewer 12:21: "2" opened a place behind the list) ---------- */
+{
+  // a pretend window that delivers a keydown like a browser: capture listeners first, then the game's own (js/ui.js, bubble)
+  const win = { cap: [], bub: [],
+    addEventListener(t, f, c) { if (t === 'keydown') (c ? this.cap : this.bub).push(f); },
+    removeEventListener(t, f, c) { const a = c ? this.cap : this.bub, i = a.indexOf(f); if (i >= 0) a.splice(i, 1); },
+    key(key, shiftKey) {
+      const e = { key, shiftKey: !!shiftKey, stopped: false, prevented: false, stopPropagation() { this.stopped = true; }, preventDefault() { this.prevented = true; } };
+      for (const f of this.cap.slice()) { f(e); if (e.stopped) return e; }
+      for (const f of this.bub.slice()) { f(e); if (e.stopped) return e; }
+      return e;
+    } };
+  const doc = { activeElement: null };
+  const btn = name => ({ name, focus() { doc.activeElement = this; } });
+  const b1 = btn('row'), b2 = btn('close');
+  const card = { isConnected: true, ownerDocument: doc, focus() { doc.activeElement = this; }, querySelectorAll: () => [b1, b2] };
+  const sh = { hidden: false };
+  // the game's shortcut handler, as in js/ui.js: 1–8 open a place, Space/Enter go on
+  const opened = [];
+  const keys = { 1: () => opened.push('casa'), 2: () => opened.push('padaria'), h: () => opened.push('help') };
+  win.addEventListener('keydown', e => { const f = keys[e.key]; if (f) { e.preventDefault(); f(); } else if (e.key === ' ' || e.key === 'Enter') opened.push('skip'); });
+  win.key('2');
+  eq(opened, ['padaria'], 'before the list opens, "2" opens a place');
+  opened.length = 0;
+  let escs = 0;
+  const release = Day.trapKeys(win, sh, card, () => escs++);
+  card.focus();
+  ['1', '2', ' ', 'Enter', 'h'].forEach(k => win.key(k));
+  eq(opened, [], 'while the list is open, 1, 2, Space, Enter and h do nothing behind it');
+  ok(win.key('Tab').prevented && doc.activeElement === b1, 'Tab from the list itself goes to its first button');
+  ok(!win.key('Tab').prevented, 'Tab between buttons is left to the browser');
+  doc.activeElement = b2; ok(win.key('Tab').prevented && doc.activeElement === b1, 'Tab from the last button wraps to the first (focus stays in the list)');
+  ok(win.key('Tab', true).prevented && doc.activeElement === b2, 'Shift+Tab from the first button wraps to the last');
+  doc.activeElement = null; win.key('Tab'); ok(doc.activeElement === b1, 'focus lost to the page: Tab brings it back into the list');
+  ok(win.key('Escape').prevented && escs === 1, 'Esc does what the list button does');
+  release();
+  win.key('2');
+  eq(opened, ['padaria'], 'after the list closes, "2" opens a place again');
+  eq(win.cap.length, 0, 'closing leaves no listener behind');
+  // a list that something else hid (or redrew) lets go by itself on the next key
+  opened.length = 0;
+  Day.trapKeys(win, sh, card, () => escs++);
+  sh.hidden = true; win.key('2');
+  eq([opened, win.cap.length], [['padaria'], 0], 'a hidden list never blocks the game: the key goes through and the trap is gone');
+  // js/day.js uses it for the list, and every way out lets go
+  const list = read('js/day.js').split('function cardList')[1].split('function trapKeys')[0];
+  ok(/release = trapKeys\(window, sh, card, back\);/.test(list), 'the card list traps the keys while it is open');
+  ok(/const close = \(\) => \{\s*release\(\); sh\.hidden = true;/.test(list), 'Close (and a tap outside) lets go before hiding');
 }
 
 console.log(bad ? `\n${bad} of ${n} failed` : `\nCards OK: ${n} checks`);
