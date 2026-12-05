@@ -44,7 +44,7 @@ async function say(pid, st, o) {
   await B.Talk.run(pid, { steps: [st] }, ctx(o.slot || 'manha'));
   return run('SAID').map(plain);
 }
-const has = s => /(?<!\{)\{[^{}|\n\r]+\|[^{}|\n\r]+\}(?!\})/.test(s);
+const has = s => /\{[^{}]*\|/.test(s);   // loose on purpose: anything that might be a pair counts
 const G_ALL = ['m', 'f', undefined, 'x', ''];
 
 (async () => {
@@ -117,6 +117,22 @@ const G_ALL = ['m', 'f', undefined, 'x', ''];
   eq(await pt('ze', S('{ÓTIMO|ÓTIMA}. {o senhor|a senhora}'), { g: 'f' }), ['ÓTIMA. a senhora'], 'case and multi-word alternatives kept');
   for (const bad of ['{|nova}', '{novo|}', '{novo|{nova}}', '{{novo|nova}}', '{novo\n|nova}', '{novo|\nnova}', '{novo|nova|novx}', '{novo nova}', '{|}'])
     for (const g of ['m', 'f']) eq(await pt('ze', S(`Oi ${bad} aqui.`), { g }), [`Oi ${bad} aqui.`], `malformed left alone: ${JSON.stringify(bad)} (${g})`);
+  // a good-looking pair inside a malformed or unclosed group stays as written too (review finding 1)
+  const LS = String.fromCharCode(0x2028), PS = String.fromCharCode(0x2029);
+  const inside = [
+    ['{novo|prefixo {velho|velha} fim}', '{novo|prefixo {velho|velha} fim}'],
+    ['{novo|{velho|velha}}', '{novo|{velho|velha}}'],
+    ['{a {velho|velha}', '{a {velho|velha}'],
+    ['{novo|nova}}', '{novo|nova}}'],
+    ['{novo|nova', '{novo|nova'],
+    // Unicode line and paragraph separators are line breaks: rejected like \n and \r (review finding 2)
+    [`{novo${LS}|nova}`, `{novo${LS}|nova}`], [`{novo|${LS}nova}`, `{novo|${LS}nova}`],
+    [`{novo${PS}|nova}`, `{novo${PS}|nova}`], [`{novo|no${PS}va}`, `{novo|no${PS}va}`]
+  ];
+  for (const [src, want] of inside) for (const g of ['m', 'f'])
+    eq(await pt('ze', S(`Oi ${src} aqui.`), { g }), [`Oi ${want} aqui.`], `malformed left alone: ${JSON.stringify(src)} (${g})`);
+  eq(await pt('ze', S('x} {novo|nova} {a|{b}} {Velho|Velha}.'), { g: 'f' }), ['x} nova {a|{b}} Velha.'], 'good pairs around a malformed group still resolve (f)');
+  eq(await pt('ze', S('x} {novo|nova} {a|{b}} {Velho|Velha}.'), { g: 'm' }), ['x} novo {a|{b}} Velho.'], 'good pairs around a malformed group still resolve (m)');
   const en = await say('ze', S('{Pronto|Pronta}!', 'Ready {x|y}!', 'pronto {a|b}'), { g: 'f' });
   eq(en, [{ pt: 'Pronta!', en: 'Ready {x|y}!', chunk: 'pronto {a|b}' }], 'English and chunk stay as authored');
   // nested then inside an ask reply

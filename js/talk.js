@@ -12,11 +12,27 @@ const Talk = (() => {
   const cardName = id => (C.school.CARDS.find(c => c.id === id) || {}).pt || id;
   // player agreement: "{Misterioso|Misteriosa}" in an NPC's Portuguese picks the form for the player's
   // obrigado/obrigada setting ('f' = feminine, anything else masculine). Both sides must be nonempty, with no
-  // braces, pipes or line breaks. English and chunk stay as authored; a line without a pair is passed on unchanged.
-  const PAIR = /(?<!\{)\{([^{}|\n\r]+)\|([^{}|\n\r]+)\}(?!\})/g;
+  // braces, pipes or line breaks. A brace group that is not a clean pair (nested, unclosed, or with a stray "}" right
+  // after it) is left exactly as written, pairs inside it too. English and chunk stay as authored; a line without a
+  // pair is passed on unchanged.
+  const NOT_IN_PAIR = /[{}|\n\r\u2028\u2029]/;
+  const pairs = (s, f) => {
+    let out = '', i = 0;
+    for (;;) {
+      const open = s.indexOf('{', i);
+      if (open < 0) return out + s.slice(i);
+      let d = 0, j = open;
+      for (; j < s.length; j++) { if (s[j] === '{') d++; else if (s[j] === '}' && --d === 0) break; }
+      if (j >= s.length) return out + s.slice(i);   // unclosed: leave the rest alone
+      const inner = s.slice(open + 1, j), bar = inner.indexOf('|'), a = inner.slice(0, bar), b = inner.slice(bar + 1);
+      const ok = bar > 0 && b && !NOT_IN_PAIR.test(a) && !NOT_IN_PAIR.test(b) && s[j + 1] !== '}';
+      out += s.slice(i, open) + (ok ? (f ? b : a) : s.slice(open, j + 1));
+      i = j + 1;
+    }
+  };
   const agree = l => {
     if (!l || typeof l.pt !== 'string') return l;
-    const f = SET.playerG === 'f', pt = l.pt.replace(PAIR, (m, a, b) => f ? b : a);
+    const pt = pairs(l.pt, SET.playerG === 'f');
     return pt === l.pt ? l : { ...l, pt };
   };
   async function react(ok, st, P, pid, ctx, right, rightEn) {
