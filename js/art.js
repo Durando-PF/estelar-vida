@@ -93,7 +93,30 @@ function park(slot) {
     <rect x="196" y="60" width="5" height="90" fill="#444"/><circle cx="198" cy="58" r="8" fill="${slot === 'noite' ? '#ffe08a' : '#ddd'}"/>
   </svg>`;
 }
-// the São Paulo map: an empty city picture; js/city.js adds the people, vehicles and front objects into .city
-function mapArt(slot) {
-  return `<img class="map-img" src="art/city/city-${slot}.webp" onerror="this.onerror=null;this.src='art/city/city.webp'" alt="" draggable="false"><div class="city" aria-hidden="true"></div>`;
+// the São Paulo map: an empty city picture; js/city.js adds the people, vehicles and front objects into .city.
+// try: the Retry count after a failed load, so the browser asks for the picture again
+const mapSrc = (slot, tryN) => `art/city/city-${slot}.webp${tryN ? '?r=' + tryN : ''}`;
+function mapArt(slot, tryN) {
+  return `<img class="map-img" src="${mapSrc(slot, tryN)}" alt="" draggable="false"><div class="city" aria-hidden="true"></div>`;
+}
+// map pictures already loaded and decoded: showing one again needs no loading screen
+const MAP_READY = new Set();
+// waits for the map picture: its time-of-day one, else the plain city picture (art/city/city.webp).
+// done('ok') once one has loaded and decoded, done('failed') if neither loads. Calls done once at most
+function waitMapArt(img, done) {
+  const srcs = [img.getAttribute('src'), 'art/city/city.webp'];
+  let i = 0, over = false;
+  const finish = r => { if (over) return; over = true; img.onload = img.onerror = null; done(r); };
+  const loaded = () => {
+    if (over) return;
+    const src = img.getAttribute('src');
+    const still = () => !over && img.getAttribute('src') === src;
+    // a picture that can't be decoded is as unusable as one that didn't load: same fallback and failure path
+    Promise.resolve(img.decode ? img.decode() : 0).then(
+      () => { if (still()) { MAP_READY.add(src); finish('ok'); } },
+      () => { if (still()) failed(); });
+  };
+  const failed = () => { if (over) return; if (++i < srcs.length) img.src = srcs[i]; else finish('failed'); };
+  img.onload = loaded; img.onerror = failed;
+  if (img.complete) { if (img.naturalWidth) loaded(); else if (img.getAttribute('src')) failed(); }
 }

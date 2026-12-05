@@ -215,6 +215,11 @@ const Day = (() => {
 
   /* ---------- the map ---------- */
   let mapAt = null; // where the map was scrolled to, so coming back shows the same part
+  // the map waits for its picture: until it has loaded, a plain "Loading São Paulo…" shows instead of the art, pins and people,
+  // and they all appear together. mapGen: which map is on screen, so a picture that finishes for an older one changes nothing.
+  // mapTry: Retry count after the picture failed
+  let mapGen = 0, mapTry = 0;
+  const MAP_WAIT = 8000; // after this long without the picture, the list of places and Retry show (the picture can still arrive)
   function map() {
     if (G.opening && G.slot < 3) { storyFrame(chapter() || SY().CHAPTERS[G.ch - 1]); return openChapter(); } // the page was closed in a chapter's first lines
     if (chapterDone() && G.slot < 3) return storyBeat();
@@ -236,13 +241,14 @@ const Day = (() => {
       return `<button class="pin${f.news ? ' news' : ''}${f.open ? '' : ' shut'}" data-id="${p.id}" style="left:${p.x}%;top:${p.y}%" aria-label="${esc(p.pt)}, ${esc(p.en)}">
         <span class="pin-ic">${p.icon}</span>${f.news ? '<b class="dot"></b>' : ''}<span class="faces">${faces(f.who)}</span><kbd>${i + 1}</kbd></button>`;
     }).join('');
+    const gen = ++mapGen;
     $('#screen').innerHTML = `<div class="mapscreen">
-      <div class="map ${s.id}"><div class="board">${mapArt(s.id)}<div class="spot"></div>${pins}<div class="cardlayer"></div></div></div>
+      <div class="map ${s.id} loading"><div class="board">${mapArt(s.id, mapTry)}<div class="spot"></div>${pins}<div class="cardlayer"></div></div>
+        <div class="maploading" role="status"><p class="maploading-msg">Loading São Paulo…</p></div></div>
       <div class="mapbar"><b>${esc(s.pt)}</b> · ${esc(s.en)} · ${3 - G.slot} slot${3 - G.slot > 1 ? 's' : ''} left
         ${goalList(goals().slice(0, 3))}
         <span class="hint">${hover ? 'Point at a place to see it, click to go in.' : 'Swipe to see the whole city. Tap a place to see it, tap again to go in.'} Talking and walking are free. 📱 = all goals.</span></div></div>`;
     loadPlaces(s.id);
-    City.start($('#screen').querySelector('.board'), s.id);
     if (DEV) {
       const b = el('button', 'primary wide', '⏩ Skip ahead');
       b.id = 'dev-skip'; $('#screen').querySelector('.mapbar').prepend(b);
@@ -250,10 +256,35 @@ const Day = (() => {
     }
     CityAudio.start($('#screen').querySelector('.mapscreen'), s.id);
     const board = $('#screen').querySelector('.board'), layer = board.querySelector('.cardlayer');
-    const box = $('#screen').querySelector('.map');
-    box.scrollTop = mapAt ? mapAt.y : 0;
-    box.scrollLeft = mapAt ? mapAt.x : (box.scrollWidth - box.clientWidth) / 2;
-    box.onscroll = () => { mapAt = { x: box.scrollLeft, y: box.scrollTop }; };
+    const box = $('#screen').querySelector('.map'), wait = box.querySelector('.maploading');
+    const current = () => gen === mapGen && box.isConnected;
+    // the picture is ready: show the art, pins and people in the same frame, then scroll to where the map was
+    const reveal = () => {
+      if (!current() || box.dataset.shown) return;
+      box.dataset.shown = '1';
+      box.classList.remove('loading', 'failed'); wait.remove();
+      City.start(board, s.id);
+      box.scrollTop = mapAt ? mapAt.y : 0;
+      box.scrollLeft = mapAt ? mapAt.x : (box.scrollWidth - box.clientWidth) / 2;
+      box.onscroll = () => { mapAt = { x: box.scrollLeft, y: box.scrollTop }; };
+    };
+    // no picture (yet): a plain list of the places, so the game still goes on, and Retry
+    const offerList = why => {
+      if (!current() || box.dataset.shown || box.classList.contains('failed')) return;
+      box.classList.add('failed');
+      wait.innerHTML = `<p class="maploading-msg">${why === 'failed' ? "The map picture didn't load." : 'The map is taking a while.'}</p>
+        <ul class="maplist">${D().PLACES.map(p => `<li><button class="choice" data-id="${p.id}"><span class="t">${p.icon} ${esc(p.pt)} <small>${esc(p.en)}</small></span></button></li>`).join('')}</ul>
+        <button class="primary wide" data-retry>↻ Retry</button>`;
+      wait.querySelectorAll('[data-id]').forEach(b => b.onclick = () => go(b.dataset.id));
+      wait.querySelector('[data-retry]').onclick = () => { sfx('tap'); mapTry++; map(); };
+    };
+    // warm: this picture was shown before and is still ready, so it appears at once (in this same frame, no loading screen)
+    const img = board.querySelector('.map-img');
+    if (MAP_READY.has(img.getAttribute('src')) && img.complete && img.naturalWidth) reveal();
+    else {
+      waitMapArt(img, r => { if (r === 'ok') reveal(); else offerList('failed'); });
+      setTimeout(() => offerList('slow'), MAP_WAIT);
+    }
     let sel = null;
     const go = id => { sfx('tap'); place(id); };
     const show = id => {
