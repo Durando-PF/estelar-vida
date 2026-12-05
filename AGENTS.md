@@ -12,7 +12,7 @@ They test on an iPhone (Home Screen app) and a Windows 11 PC.
 
 Several agents may work on this game at once. Each one works in **its own copy**, so nobody overwrites anyone.
 
-1. **Check the board first.** `C:\Users\Gram\Documents\Estelar\WORKING_NOW.md` (outside this repo) lists who
+1. **Check the board first.** `C:\Estelar\WORKING_NOW.md` (outside this repo) lists who
    is working on what. Add a line when you start (agent, branch, folder, which files or area); remove it when
    your work is merged or dropped. If you cannot write that file, tell the owner what to add.
 2. **Own copy, own branch.** Start from fresh `origin/main` in a new git worktree on a new branch
