@@ -129,6 +129,7 @@ A shift or side job is saved when it is finished: closing the page in the middle
 | `tools/test-recap.js` | tests the night recap: rows, repeats, an empty day, Continue saved once, reloads, the quiz flag |
 | `tools/test-save.js` | tests saving, copies, old saves, full storage, and closing the page at any moment |
 | `tools/test-guide.js` | tests the map bar guide: its five steps, where the card and arrow go (phone upright and sideways, PC), hidden symbols, the iPhone safe area, the "seen" setting, and the real guide run on a pretend page |
+| `tools/test-padaria-replies.js` | tests the player's Padaria counter replies: the VID-017 lines, every score, slot and flag kept, the journal glosses, the goodbye help, and the warm/curt goodbye draw in each time of day |
 
 ## Check the content
 
@@ -138,6 +139,7 @@ node tools/test-review.js
 node tools/test-recap.js
 node tools/test-save.js
 node tools/test-guide.js
+node tools/test-padaria-replies.js
 ```
 
 The validator loads the content like the browser does and checks ids, translations, template slots, genders, prices,

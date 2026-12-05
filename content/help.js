@@ -12,7 +12,7 @@
   },
   greetAll: 'Greetings change with the time of day: "Bom dia" (morning), "Boa tarde" (afternoon), "Boa noite" (evening). "Bom" is masculine (o dia), "Boa" is feminine (a tarde, a noite).',
   polite: '"Obrigado" if you\'re a man, "obrigada" if you\'re a woman: it agrees with the speaker. Short answers like "Fala." or "Que foi?" sound rude to a customer.',
-  bye: '"Volte sempre!" (come back soon) and "Até amanhã!" are what a shop says. "Deu…" + the total ("Deu oito e cinquenta") tells them what it came to.',
+  bye: '"Volte sempre!" (come back soon) and "Até mais!" (see you) are how a shop says goodbye. "Deu…" + the total ("Deu oito e cinquenta") tells them what it came to.',
   rent: '"Posso…?" (can I…?) + an infinitive is the polite way to ask: "Posso pagar amanhã?" = can I pay tomorrow? "Desculpa" softens it.',
   talk: 'Pick what you\'d really say. Friendly, curious answers earn friendship ❤️. Nothing here is a test.'
 };
