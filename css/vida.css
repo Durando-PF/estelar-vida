@@ -158,15 +158,31 @@ main#screen { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .seg { display: flex; background: #e6dccb; border-radius: 10px; padding: 2px; flex-wrap: wrap; justify-content: flex-end; }
 .seg button { padding: 6px 10px; border-radius: 8px; font-size: 14px; } .seg button.on { background: #fff; font-weight: 700; }
 
-/* a window over the screen (UI.modal), e.g. the map bar guide (VID-010): fits a phone, scrolls if it must */
+/* a window over the screen (UI.modal), e.g. the map bar guide (VID-012): fits a phone, scrolls if it must */
 .modal-card { max-height: calc(100dvh - 24px - env(safe-area-inset-top)); overflow: auto; box-sizing: border-box; }
 .modal-card:focus { outline: none; }
-.guide { list-style: none; margin: 0 0 12px; padding: 0; }
-.guide li { display: flex; gap: 12px; align-items: flex-start; padding: 8px 0; border-bottom: 1px solid #e6dccb; font-size: 15px; line-height: 1.35; }
-.guide li:last-child { border-bottom: 0; }
-.g-ic { flex: none; min-width: 44px; font-size: 20px; text-align: center; white-space: nowrap; }
-.g-ic sup { font-size: 10px; }
-.guide-btns .primary, .guide-btns .ghost { flex: 1; }
+/* the map bar guide (VID-012): the screen dims, a bright outline goes round one header symbol and an arrow points at it
+   from a small card under the header. Placed by UI.spotlight (js/ui.js); the arrow and outline are plain CSS */
+.sheet.modal.guide-spot { display: block; background: transparent; }
+.sheet.modal.guide-spot.no-target { background: rgba(20,14,30,.35); }
+.spot-below { position: fixed; left: 0; right: 0; bottom: 0; background: rgba(20,14,30,.3); pointer-events: none; }
+.spot-ring { position: fixed; border-radius: 10px; outline: 3px solid #ffd54a; outline-offset: 0; box-shadow: 0 0 0 9999px rgba(20,14,30,.35); pointer-events: none; }
+.spot-arrow { position: fixed; width: 4px; margin-left: -2px; background: #ffd54a; border-radius: 2px; pointer-events: none; }
+.spot-arrow::before { content: ''; position: absolute; left: -6px; top: -10px; border: 8px solid transparent; border-top: 0; border-bottom: 10px solid #ffd54a; }
+.spot-ring[hidden], .spot-arrow[hidden] { display: none; }
+.guide-spot .modal-card.sheet-card { position: fixed; max-width: none; border-radius: 14px; padding: 12px 14px 14px; box-shadow: 0 8px 24px rgba(0,0,0,.35); border: 3px solid #ffd54a; }
+.spot-count { margin: 0; font-size: 12px; color: var(--soft); }
+.guide-spot .modal-card h3 { margin: 0 0 4px; font-size: 16px; }
+.spot-text { margin: 0 0 10px; font-size: 15px; line-height: 1.4; }
+.spot-ex { margin: 0 0 12px; display: inline-flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 10px; background: #3a2f52; color: #fff; outline: 3px solid #ffd54a; outline-offset: 2px; font-size: 15px; }
+.spot-ex[hidden] { display: none; }
+.spot-ex-l { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; opacity: .8; }
+.spot-btns { justify-content: space-between; }
+.spot-btns button { flex: 1; min-height: 44px; min-width: 44px; }
+@media (prefers-reduced-motion: no-preference) {
+  .spot-ring, .spot-arrow { transition: left .2s, top .2s, width .2s, height .2s; }
+  .guide-spot .modal-card { transition: left .2s, top .2s; }
+}
 
 @media (min-width: 700px) {
   body { padding: 16px 0; } #app { height: calc(100dvh - 32px); border-radius: 18px; }

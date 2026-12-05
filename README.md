@@ -36,7 +36,7 @@ Tap **Start day 1** (or **Continue**). One day takes about 15–20 minutes:
    (phone) to see its name, district and who's there, with the rest of the map dimmed; click or tap again to go in. Keys 1–8.
    📱 **The phone** (top right) lists today's goals and your contacts (where and when to find them). The top goals are under the map.
    ⏳ **Loading screen:** the map shows "Loading São Paulo…" until its picture is ready, so no people or plain green appear first; if the picture is slow or fails, a list of the places and ↻ Retry show instead.
-   🧭 **Map bar guide:** the first time the map opens, a short guide explains the top bar (💰 money, ⚡ energy, 🗣️ level, 📇 3/8 cards, 📱 phone); Skip or Got it closes it, and 🧭 Map bar guide on the phone shows it again.
+   🧭 **Map bar guide:** the first time the map opens, a short guide points at each symbol of the top bar in turn (💰 money, ⚡ energy, 🗣️ level, 📇 3/8 cards, 📱 phone) with an outline and an arrow; Next goes on, Skip, Esc or Done closes it, and 🧭 Map bar guide on the phone shows it again from the start. A symbol that isn't on the screen (e.g. no 📇 card yet) shows as a labelled example in the card instead.
    ❔ **Help** on every answer shows the English under each answer and a short grammar tip (for prices, only the rule).
    It's free, but an answer given with Help doesn't count toward a card's ★.
 3. **Three slots: manhã, tarde, noite.** Walking and talking are free. Working uses the slot:
@@ -128,6 +128,7 @@ A shift or side job is saved when it is finished: closing the page in the middle
 | `tools/test-review.js` | tests the typed review's answers and its picking, and that its flag is off |
 | `tools/test-recap.js` | tests the night recap: rows, repeats, an empty day, Continue saved once, reloads, the quiz flag |
 | `tools/test-save.js` | tests saving, copies, old saves, full storage, and closing the page at any moment |
+| `tools/test-guide.js` | tests the map bar guide: its five steps, where the card and arrow go (phone upright and sideways, PC), hidden symbols, the "seen" setting |
 
 ## Check the content
 
@@ -136,6 +137,7 @@ node tools/validate.js
 node tools/test-review.js
 node tools/test-recap.js
 node tools/test-save.js
+node tools/test-guide.js
 ```
 
 The validator loads the content like the browser does and checks ids, translations, template slots, genders, prices,
