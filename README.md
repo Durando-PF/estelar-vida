@@ -35,6 +35,8 @@ Tap **Start day 1** (or **Continue**). One day takes about 15–20 minutes:
    evening); Duda paints at the **Beco do Batman** (Vila Madalena). Each place is a small round marker (dots = who is there, orange dot = something new). Point at it (desktop) or tap it once
    (phone) to see its name, district and who's there, with the rest of the map dimmed; click or tap again to go in. Keys 1–8.
    📱 **The phone** (top right) lists today's goals and your contacts (where and when to find them). The top goals are under the map.
+   ⏳ **Loading screen:** the map shows "Loading São Paulo…" until its picture is ready, so no people or plain green appear first; if the picture is slow or fails, a list of the places and ↻ Retry show instead.
+   🧭 **Map bar guide:** the first time the map opens, a short guide explains the top bar (💰 money, ⚡ energy, 🗣️ level, 📇 3/8 cards, 📱 phone); Skip or Got it closes it, and 🧭 Map bar guide on the phone shows it again.
    ❔ **Help** on every answer shows the English under each answer and a short grammar tip (for prices, only the rule).
    It's free, but an answer given with Help doesn't count toward a card's ★.
 3. **Three slots: manhã, tarde, noite.** Walking and talking are free. Working uses the slot:
