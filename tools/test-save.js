@@ -54,7 +54,7 @@ function page(store, search) {
     var Shift = { start(o) { st.shift = o; } };
     var Jobs = { run(id, ctx) { st.jobCtx = ctx; return new Promise(r => { st.jobDone = r; }); } };
     var Talk = { run: () => stop({ talk: 'talk' }) };
-    var City = { start() {} }, CityAudio = { start() {} }, room = () => '', placePic = () => '', mapArt = () => { st.map++; return ''; }, loadPlaces = () => {}, showToast = t => toasts.push(t), SET = { playerG: 'm' }, sfx = () => {};
+    var City = { start() {} }, CityAudio = { start() {} }, room = () => '', placePic = () => '', mapArt = () => { st.map++; return ''; }, waitMapArt = () => {}, MAP_READY = new Set(), loadPlaces = () => {}, showToast = t => toasts.push(t), SET = { playerG: 'm' }, sfx = () => {};
     var Review = { run: async () => {}, stop: g => { st.stopped = true; }, unknown: { list: () => [] } };`);
   if (!run('typeof DEV !== "undefined"')) run('var DEV = false;');
   load('js/save.js'); load('js/day.js');

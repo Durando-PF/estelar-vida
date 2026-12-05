@@ -190,9 +190,20 @@ main#screen { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 /* the bairro map */
 .mapscreen { flex: 1; display: flex; flex-direction: column; min-height: 0; }
 .map { position: relative; flex: 1; min-height: 300px; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; container-type: size; display: grid; place-items: safe center;
-  background: #6f8f5a url(../art/city/city-tarde.webp) center / cover; }
+  background: #2b2340 url(../art/city/city-tarde.webp) center / cover; }
 .map::before { content: ''; position: absolute; inset: 0; backdrop-filter: blur(18px) brightness(.75); -webkit-backdrop-filter: blur(18px) brightness(.75); }
 /* the picture keeps its 3:2 shape and fills the space (scroll for the rest); pins are % of the picture */
+/* until the map picture is ready (VID-009): a plain frame with "Loading São Paulo…", no art, pins or people */
+.maploading { display: none; }
+.mapscreen .map.loading { background: var(--bg); overflow: auto; } /* beats .map.manha / .map.noite below, which set the picture */
+.map.loading::before { display: none; }
+.map.loading .board { display: none; }
+.map.loading .maploading { display: flex; flex-direction: column; align-items: center; gap: 10px; position: relative; z-index: 1;
+  width: min(100%, 420px); box-sizing: border-box; padding: 24px 16px; color: #f4ecdf; text-align: center; }
+.maploading-msg { margin: 0; font-size: 17px; font-weight: 600; }
+.maplist { list-style: none; margin: 0; padding: 0; width: 100%; display: grid; gap: 6px; }
+.maplist .choice { width: 100%; color: var(--ink); }
+.maplist small { color: var(--soft); font-weight: 400; margin-left: 4px; }
 .board { position: relative; width: 100%; width: max(100cqw, 150cqh); aspect-ratio: 3 / 2; overflow: hidden; }
 .map-img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; user-select: none; -webkit-user-drag: none; transition: filter .4s; }
 /* the moving city (js/city.js): .city has the picture's own size (1536×1024) and is scaled to the board; pieces stack by their ground line */
