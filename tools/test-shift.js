@@ -43,7 +43,7 @@ function page(store, play) {
       setPanel(html) { st.panels.push(html); return document.querySelector('#panel'); },
       choices(p, o) { return st.inShift ? Promise.resolve(play.pick ? play.pick(p, o) : 0) : stop({ ask: p, opts: o }); },
       amountPanel(p, right) { if (play.hang) return new Promise(() => {}); return Promise.resolve({ cents: play.amount ? play.amount(right, p) : right, helped: false }); } };
-    var City = { start() {} }, CityAudio = { start() {} }, room = () => '', placePic = () => '', portrait = () => '', mapArt = () => { st.map++; return ''; }, loadPlaces = () => {},
+    var City = { start() {} }, CityAudio = { start() {} }, room = () => '', placePic = () => '', portrait = () => '', mapArt = () => { st.map++; return ''; }, waitMapArt = () => {}, MAP_READY = new Set(), loadPlaces = () => {},
       showToast = () => {}, SET = { playerG: 'm', slot: 'manha' }, sfx = () => {}, say = () => {};
     var Jobs = { run: () => new Promise(() => {}) }, Talk = { run: () => stop({ talk: 'talk' }) }, Review = { run: async () => {}, unknown: { list: () => [] } };`);
   if (!run('typeof DEV !== "undefined"')) run('var DEV = false;');
