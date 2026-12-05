@@ -2,6 +2,7 @@
 /* Tests the map bar guide (VID-012): its five steps and words, where the card, outline and arrow go (phone upright and
    sideways, a wrapped header, a PC), which header item each step points at (hidden ones are skipped), the "seen" setting
    (its own key, ?dev apart, remembered in memory if the device won't store it) and how the game wires it up.
+   It also runs the real guide (UI.spotlight) on a pretend page: safe area, dimming, the example chip arrow, announcements.
    The real screen is checked in a browser (see README). Run: node tools/test-guide.js */
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm');
@@ -91,10 +92,92 @@ const overlaps = (a, b) => a.left < b.right && a.left + a.width > b.left && a.to
     ok(p.maxH >= 120, `${vw}×${vh}: the card has room (${p.maxH})`);
   }
 }
-{ // nothing to point at: the card is centred, no outline, no arrow
+{ // nothing to point at: the card is centred, no outline, no arrow up to the header; the arrow points at the example chip
   const p = UI.spotPlace({ target: null, header: rect(0, 0, 390, 46), vw: 390, vh: 844 });
-  ok(p.ring === null && p.arrow === null, 'no target: no outline and no arrow (never a blank spot)');
+  ok(p.ring === null && p.arrow === null, 'no target: no outline and no arrow to the header (never a blank spot or a neighbour)');
+  ok(p.chipArrow === true, 'no target: the arrow points at the example chip');
+  ok(UI.spotPlace({ target: rect(10, 10, 40, 20), header: rect(0, 0, 390, 46), vw: 390, vh: 844 }).chipArrow === false, 'a target: no example chip arrow');
   ok(inside(p, 390, 844) && p.top > 46, 'no target: the card is under the header, on the screen');
+}
+{ // the top safe area: the card is never above it, even if the header were shorter
+  const p = UI.spotPlace({ target: null, header: rect(0, 0, 390, 30), vw: 390, vh: 844, safeT: 47 });
+  ok(p.top >= 47 + 24, 'the card keeps clear of the top safe area');
+}
+
+/* ---------- the live guide (UI.spotlight) on a pretend page: what it really measures and draws ---------- */
+// A tiny page: elements remember their style, classes and attributes; a card's inner parts are made on first ask.
+// getComputedStyle gives an element's own style, so the test sets the safe-area box's padding like a phone would.
+function page({ vw, vh, headerBottom, safeT, safeB }) {
+  const made = [], listeners = {}, frames = [];
+  function node(tag) {
+    const kids = {}, attrs = {}, cls = new Set();
+    const e = {
+      tagName: String(tag).toUpperCase(), style: {}, hidden: false, isConnected: false, dataset: {}, textContent: '', children: [],
+      get className() { return [...cls].join(' '); }, set className(v) { cls.clear(); String(v).split(/\s+/).filter(Boolean).forEach(c => cls.add(c)); },
+      classList: { toggle: (c, on) => { (on === undefined ? !cls.has(c) : on) ? cls.add(c) : cls.delete(c); }, contains: c => cls.has(c) },
+      _html: '', set innerHTML(h) { e._html = h; }, get innerHTML() { return e._html; },
+      get firstChild() { return kids.first || (kids.first = Object.assign(node('div'), { isConnected: true, _outer: e._html })); },
+      querySelector: s => kids[s] || (kids[s] = Object.assign(node('x'), { _sel: s, isConnected: true })),
+      querySelectorAll: () => [], setAttribute: (k, v) => { attrs[k] = String(v); }, getAttribute: k => attrs[k],
+      addEventListener() { }, focus() { }, getBoundingClientRect: () => rect(0, 0, 0, 0),
+      prepend: (...xs) => xs.forEach(x => { x.isConnected = true; e.children.push(x); }), append: (...xs) => xs.forEach(x => { x.isConnected = true; e.children.push(x); }),
+      remove() { e.isConnected = false; }
+    };
+    made.push(e); return e;
+  }
+  const top = node('div'); top.getBoundingClientRect = () => rect(0, 0, vw, headerBottom);
+  const body = node('body'), doc = { createElement: node, body, activeElement: null, documentElement: { clientWidth: vw },
+    querySelector: s => s === '#top' ? top : null, querySelectorAll: () => [] };
+  const b = { console, document: doc, innerWidth: vw, innerHeight: vh, localStorage: mem(),
+    addEventListener: (k, f) => { (listeners[k] = listeners[k] || []).push(f); }, removeEventListener: (k, f) => { listeners[k] = (listeners[k] || []).filter(x => x !== f); },
+    requestAnimationFrame: f => { frames.push(f); return frames.length; }, cancelAnimationFrame() { },
+    getComputedStyle: e => e.style, sfx() { },
+    esc: x => String(x).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';'),
+    el: (tag, c, h) => { const e = node(tag); if (c) e.className = c; if (h != null) e.innerHTML = h; return e; } };
+  b.$ = s => doc.querySelector(s); b.window = b; b.globalThis = b; vm.createContext(b);
+  vm.runInContext(read('content/day.js'), b);
+  vm.runInContext(read('js/ui.js') + '\n;globalThis.T = { UI };', b);
+  const inset = () => { const s = made.find(e => e.classList.contains('spot-safe')); if (s) Object.assign(s.style, { paddingTop: safeT + 'px', paddingBottom: safeB + 'px' }); };
+  const flush = () => { while (frames.length) frames.shift()(); };
+  return { b, made, listeners, inset, flush, find: c => made.find(e => e.classList.contains(c)) };
+}
+{ // iPhone 390×844 Home Screen app: header 96 high (wrapped), safe area 47 top / 34 bottom
+  const vw = 390, vh = 844, P = page({ vw, vh, headerBottom: 96, safeT: 47, safeB: 34 });
+  const money = item(rect(150, 52, 80, 22)), G = P.b.VIDA.content.day.MAP_GUIDE;
+  const steps = G.STEPS.map(s => Object.assign({}, s, { find: () => s.role === 'card' ? [] : [money] }));
+  const g = P.b.T.UI.spotlight(steps, { title: G.title, example: G.example });
+  const sh = P.made.find(e => e.classList.contains('guide-spot')), card = sh.firstChild;
+  const safe = P.find('spot-safe'), below = P.find('spot-below'), ring = P.find('spot-ring'), arrow = P.find('spot-arrow');
+  ok(safe && sh.children.includes(safe) && safe.getAttribute('aria-hidden') === 'true', 'live: the safe-area box is on the guide layer, hidden from screen readers');
+  P.inset(); P.listeners.resize.forEach(f => f()); P.flush(); // the page measures the insets on the next frame
+  const px = v => parseFloat(v);
+  ok(px(card.style.top) >= 96 + 24, `live: the card is under the whole header (top ${card.style.top})`);
+  ok(px(card.style.top) + px(card.style.maxHeight) <= vh - 8 - 34, `live: the card ends above the bottom safe area (top ${card.style.top}, max ${card.style.maxHeight})`);
+  eq(below.style.top, '96px', 'live: only the screen under the header is dimmed');
+  ok(!ring.hidden && !arrow.hidden && card.querySelector('#spot-ex').hidden, 'live: step 1 outlines 💰 with the arrow, no example chip');
+  eq(arrow.style.left, Math.round(150 + 40) + 'px', 'live: the arrow is on the 💰 middle');
+  eq(card.querySelector('#spot-step').textContent, 'Step 1 of 5.', 'live: step 1 is in the live region');
+  eq(card.getAttribute('aria-describedby'), 'spot-live', 'live: the window is described by the step text');
+  ok(/aria-live="polite"[^>]*id="spot-live"><span class="sr-only" id="spot-step">/.test(card._outer), 'live: the step number and words sit in the polite live region');
+  for (let k = 0; k < 3; k++) card.querySelector('[data-next]').onclick(); // to step 4: 📇, no card on the header
+  eq(g.step(), 3, 'live: Next went to step 4');
+  eq(card.querySelector('#spot-step').textContent, 'Step 4 of 5.', 'live: the new step is announced');
+  ok(/3\/8/.test(card.querySelector('#spot-text').innerHTML), 'live: step 4 words are the card text');
+  ok(ring.hidden && arrow.hidden, 'live: no card on the header: no outline, no arrow to a neighbour');
+  ok(!card.querySelector('#spot-ex').hidden && /class="spot-ex-arrow"[^>]*><\/span><span class="spot-chip">/.test(card._outer), 'live: the example chip shows with the arrow pointing at it');
+  eq(card.querySelector('.spot-ex-v').textContent, '📇 3/8', 'live: the chip says 📇 3/8');
+  ok(px(card.style.top) + px(card.style.maxHeight) <= vh - 8 - 34, 'live: still above the bottom safe area');
+  card.querySelector('[data-next]').onclick(); card.querySelector('[data-next]').onclick();
+  ok(!sh.isConnected && !(P.listeners.resize || []).length, 'live: Done closes it and stops measuring');
+}
+{ // a phone with no safe area (PC): the card may use the space down to the margin
+  const P = page({ vw: 1280, vh: 720, headerBottom: 46, safeT: 0, safeB: 0 });
+  const t = item(rect(1100, 10, 60, 26)), G = P.b.VIDA.content.day.MAP_GUIDE;
+  P.b.T.UI.spotlight(G.STEPS.map(s => Object.assign({}, s, { find: () => [t] })), {});
+  P.inset(); P.listeners.resize.forEach(f => f()); P.flush();
+  const card = P.made.find(e => e.classList.contains('guide-spot')).firstChild;
+  eq([card.style.top, card.style.width], ['70px', '360px'], 'live PC: card under the header, capped width');
+  eq(parseFloat(card.style.top) + parseFloat(card.style.maxHeight), 720 - 8, 'live PC: no safe area, the card may reach the margin');
 }
 
 /* ---------- the game's wiring (js/day.js, js/ui.js, css/vida.css) ---------- */
@@ -111,6 +194,10 @@ const overlaps = (a, b) => a.left < b.right && a.left + a.width > b.left && a.to
   ok(/let i = 0/.test(ui) && /if \(guideOn\) return;/.test(day), 'each opening starts at step 1; never two at once');
   ok(/onEsc: \(\) => end\(\)/.test(ui) && /\[data-skip\]'\)\.onclick = end/.test(ui), 'Esc and Skip end it');
   ok(/aria-live="polite"/.test(ui), 'each step is announced');
+  ok(!/9999px/.test(css), 'no full-screen shadow round the outline: the header is never dimmed');
+  ok(/\.spot-safe \{[^}]*env\(safe-area-inset-top\)[^}]*env\(safe-area-inset-bottom\)/.test(css), 'the safe-area box reads the real insets');
+  ok(/\.guide-spot \.modal-card\.sheet-card \{[^}]*env\(safe-area-inset-bottom\)/.test(css), "the guide card keeps the sheet's bottom safe-area padding");
+  ok(/\.spot-ex-arrow::after/.test(css), 'the example chip arrow is drawn in CSS');
   ok(/new MutationObserver\(soon\)/.test(ui) && /addEventListener\('resize', soon\)/.test(ui), 'measured again when the header changes or the screen resizes');
   ok(/mo\.disconnect\(\)/.test(ui) && /removeEventListener\('resize', soon\)/.test(ui), 'stops measuring when closed');
   ok(/prefers-reduced-motion: no-preference[^}]*\{[^}]*transition/.test(css), 'movement only when the device allows it');

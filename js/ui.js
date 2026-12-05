@@ -186,11 +186,13 @@ const UI = (() => {
     return null;
   }
   // where the card, the outline and the arrow go. target/header: rects (target null: nothing to point at).
-  // The card sits under the whole header (even when it wraps), kept inside the screen; the arrow stays on the target's middle.
-  function spotPlace({ target, header, vw, vh, maxW = 360, margin = 8, gap = 24, pad = 4, safeB = 0 }) {
+  // The card sits under the whole header (even when it wraps) and inside the iPhone safe area (safeT/safeB: the top and
+  // bottom insets, from env(safe-area-inset-*)), kept inside the screen; the arrow stays on the target's middle.
+  // No target: no outline and no arrow up to the header; the arrow in the card points at the example chip (chipArrow).
+  function spotPlace({ target, header, vw, vh, maxW = 360, margin = 8, gap = 24, pad = 4, safeT = 0, safeB = 0 }) {
     const w = Math.max(0, Math.min(maxW, vw - 2 * margin));
-    const top = Math.round(header.bottom + gap);
-    const out = { width: w, top, maxH: Math.max(120, Math.floor(vh - top - margin - safeB)), ring: null, arrow: null };
+    const top = Math.round(Math.max(header.bottom, safeT) + gap);
+    const out = { width: w, top, maxH: Math.max(120, Math.floor(vh - top - margin - safeB)), ring: null, arrow: null, chipArrow: !target };
     if (!target) { out.left = Math.round(Math.max(margin, (vw - w) / 2)); return out; }
     const cx = target.left + target.width / 2;
     out.left = Math.round(Math.min(Math.max(cx - w / 2, margin), Math.max(margin, vw - margin - w)));
@@ -203,15 +205,18 @@ const UI = (() => {
   // Skip, Esc and Done close it (onClose runs); Next goes on. Taps and keys never reach the screen behind.
   function spotlight(steps, o = {}) {
     let i = 0, raf = 0;
-    const m = modal(`<p class="spot-count" id="spot-count"></p><h3 id="modal-h">${esc(o.title || '')}</h3>
-      <div aria-live="polite" aria-atomic="true" id="spot-live"><p class="spot-text" id="spot-text"></p>
-      <p class="spot-ex" id="spot-ex" hidden><span class="spot-ex-l"></span> <span class="spot-ex-v"></span></p></div>
+    // each step's words are in a polite live region (with "Step 2 of 5" for screen readers), so changing step reads them out
+    const m = modal(`<p class="spot-count" id="spot-count" aria-hidden="true"></p><h3 id="modal-h">${esc(o.title || '')}</h3>
+      <div aria-live="polite" aria-atomic="true" id="spot-live"><span class="sr-only" id="spot-step"></span><p class="spot-text" id="spot-text"></p>
+      <p class="spot-ex" id="spot-ex" hidden><span class="spot-ex-arrow" aria-hidden="true"></span><span class="spot-chip"><span class="spot-ex-l"></span> <span class="spot-ex-v"></span></span></p></div>
       <div class="row spot-btns"><button class="ghost" data-skip>${esc(o.skip || 'Skip')}</button><button class="primary" data-next autofocus>${esc(o.next || 'Next')}</button></div>`,
     { back: o.back, cls: 'guide-spot', onEsc: () => end() });
     const sh = m.sheet, card = m.el;
-    const ring = el('div', 'spot-ring'), arrow = el('div', 'spot-arrow'), below = el('div', 'spot-below');
-    [ring, arrow, below].forEach(x => x.setAttribute('aria-hidden', 'true'));
-    sh.prepend(below, ring, arrow);
+    card.setAttribute('aria-describedby', 'spot-live');
+    // safe: an empty box whose padding is env(safe-area-inset-top/bottom) (css/vida.css), so the real insets can be read
+    const ring = el('div', 'spot-ring'), arrow = el('div', 'spot-arrow'), below = el('div', 'spot-below'), safe = el('div', 'spot-safe');
+    [ring, arrow, below, safe].forEach(x => x.setAttribute('aria-hidden', 'true'));
+    sh.prepend(safe, below, ring, arrow);
     const q = s => card.querySelector(s);
     function place() {
       raf = 0;
@@ -219,9 +224,11 @@ const UI = (() => {
       const vw = document.documentElement.clientWidth || innerWidth, vh = innerHeight, top = $('#top');
       const header = top ? top.getBoundingClientRect() : { bottom: 0 };
       const tgt = spotPick(steps[i].find(), vw, vh);
-      const p = spotPlace({ target: tgt && tgt.getBoundingClientRect(), header, vw, vh });
+      const cs = typeof getComputedStyle === 'function' ? getComputedStyle(safe) : null;
+      const inset = k => (cs && parseFloat(cs[k])) || 0;
+      const p = spotPlace({ target: tgt && tgt.getBoundingClientRect(), header, vw, vh, safeT: inset('paddingTop'), safeB: inset('paddingBottom') });
       sh.classList.toggle('no-target', !tgt);
-      q('#spot-ex').hidden = !!tgt;
+      q('#spot-ex').hidden = !p.chipArrow;
       Object.assign(card.style, { left: p.left + 'px', top: p.top + 'px', width: p.width + 'px', maxHeight: p.maxH + 'px' });
       below.style.top = Math.round(header.bottom) + 'px';
       ring.hidden = arrow.hidden = !tgt;
@@ -233,6 +240,7 @@ const UI = (() => {
     function show() {
       const s = steps[i], last = i === steps.length - 1;
       q('#spot-count').textContent = `${i + 1} / ${steps.length}`;
+      q('#spot-step').textContent = `Step ${i + 1} of ${steps.length}.`;
       q('#spot-text').innerHTML = `<b>${esc(s.name)}</b> ${esc(s.text)}`;
       q('.spot-ex-l').textContent = o.example || 'Example';
       q('.spot-ex-v').textContent = s.example || '';
