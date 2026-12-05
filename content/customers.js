@@ -54,7 +54,8 @@
     { pt: 'Vou querer {order}.', en: "I'll have {order}.", chunk: 'Vou querer…' },
     { pt: 'Me dá {order}, por favor.', en: 'Give me {order}, please.', chunk: 'Me dá…' },
     { pt: 'Queria {order}, por favor.', en: "I'd like {order}, please.", chunk: 'Queria…' },
-    { pt: 'Me vê {order} pra viagem, por favor.', en: 'Can I get {order} to go, please?', chunk: 'pra viagem' }
+    { pt: 'Me vê {order} pra viagem, por favor.', en: 'Can I get {order} to go, please?', chunk: 'pra viagem' },
+    { pt: 'Me vê {order}, por favor?', en: 'Can I get {order}, please?' }
   ],
 
   // type 3: brings items to the till, asks the total, then pays cash

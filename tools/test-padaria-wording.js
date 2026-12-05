@@ -37,6 +37,8 @@ const has = (pool, pt) => pool.filter(l => l.pt === pt).length;
 /* ---------- 1. the approved wording is in, the dropped lines are out ---------- */
 const want = [
   [CU.ORDER, 'Me vê {order} pra viagem, por favor.', 'Can I get {order} to go, please?'],
+  [CU.ORDER, 'Me vê {order}, por favor?', 'Can I get {order}, please?'],
+  [CU.ORDER, 'Me vê {order}, por favor.', 'Can I get {order}, please?'],
   [CU.PAY, 'Tá aqui, {paid}.', 'Here you go, {paid}.'],
   [R.wrongTime.tarde, '{said}? Já é de tarde. Boa tarde!', "{said}? It's already afternoon. Good afternoon!"],
   [R.curt, 'Opa, {hello}! Tudo bem?', 'Hey, {hello}! How are you?'],
