@@ -155,7 +155,7 @@ TIMES.forEach(t => checkLine(`shift.intro.${t}`, SH.intro && SH.intro[t]));
 /* ---------- school ---------- */
 const SC = C.school;
 uniqueIds('school.CARDS', SC.CARDS);
-SC.CARDS.forEach((c, i) => { const w = `school.CARDS[${i}] ${c.id}`; if (!c.name || !c.pt) err(w, 'needs name and pt'); if (!(c.uses > 0)) err(w, 'uses must be > 0'); });
+SC.CARDS.forEach((c, i) => { const w = `school.CARDS[${i}] ${c.id}`; if (!c.name || !c.pt) err(w, 'needs name and pt'); if (!(c.uses > 0)) err(w, 'uses must be > 0'); if (!c.practice) err(w, 'needs practice (where to practise it, for the card list)'); });
 
 /* ---------- day (step 2) ---------- */
 const D = C.day;

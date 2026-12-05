@@ -102,12 +102,8 @@
   CARD_LIST: {
     title: '📇 Learning cards', phoneBtn: '📇 Learning cards', back: '← Back to phone', close: 'Close',
     uses: '{n}/{of} correct uses', kept: '★ Permanent', counts: 'Correct answers without Help count.',
-    empty: 'No learning cards yet. People around São Paulo teach you cards as you play. Talk to Seu Zé at the Padaria to get started.',
-    // where to practise each card still being learned (one per card in content/school.js)
-    PRACTICE: {
-      numeros: 'Practice prices or totals on a Padaria shift, or practice prices with Seu Zé. Shift credit appears after completing the shift.',
-      horas: 'Answer Seu Antônio\'s time questions.'
-    }
+    empty: 'No learning cards yet. People around São Paulo teach you cards as you play. Talk to Seu Zé at the Padaria to get started.'
+    // where to practise each card is kept with the card: content/school.js CARDS[].practice
   },
 
   // the journal names phrases met during the day; every chunk the game can show needs an English gloss here

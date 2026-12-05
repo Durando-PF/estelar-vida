@@ -220,13 +220,13 @@ const Day = (() => {
   /* ---------- the learning card list (VID-015) ---------- */
   // One read-only list, opened from a 📇 chip in the header or from Phone → 📇 Learning cards, in the phone's sheet.
   // Cards in catalogue order: names and targets from C.school.CARDS, owned and progress from G.cards (no save change),
-  // words and where to practise from content/day.js CARD_LIST.
+  // words from content/day.js CARD_LIST, where to practise from each card's own practice field.
   function cardRows(cards) {
     const T = D().CARD_LIST;
     return C.school.CARDS.filter(d => cards[d.id]).map(d => {
       const c = cards[d.id], kept = c.state === 'permanent';
       return { id: d.id, pt: d.pt, en: d.name, kept, status: kept ? T.kept : T.uses.replace('{n}', Math.min(c.uses, d.uses)).replace('{of}', d.uses),
-        practice: kept ? '' : [T.PRACTICE[d.id], T.counts].filter(Boolean).join(' ') };
+        practice: kept ? '' : [d.practice, T.counts].filter(Boolean).join(' ') };
     });
   }
   // from: 'phone' (its button says Back and goes back to the phone) or the 📇 chip tapped (Close goes back to the map).
