@@ -88,7 +88,12 @@ const UI = (() => {
   // U.helped: Help was opened on this question (the answer counts, but not towards a card). Help closes on the next question.
   // the ❔ Help button: shows the English under each answer and one grammar note (always free; key H)
   function helpBtn(help) { return help ? `<button class="helpbtn" id="helpbtn" aria-label="Help: English and grammar">❔ Help</button>` : ''; }
-  function helpNote(help) { return help && help.note ? `<p class="help-note">💡 ${esc(help.note)}</p>` : ''; }
+  // a help note is one rule per line ("\n" between lines); a line that starts with "- " is an example, shown indented
+  function helpNote(help) {
+    const lines = help && help.note ? String(help.note).split('\n').map(l => l.trim()).filter(Boolean) : [];
+    if (!lines.length) return '';
+    return `<div class="help-note">${lines.map((l, i) => l.startsWith('- ') ? `<span class="help-ex">${esc(l.slice(2))}</span>` : `<span class="help-line">${i ? '' : '💡 '}${esc(l)}</span>`).join('')}</div>`;
+  }
   function wireHelp(p, help) {
     if (!help) return;
     const t = () => { U.helped = true; p.classList.toggle('help-on'); sfx('tap'); };
@@ -273,5 +278,5 @@ const UI = (() => {
     const f = U.keys[e.key]; if (f) { e.preventDefault(); f(); }
     else if ((e.key === ' ' || e.key === 'Enter') && U.skip) { e.preventDefault(); U.skip(); }
   });
-  return { frame, hints, setWho, setMood, enter, speak, translate, you, pause, readMs, talk, setPanel, choices, amountPanel, modal, modalOpen, flag, spotPick, spotPlace, spotlight };
+  return { frame, hints, setWho, setMood, enter, speak, translate, you, pause, readMs, talk, setPanel, helpNote, choices, amountPanel, modal, modalOpen, flag, spotPick, spotPlace, spotlight };
 })();
