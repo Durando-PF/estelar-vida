@@ -10,7 +10,7 @@ let n = 0, bad = 0;
 const ok = (c, msg) => { n++; if (!c) { bad++; console.log('FAIL ' + msg); } };
 
 // one pretend page: the content plus the helpers shift.js uses
-const box = { console, window: null, document: { querySelector: () => null, createElement: () => ({}), body: {} } };
+const box = { console, URLSearchParams, location: { search: '' }, window: null, document: { querySelector: () => null, createElement: () => ({}), body: {} } };
 box.window = box; box.globalThis = box; vm.createContext(box);
 const run = (code, f) => vm.runInContext(code, box, { filename: f || 'test' });
 const load = f => run(fs.readFileSync(path.join(ROOT, f), 'utf8'), f);
