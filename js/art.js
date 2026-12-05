@@ -110,7 +110,11 @@ function waitMapArt(img, done) {
   const loaded = () => {
     if (over) return;
     const src = img.getAttribute('src');
-    Promise.resolve(img.decode ? img.decode() : 0).catch(() => 0).then(() => { if (img.getAttribute('src') === src) { MAP_READY.add(src); finish('ok'); } });
+    const still = () => !over && img.getAttribute('src') === src;
+    // a picture that can't be decoded is as unusable as one that didn't load: same fallback and failure path
+    Promise.resolve(img.decode ? img.decode() : 0).then(
+      () => { if (still()) { MAP_READY.add(src); finish('ok'); } },
+      () => { if (still()) failed(); });
   };
   const failed = () => { if (over) return; if (++i < srcs.length) img.src = srcs[i]; else finish('failed'); };
   img.onload = loaded; img.onerror = failed;

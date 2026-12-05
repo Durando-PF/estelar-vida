@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /* Tests that the map waits for its picture (VID-009). Run: node tools/test-map.js
-   Part 1 runs js/art.js's waitMapArt with pretend pictures: load, fail then the plain city picture, both fail, already loaded.
+   Part 1 runs js/art.js's waitMapArt with pretend pictures: load, fail then the plain city picture, both fail, already loaded,
+   and pictures that load but can't be decoded (same fallback and failure path).
    Part 2 checks js/day.js and css/vida.css: walkers start only once the picture is ready, nothing of the map shows before it,
    no green, and an old map's picture can't change the current one. */
 'use strict';
@@ -20,7 +21,9 @@ function fakeImg(src, { complete = false, width = 0, decode = 'ok' } = {}) {
     getAttribute(k) { return this.attrs[k]; },
     set src(v) { this.attrs.src = v; this.sets.push(v); this.complete = false; this.naturalWidth = 0; },
     get src() { return this.attrs.src; },
-    decode() { return decode === 'ok' ? Promise.resolve() : Promise.reject(new Error('no decode')); },
+    decodes: 0,
+    // decode: 'ok', 'no', or a list with one answer per decode() call
+    decode() { const d = Array.isArray(decode) ? decode[this.decodes++] : decode; return d === 'ok' ? Promise.resolve() : Promise.reject(new Error('no decode')); },
     end(good) { this.complete = true; this.naturalWidth = good ? 1536 : 0; (good ? this.onload : this.onerror) && (good ? this.onload : this.onerror)(); }
   };
   return img;
@@ -70,10 +73,24 @@ const run = async (img, steps) => {
   got = await run(img, [() => img.end(true)]);
   ok(img.sets.join() === 'art/city/city.webp' && got.join() === 'ok', `already broken → fallback → ok (got ${got}, sets ${img.sets})`);
 
-  // 6. decode() fails (some Safari versions with big pictures): still shown once loaded
-  img = fakeImg('art/city/city-noite.webp?r=4', { decode: 'no' });
-  got = await run(img, [() => img.end(true)]);
-  ok(got.join() === 'ok', `decode rejects → still ok (got ${got})`);
+  // 6. the slot picture loads but can't be decoded: treated like a load error, the plain city picture is tried
+  img = fakeImg('art/city/city-noite.webp?r=4', { decode: ['no', 'ok'] });
+  got = await run(img, [() => img.end(true), () => img.end(true)]);
+  ok(img.sets.join() === 'art/city/city.webp', `decode rejects → fallback tried (sets: ${img.sets})`);
+  ok(got.join() === 'ok', `decode rejects, fallback decodes → ok (got ${got})`);
+  ok(!MAP_READY.has('art/city/city-noite.webp?r=4'), 'a picture that failed to decode is not remembered as ready');
+
+  // 6b. neither picture decodes: the failure screen, never 'ok'
+  img = fakeImg('art/city/city-noite.webp?r=6', { decode: 'no' });
+  got = await run(img, [() => img.end(true), () => img.end(true)]);
+  ok(got.join() === 'failed', `both decodes reject → failed (got ${got})`);
+  ok(img.sets.length === 1, 'no endless retry loop after decode failures');
+  ok(!MAP_READY.has('art/city/city-noite.webp?r=6'), 'nothing is marked ready when decoding fails');
+
+  // 6c. load and decode fail mixed: slot picture errors, fallback loads but can't decode → failed
+  img = fakeImg('art/city/city-tarde.webp?r=7', { decode: 'no' });
+  got = await run(img, [() => img.end(false), () => img.end(true)]);
+  ok(got.join() === 'failed', `load error then decode reject → failed (got ${got})`);
 
   // 7. extra events after the end change nothing
   img = fakeImg('art/city/city-manha.webp?r=5');
