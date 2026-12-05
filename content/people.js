@@ -57,7 +57,7 @@
       { id: 'ivone-comprovante', need: { flag: 'alfandega' }, steps: [
         { say: { pt: 'Comprovante de residência? Claro! Tá aqui: uma conta de luz no seu nome.', en: 'Proof of address? Of course! Here: an electricity bill in your name.', chunk: 'conta de luz' } },
         { ask: 'Answer Dona Ivone', note: '"Muito obrigado/obrigada" = thank you very much. "Valeu" is casual, fine with friends, a bit short with your landlady.', replies: [
-          { pt: 'Muito {obrigado}, Dona Ivone!', en: 'Thank you so much, Dona Ivone!', hearts: 1, then: [{ say: { pt: 'Imagina! Boa sorte lá na repartição.', en: 'Not at all! Good luck at the office.', chunk: 'Imagina!' } }] },
+          { pt: 'Muito obrigado, Dona Ivone!', en: 'Thank you so much, Dona Ivone!', hearts: 1, then: [{ say: { pt: 'Imagina! Boa sorte lá na repartição.', en: 'Not at all! Good luck at the office.', chunk: 'Imagina!' } }] },
           { pt: 'Valeu.', en: 'Thanks.', hearts: 0 }
         ] },
         { flag: 'comprovante' }
@@ -133,7 +133,7 @@
       { id: 'bia-papo', need: { hearts: 1 }, steps: [
         { say: { pt: 'E aí, de onde você é?', en: 'So, where are you from?', chunk: 'De onde você é?' } },
         { ask: 'Answer Jú', note: '"De onde você é?" = where are you from? Answer with "Sou de…" (I\'m from…), or keep it vague.', replies: [
-          { pt: 'É complicado… de muito longe.', en: "It's complicated… from very far away.", hearts: 1, then: [{ say: { pt: '{Misterioso|Misteriosa}, hein? Gostei.', en: 'Mysterious, huh? I like it.' } }] },
+          { pt: 'É complicado… de muito longe.', en: "It's complicated… from very far away.", hearts: 1, then: [{ say: { pt: 'Misterioso, hein? Gostei.', en: 'Mysterious, huh? I like it.' } }] },
           { pt: 'Prefiro não falar.', en: "I'd rather not say.", hearts: 0, then: [{ say: { pt: 'Tranquilo, sem problema.', en: 'No worries, no problem.' } }] }
         ] }
       ] }
@@ -194,7 +194,7 @@
         { ask: 'Answer Dona Keiko', note: '"Posso…?" + a verb = "Can I…?": "Posso provar?" (can I try?), "Posso pagar amanhã?" (can I pay tomorrow?).', replies: [
           { pt: 'Posso mesmo? Quero!', en: 'Can I really? Yes, please!', hearts: 1, then: [{ say: { pt: 'Pode, pode! Experimenta.', en: 'Go ahead! Try it.', chunk: 'Posso…?' } }] },
           { pt: 'Quanto é?', en: 'How much is it?', hearts: 1, then: [{ say: { pt: 'A porção é quinze reais.', en: 'A portion is fifteen reais.' } }] },
-          { pt: 'Não, {obrigado}.', en: 'No, thank you.', hearts: 0, then: [{ say: { pt: 'Tudo bem! Volta depois.', en: 'No problem! Come back later.' } }] }
+          { pt: 'Não, obrigado.', en: 'No, thank you.', hearts: 0, then: [{ say: { pt: 'Tudo bem! Volta depois.', en: 'No problem! Come back later.' } }] }
         ] },
         { say: { pt: 'A Liberdade é o bairro japonês de São Paulo. Tem muita coisa gostosa aqui.', en: "Liberdade is São Paulo's Japanese neighbourhood. Lots of tasty things here." } }
       ] },

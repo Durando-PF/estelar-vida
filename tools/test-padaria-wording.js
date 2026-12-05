@@ -79,8 +79,8 @@ const zeSteps = C.people.TALKS.ze.find(t => t.id === 'ze-troco').steps.filter(s 
 ok(zeSteps.some(s => s.pt === 'Aqui no balcão, dá pra falar "seis e cinquenta" em vez de "seis reais e cinquenta centavos".' && s.chunk === 'seis e cinquenta'), 'Seu Zé row 6');
 ok(zeSteps.some(s => s.pt === 'Pronto. Agora você pode atender quem paga em dinheiro. Pra dizer o total, começa com "Deu…".' && s.chunk === 'Deu…'), 'Seu Zé row 7');
 zeSteps.concat(C.people.SMALL.ze).forEach((s, i) => clean(line(s, {}), `Seu Zé line ${i}`));
-// VID-004 agreement pairs in people.js are untouched (one on 93b5ef4)
-ok((fs.readFileSync(path.join(ROOT, 'content/people.js'), 'utf8').match(/\{[^{}|]*\|[^{}|]*\}/g) || []).length === 1, 'people.js keeps its VID-004 agreement pair');
+// VID-013 removed the VID-004 {masculine|feminine} pairs: the player is always a man
+ok((fs.readFileSync(path.join(ROOT, 'content/people.js'), 'utf8').match(/\{[^{}|]*\|[^{}|]*\}/g) || []).length === 0, 'people.js has no player agreement pairs');
 
 /* ---------- 2. every Padaria line fills, the way shift.js fills it ---------- */
 const P = (p, extra) => Object.assign({ obrigado: thanks(p.g) }, extra);

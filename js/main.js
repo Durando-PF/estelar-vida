@@ -3,7 +3,9 @@
 const SET_KEY = 'estelar_vida_settings';
 // damaged or blocked settings: play with the normal ones
 function readSettings() { try { const x = JSON.parse(localStorage.getItem(SET_KEY)); return x && typeof x === 'object' ? x : {}; } catch (e) { return {}; } }
-const SET = Object.assign({ sound: true, voice: true, playerG: 'm', slot: 'manha', motion: 'full', traffic: true, city: true }, readSettings());
+const SET = Object.assign({ sound: true, voice: true, slot: 'manha', motion: 'full', traffic: true, city: true }, readSettings());
+// older saves: the "I say thank you as" setting is gone (the player is always a man, VID-013); its stored value is dropped
+delete SET.playerG;
 if (SET.motion === 'auto') SET.motion = 'full'; // older saves: Full is the normal intro, whatever the device asks for (the owner's choice)
 // returns false when the settings couldn't be saved (they still work until the page closes)
 function applySettings() {
@@ -26,7 +28,6 @@ function settings(note) {
   s.innerHTML = `<div class="sheet-card"><h3>Settings</h3>
     ${row('Sound effects', 'sound', [[true, 'On'], [false, 'Off']])}
     ${row('Voices', 'voice', [[true, 'On'], [false, 'Off']])}
-    ${row('I say “thank you” as', 'playerG', [['m', 'obrigado'], ['f', 'obrigada']])}
     ${row('Intro animation', 'motion', [['full', 'Full'], ['calm', 'Calm']])}
     ${row('City sounds on the map', 'city', [[true, 'On'], [false, 'Off']])}
     ${row('Moving traffic', 'traffic', [[true, 'On'], [false, 'Off']])}
@@ -124,6 +125,6 @@ if (DEV) {
   draw();
 }
 function quickShift() {
-  Shift.start({ slot: SET.slot, types: [1, 2, 3], cards: { numeros: true }, playerG: SET.playerG, doneLabel: 'Back to the title screen', done: () => title() });
+  Shift.start({ slot: SET.slot, types: [1, 2, 3], cards: { numeros: true }, doneLabel: 'Back to the title screen', done: () => title() });
 }
 title();
