@@ -93,9 +93,21 @@
       { role: 'money', name: 'Money (dinheiro).', text: 'This is what you can spend.', example: '💰 R$ 20,00' },
       { role: 'energy', name: 'Energy (energia).', text: 'Work uses it. Food and rest refill it.', example: '⚡80' },
       { role: 'level', name: 'Portuguese level.', text: 'Earn XP to level up.', example: '🗣️ 1' },
-      { role: 'card', name: 'Learning card.', text: '3/8 means 3 correct uses without Help out of 8 needed. ★ means you keep the card.', example: '📇 3/8' },
+      { role: 'card', name: 'Learning card.', text: 'Tap a 📇 chip or open Phone → Learning cards. For example, 3/8 means 3 correct uses without Help toward 8 for that card. ★ means you keep it.', example: '📇 3/8' },
       { role: 'phone', name: 'Phone.', text: 'Tap it to see your goals and contacts.', example: '📱' }
     ]
+  },
+
+  // the learning card list (VID-015): a 📇 chip on the header or Phone → Learning cards. {n}/{of}: correct uses so far / the card's target
+  CARD_LIST: {
+    title: '📇 Learning cards', phoneBtn: '📇 Learning cards', back: '← Back to phone', close: 'Close',
+    uses: '{n}/{of} correct uses', kept: '★ Permanent', counts: 'Correct answers without Help count.',
+    empty: 'No learning cards yet. People around São Paulo teach you cards as you play. Talk to Seu Zé at the Padaria to get started.',
+    // where to practise each card still being learned (one per card in content/school.js)
+    PRACTICE: {
+      numeros: 'Practice prices or totals on a Padaria shift, or practice prices with Seu Zé. Shift credit appears after completing the shift.',
+      horas: 'Answer Seu Antônio\'s time questions.'
+    }
   },
 
   // the journal names phrases met during the day; every chunk the game can show needs an English gloss here

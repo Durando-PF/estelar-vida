@@ -30,7 +30,9 @@ const Day = (() => {
   function hud() {
     const cards = Object.keys(G.cards).map(id => {
       const c = G.cards[id], d = cardOf(id);
-      return `<span data-g="card" data-state="${c.state}" title="${esc(d.pt)} (${c.state})">📇${c.state === 'provisional' ? `<sup>${c.uses}/${d.uses}</sup>` : '★'}</span>`;
+      // a button (VID-015): a tap opens the card list; the name is in its label, not only in a hover title
+      const st = c.state === 'provisional' ? `${Math.min(c.uses, d.uses)}/${d.uses}` : '★';
+      return `<button type="button" class="hud-card" data-g="card" data-state="${c.state}" data-card="${id}" title="${esc(d.pt)} (${c.state})" aria-label="📇 ${esc(d.pt)} ${st}. Open your learning cards">📇${c.state === 'provisional' ? `<sup>${st}</sup>` : '★'}</button>`;
     }).join('');
     const e = G.energy, low = e < 25;
     $('#hud-day').innerHTML = `<span data-g="money" title="Money">💰 ${reais(G.money)}</span><span data-g="energy" class="${low ? 'low' : ''}" title="Energy">⚡${Math.round(e)}</span><span data-g="level" title="Portuguese level">🗣️ ${level()}</span>${cards}`;
@@ -206,18 +208,53 @@ const Day = (() => {
     }).join('');
     sh.innerHTML = `<div class="sheet-card phone-card">${statsHtml()}<h3>📱 Hoje · Today</h3>${goalList(goals())}
       <h3>👥 Contatos · Contacts</h3>${contacts ? `<ul class="contacts">${contacts}</ul>` : '<p class="hint">Nobody yet. Walk around and talk to people!</p>'}
+      <button class="ghost wide" id="phone-cards">${esc(D().CARD_LIST.phoneBtn)}</button>
       <button class="ghost wide" id="phone-guide">🧭 Map bar guide</button>
       <button class="primary wide" id="phone-close">Close</button></div>`;
-    sh.hidden = false;
+    sh.hidden = false; sh.onkeydown = null;
     const close = () => { sh.hidden = true; };
     $('#phone-close').onclick = close; sh.onclick = e => { if (e.target === sh) close(); };
+    $('#phone-cards').onclick = () => cardList('phone');
     $('#phone-guide').onclick = () => { close(); guide($('#phone')); };
+  }
+  /* ---------- the learning card list (VID-015) ---------- */
+  // One read-only list, opened from a 📇 chip in the header or from Phone → 📇 Learning cards, in the phone's sheet.
+  // Cards in catalogue order: names and targets from C.school.CARDS, owned and progress from G.cards (no save change),
+  // words and where to practise from content/day.js CARD_LIST.
+  function cardRows(cards) {
+    const T = D().CARD_LIST;
+    return C.school.CARDS.filter(d => cards[d.id]).map(d => {
+      const c = cards[d.id], kept = c.state === 'permanent';
+      return { id: d.id, pt: d.pt, en: d.name, kept, status: kept ? T.kept : T.uses.replace('{n}', Math.min(c.uses, d.uses)).replace('{of}', d.uses),
+        practice: kept ? '' : [T.PRACTICE[d.id], T.counts].filter(Boolean).join(' ') };
+    });
+  }
+  // from: 'phone' (its button says Back and goes back to the phone) or the 📇 chip tapped (Close goes back to the map).
+  // Closing gives the focus back to what opened it.
+  function cardList(from) {
+    const sh = $('#phone-sheet'), T = D().CARD_LIST, rows = cardRows(G.cards), fromPhone = from === 'phone';
+    const chip = fromPhone ? null : from && from.dataset && from.dataset.card;
+    const list = rows.length ? `<ul class="cardlist">${rows.map(r => `<li class="${r.kept ? 'kept' : ''}" data-card="${r.id}"><b lang="pt-BR">📇 ${esc(r.pt)}</b> <span class="cl-en">${esc(r.en)}</span>
+      <span class="cl-status">${esc(r.status)}</span>${r.practice ? `<small>${esc(r.practice)}</small>` : ''}</li>`).join('')}</ul>` : `<p class="hint cl-empty">${esc(T.empty)}</p>`;
+    sh.innerHTML = `<div class="sheet-card phone-card cards-card" role="dialog" aria-modal="true" aria-labelledby="cards-h" tabindex="-1">
+      <h3 id="cards-h">${esc(T.title)}</h3>${list}<button class="primary wide" id="cards-close">${esc(fromPhone ? T.back : T.close)}</button></div>`;
+    sh.hidden = false;
+    const close = () => {
+      sh.hidden = true; sh.onkeydown = null;
+      const b = (chip && $(`#hud-day [data-card="${chip}"]`)) || $('#phone'); if (b && b.focus) b.focus();
+    };
+    const back = fromPhone ? () => { phone(); const b = $('#phone-cards'); if (b) b.focus(); } : close;
+    $('#cards-close').onclick = back;
+    sh.onclick = e => { if (e.target === sh) close(); };
+    sh.onkeydown = e => { if (e.key === 'Escape') { e.preventDefault(); back(); } };
+    $('.cards-card', sh).focus();
   }
 
   /* ---------- wake ---------- */
   function resume(g, quit) {
     U.onLine = null; G = g; onQuit = quit; hud();
     $('#phone').hidden = false; $('#phone').onclick = phone;
+    $('#hud-day').onclick = e => { const b = e.target.closest && e.target.closest('[data-g="card"]'); if (b) cardList(b); };
     ({ wake, map, story: map, place: () => place(G.at), night, journal }[G.phase] || wake)();
   }
   async function wake() {
@@ -562,5 +599,5 @@ const Day = (() => {
     const c = await UI.choices(saved ? 'Saved. Sleep well!' : '⚠️ Not saved: storage is full or blocked.', [{ label: `Start day ${G.day}`, icon: '☀️' }, { label: 'Back to the title screen', icon: '🏠' }]);
     if (c) onQuit && onQuit(); else wake();
   }
-  return { resume, setClock };
+  return { resume, setClock, cardRows };
 })();
