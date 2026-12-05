@@ -133,7 +133,7 @@
       { id: 'bia-papo', need: { hearts: 1 }, steps: [
         { say: { pt: 'E aí, de onde você é?', en: 'So, where are you from?', chunk: 'De onde você é?' } },
         { ask: 'Answer Jú', note: '"De onde você é?" = where are you from? Answer with "Sou de…" (I\'m from…), or keep it vague.', replies: [
-          { pt: 'É complicado… de muito longe.', en: "It's complicated… from very far away.", hearts: 1, then: [{ say: { pt: 'Misterioso, hein? Gostei.', en: 'Mysterious, huh? I like it.' } }] },
+          { pt: 'É complicado… de muito longe.', en: "It's complicated… from very far away.", hearts: 1, then: [{ say: { pt: '{Misterioso|Misteriosa}, hein? Gostei.', en: 'Mysterious, huh? I like it.' } }] },
           { pt: 'Prefiro não falar.', en: "I'd rather not say.", hearts: 0, then: [{ say: { pt: 'Tranquilo, sem problema.', en: 'No worries, no problem.' } }] }
         ] }
       ] }

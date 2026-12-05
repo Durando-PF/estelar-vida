@@ -10,16 +10,25 @@ const Talk = (() => {
     UI.you('');
   }
   const cardName = id => (C.school.CARDS.find(c => c.id === id) || {}).pt || id;
+  // player agreement: "{Misterioso|Misteriosa}" in an NPC's Portuguese picks the form for the player's
+  // obrigado/obrigada setting ('f' = feminine, anything else masculine). Both sides must be nonempty, with no
+  // braces, pipes or line breaks. English and chunk stay as authored; a line without a pair is passed on unchanged.
+  const PAIR = /(?<!\{)\{([^{}|\n\r]+)\|([^{}|\n\r]+)\}(?!\})/g;
+  const agree = l => {
+    if (!l || typeof l.pt !== 'string') return l;
+    const f = SET.playerG === 'f', pt = l.pt.replace(PAIR, (m, a, b) => f ? b : a);
+    return pt === l.pt ? l : { ...l, pt };
+  };
   async function react(ok, st, P, pid, ctx, right, rightEn) {
     if (ok) { sfx('coin'); UI.setMood('happy'); if (st.hearts) ctx.heart(pid, st.hearts); if (ctx.xp) ctx.xp(C.story.STATS.xp.right); }
     else { sfx('soft'); UI.setMood('neutral'); }
-    await UI.talk(line(ok ? st.right : st.wrong, { right, obrigado: thanks(P.g) }, { right: rightEn || right }));
+    await UI.talk(line(agree(ok ? st.right : st.wrong), { right, obrigado: thanks(P.g) }, { right: rightEn || right }));
     UI.you(''); UI.setMood('happy');
   }
   async function step(st, P, pid, ctx) {
     if (st.say) {
       const sl = C.day.SLOTS.find(x => x.id === ctx.slot) || C.day.SLOTS[0];
-      await UI.talk(line(st.say, { obrigado: thanks(P.g), hello: sl.hello }, { hello: sl.helloEn, helloEn: sl.helloEn }));
+      await UI.talk(line(agree(st.say), { obrigado: thanks(P.g), hello: sl.hello }, { hello: sl.helloEn, helloEn: sl.helloEn }));
       return;
     }
     if (st.ask) {
