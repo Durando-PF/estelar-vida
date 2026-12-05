@@ -37,11 +37,11 @@
     ze: [
       { id: 'ze-troco', steps: [
         { say: { pt: 'Ô, você que chegou agora! Antes de abrir o balcão, deixa eu te ensinar uma coisa.', en: "Hey, you, the new arrival! Before you open the counter, let me teach you something." } },
-        { say: { pt: 'Aqui ninguém fala "seis reais e cinquenta centavos". É só "seis e cinquenta".', en: 'Nobody here says "six reais and fifty centavos". It\'s just "six fifty".', chunk: 'seis e cinquenta' } },
+        { say: { pt: 'Aqui no balcão, dá pra falar "seis e cinquenta" em vez de "seis reais e cinquenta centavos".', en: 'Here at the counter, you can say "six fifty" instead of "six reais and fifty centavos".', chunk: 'seis e cinquenta' } },
         { amount: 850, prompt: 'Seu Zé taps a price tag: R$ 8,50. Say it his way.', right: { pt: 'Isso! Simples assim.', en: 'That\'s it! Simple as that.' }, wrong: { pt: 'Quase. É {right}.', en: 'Almost. It\'s {right}.' } },
         { say: { pt: 'Agora o troco. Deu três e cinquenta, o cliente te dá cinco. Conta pra cima: quatro, cinco. Um e cinquenta.', en: 'Now change. It came to 3.50, the customer gives you 5. Count up: four, five. One fifty.', chunk: 'troco' } },
         { amount: 250, prompt: 'The bill is R$ 7,50 and they hand you R$ 10. What\'s the change?', note: 'Count up from the bill to what they gave you. From 3,50 to 5: "quatro, cinco" → "um e cinquenta".', right: { pt: 'Mandou bem!', en: 'Nicely done!' }, wrong: { pt: 'Calma. Oito, nove, dez… {right}.', en: 'Easy. Eight, nine, ten… {right}.' }, hearts: 1 },
-        { say: { pt: 'Pronto. Agora você pode atender quem paga em dinheiro. E fala "Deu…" pro cliente, que ele gosta.', en: 'There. Now you can serve people who pay cash. And tell the customer "Deu…" (that comes to…), they like it.', chunk: 'Deu…' } },
+        { say: { pt: 'Pronto. Agora você pode atender quem paga em dinheiro. Pra dizer o total, começa com "Deu…".', en: 'There. Now you can serve customers who pay in cash. To tell them the total, start with "Deu…" (that comes to…).', chunk: 'Deu…' } },
         { card: 'numeros' }
       ] },
       { id: 'ze-bairro', need: { hearts: 1 }, steps: [
@@ -248,7 +248,7 @@
 
   // what a person says when they have nothing new today
   SMALL: {
-    ze: [{ pt: 'Café tá fresquinho, viu?', en: "Coffee's fresh, you know." }, { pt: 'Hoje tá corrido!', en: "It's busy today!" }],
+    ze: [{ pt: 'Café tá fresquinho, viu?', en: "Coffee's fresh, you know." }, { pt: 'Hoje tá corrido!', en: "It's busy today!" }, { pt: 'O pão acabou de sair do forno.', en: 'The bread just came out of the oven.' }, { pt: 'Hoje o café tá saindo sem parar.', en: "The coffee's been going nonstop today." }],
     ivone: [{ pt: 'Tudo certo no quarto?', en: 'All good with the room?' }, { pt: 'Não esquece do aluguel, hein!', en: "Don't forget the rent, eh!" }],
     antonio: [{ pt: 'Antigamente isso aqui era tudo mato.', en: 'Back in the day this was all fields.' }],
     bia: [{ pt: 'Aparece no sarau!', en: 'Come to the sarau!' }],
