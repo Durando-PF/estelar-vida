@@ -55,9 +55,10 @@ function page(store, search) {
     var Jobs = { run(id, ctx) { st.jobCtx = ctx; return new Promise(r => { st.jobDone = r; }); } };
     var Talk = { run: () => stop({ talk: 'talk' }) };
     var City = { start() {} }, CityAudio = { start() {} }, room = () => '', placePic = () => '', mapArt = () => { st.map++; return ''; }, loadPlaces = () => {}, showToast = t => toasts.push(t), SET = { playerG: 'm' }, sfx = () => {};
-    var Review = { run: async () => {}, unknown: { list: () => [] } };`);
+    var Review = { run: async () => {}, stop: g => { st.stopped = true; }, unknown: { list: () => [] } };`);
   if (!run('typeof DEV !== "undefined"')) run('var DEV = false;');
   load('js/save.js'); load('js/day.js');
+  if (files.includes('js/review.js')) ['js/check.js', 'js/reviewpick.js'].forEach(load);
   const ev = x => run(x);
   const p = {
     st, els, toasts, ev, Save: ev('Save'), C: ev('C'),
@@ -260,6 +261,12 @@ const put = g => storage({ [KEY]: JSON.stringify(g) });
     const t = page(put(game({ phase: 'night', slot: 3, money: 500 }))); await t.start(); await t.tap(); await t.tap(0);
     ok(!t.saved().hearts.ivone, 'not before you have met her');
     ok(talks(t).find(x => x.id === 'ivone-favor').need.hearts === 1, 'her errand still needs one heart');
+  }
+
+  { // the review breaks: the journal comes anyway, and you can sleep
+    const p = page(put(game({ phase: 'journal', slot: 3, day: 2 }, { rent: 'paid' }))); p.ev('Review.run = async () => { throw new Error("a test: this error is meant to be here"); }; console = { error() {} };');
+    await p.start(); ok(p.st.stopped && p.els['#screen'].innerHTML.includes('journal'), 'a broken review ends and the journal shows');
+    p.ev('U.keys.Enter()'); await tick(); eq(p.saved().day, 3, 'and you can sleep');
   }
 
   console.log(bad ? `\n${bad} of ${n} failed` : `\nSaves OK: ${n} checks`);

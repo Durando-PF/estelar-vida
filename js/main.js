@@ -10,9 +10,6 @@ function applySettings() {
   SFX.on = SET.sound; TTS.on = SET.voice; document.body.classList.toggle('traffic-off', !SET.traffic);
   try { localStorage.setItem(SET_KEY, JSON.stringify(SET)); return true; } catch (e) { return false; }
 }
-// development mode (add ?dev to the address): a skip button on the map, and nothing is saved, so the real game is safe
-const DEV = new URLSearchParams(location.search).has('dev');
-if (DEV) Save.readOnly();
 applySettings();
 
 // load the main character's faces ahead of time, so changing face never blinks
@@ -35,6 +32,7 @@ function settings(note) {
     ${row('Moving traffic', 'traffic', [[true, 'On'], [false, 'Off']])}
     ${row('Test shift time of day', 'slot', [['manha', 'Morning'], ['tarde', 'Afternoon'], ['noite', 'Evening']])}
     <p class="hint">${TTS.ok ? (TTS.voice ? 'Voice: ' + esc(TTS.voice.name) : 'No Portuguese voice found on this device.') : 'This browser has no text-to-speech.'}</p>
+    ${Review.unknown.list().length ? `<div class="set-row"><span>Night answers not understood (${Review.unknown.list().length})<small class="hint">Only on this device</small></span><div class="seg"><button id="unk-copy">Copy</button><button id="unk-clear">Clear</button></div></div>` : ''}
     ${!Save.isReadOnly() && Save.copies().length ? '<div class="set-row"><span>Older saves</span><div class="seg"><button id="set-restore">Restore…</button></div></div>' : ''}
     ${typeof note === 'string' ? `<p class="set-warn">⚠️ ${esc(note)}</p>` : ''}
     <button class="primary wide" id="set-close">Done</button></div>`;
@@ -44,6 +42,10 @@ function settings(note) {
     const v = b.dataset.v; SET[b.dataset.k] = v === 'true' ? true : v === 'false' ? false : v; settings(applySettings() ? null : 'This setting works now, but could not be saved. ' + NOT_KEPT);
   });
   $('#set-close').onclick = () => { s.hidden = true; };
+  if ($('#unk-copy')) {
+    $('#unk-copy').onclick = async () => { try { await navigator.clipboard.writeText(Review.unknown.text()); $('#unk-copy').textContent = 'Copied'; } catch (e) { $('#unk-copy').textContent = "Can't copy"; } };
+    $('#unk-clear').onclick = () => { Review.unknown.clear(); settings(); };
+  }
 }
 $('#gear').onclick = () => settings();
 // older saves: pick one, confirm, and it becomes the game (the game now is kept as a copy first)
@@ -110,6 +112,16 @@ function title() {
   };
   if (g) $('#cont').onclick = () => { Day.resume(g, title); };
   $('#quick').onclick = () => { quickShift(); };
+}
+// development mode: a bar to skip real days (only the date: the game day, money and story don't move)
+if (DEV) {
+  const bar = el('div', 'devbar'); $('#top').after(bar);
+  const draw = () => {
+    const n = DevDays.get();
+    bar.innerHTML = `<b>DEV</b><span>${today().toDateString()}${n ? ` (+${n})` : ''}</span><button data-n="1">+1 day</button><button data-n="7">+7</button><button data-n="0"${n ? '' : ' disabled'}>Reset</button>`;
+    bar.querySelectorAll('button').forEach(b => b.onclick = () => { const k = +b.dataset.n; DevDays.set(k ? DevDays.get() + k : 0); draw(); });
+  };
+  draw();
 }
 function quickShift() {
   Shift.start({ slot: SET.slot, types: [1, 2, 3], cards: { numeros: true }, playerG: SET.playerG, doneLabel: 'Back to the title screen', done: () => title() });

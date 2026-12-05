@@ -46,6 +46,10 @@ Tap **Start day 1** (or **Continue**). One day takes about 15–20 minutes:
    Jú at the praça pays you to hand out sarau flyers to passers-by, greeting each one right for the time of day (R$ 10 + R$ 2 for each right greeting).
 6. **Night.** Dona Ivone knocks for the rent: R$ 110. You start with R$ 40. A shift alone isn't enough; a shift plus a side job is.
    Or ask "Posso pagar amanhã?": she takes what you have and the rest, plus a R$ 5 fee, goes onto tomorrow (never a game over).
+   Then **the night review** (Antes de dormir): up to 5 things you have met, typed from memory (phrases, orders, prices, times).
+   Accents, capitals and "por favor" don't matter, "pra" = "para", and numbers must be in words. An answer the game doesn't know is never called wrong.
+   A right answer comes back after 1, 3, 7, 14, then 30 real days; a miss comes back the next game night. ❔ Help and Skip are always there.
+   It never changes money, XP, hearts, energy or sleep. ⚙ Settings can copy or clear the answers it didn't understand.
 7. **Journal.** Cards, friends, and every item, phrase and amount you met today, with English. Tap to hear. **Dormir** saves and starts the next day.
 
 The question to feel: **does the bairro make you want to come back tomorrow?**
@@ -94,7 +98,7 @@ A shift or side job is saved when it is finished: closing the page in the middle
 | `art/city/front-manha/-tarde/-noite.webp` (`front.webp` has the shared cut-out shape) | copies of trees, lampposts, the bus shelter and so on, cut from the city picture, so pieces can pass behind them. A new city picture needs new cut-outs (`FRONT` in `js/city.js`) |
 | `js/city.js` | the moving map: lanes, walks, who sits where and when, and the layering (lower on the map = in front). Positions are pixels of the city picture |
 | `js/cityaudio.js` | the city sounds on the map, different by time of day, made in code (no sound files); off in Settings → City sounds on the map |
-| `?dev` in the address | development mode: a "Skip ahead" button on the map goes to the next time of day; nothing is saved |
+| `?dev` in the address | development mode, with its own save (your real game is not touched): a "Skip ahead" button on the map goes to the next time of day, and the DEV bar moves the real date (+1 day, +7, Reset) to test when review questions come back |
 | `art/places/*.webp` | the painted places (AI-generated, supplied by the owner): `pic`, `pics` (by time of day) and `focus` in `content/day.js`; without an evening picture, dimmed in the evening in `css/vida.css`; the drawn backdrop shows if one can't load |
 | `art/room.webp` | the player's room (the first picture; now only a backup for `art/places/casa-*.webp`) |
 | `art/intro/*.webp` | the intro's ship (copied from Estelar: Português, `art/hub/rocket.webp`) and warp (AI-generated, supplied by the owner) |
@@ -108,16 +112,22 @@ A shift or side job is saved when it is finished: closing the page in the middle
 | `js/talk.js` | a conversation with someone in the bairro: lines, replies, practice, cards, job offers |
 | `js/jobs.js` | the side jobs: Dona Ivone's shopping, Jú's flyers |
 | `js/day.js` | the day: wake, the map, places, three slots, rent, journal, sleep |
+| `content/review.js` | the night review: phrases, situations, accepted answers and known mistakes |
+| `js/check.js` | reads a typed answer: right, a known mistake, digits, or not understood |
+| `js/reviewpick.js` | picks tonight's questions and when each comes back; leaves out saved questions that are gone from the game |
+| `js/review.js` | the night review screen |
 | `js/save.js` | the versioned save, its dated copies and Restore (unknown versions are copied, never deleted) |
 | `js/main.js` | title screen and settings |
 | `css/vida.css` | styles, phone-first |
 | `tools/validate.js` | content validator |
+| `tools/test-review.js` | tests the review's answers and its picking |
 | `tools/test-save.js` | tests saving, copies, old saves, full storage, and closing the page at any moment |
 
 ## Check the content
 
 ```
 node tools/validate.js
+node tools/test-review.js
 node tools/test-save.js
 ```
 

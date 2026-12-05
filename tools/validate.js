@@ -17,12 +17,12 @@ const warn = (where, msg) => warnings.push(`${where}: ${msg}`);
 // every content/*.js file must be loaded by index.html
 for (const f of fs.readdirSync(path.join(ROOT, 'content')).filter(f => f.endsWith('.js')))
   if (!scripts.includes('content/' + f)) err('index.html', `content/${f} is not loaded`);
-for (const s of scripts.filter(s => s.startsWith('content/') || s === 'js/numbers.js' || s === 'js/clock.js')) {
+for (const s of scripts.filter(s => s.startsWith('content/') || ['js/numbers.js', 'js/clock.js', 'js/check.js'].includes(s))) {
   try { vm.runInContext(fs.readFileSync(path.join(ROOT, s), 'utf8'), sandbox, { filename: s }); }
   catch (e) { err(s, 'does not load: ' + e.message); }
 }
 const V = sandbox.VIDA || {}, C = V.content || {}, N = V.num;
-for (const k of ['items', 'numbers', 'customers', 'replies', 'shift', 'school', 'day', 'people', 'help', 'story', 'intro']) if (!C[k]) err('content', `VIDA.content.${k} is missing`);
+for (const k of ['items', 'numbers', 'customers', 'replies', 'shift', 'school', 'day', 'people', 'help', 'story', 'intro', 'review']) if (!C[k]) err('content', `VIDA.content.${k} is missing`);
 if (errors.length) finish();
 
 /* ---------- helpers ---------- */
@@ -372,6 +372,28 @@ const PE = C.people || {};
       if (!(J.people > 0)) err(w, 'people must be > 0');
     } else err(w, `unknown kind ${J.kind}`);
   }
+}
+
+/* ---------- night review ---------- */
+{
+  const RV = C.review, K = V.check;
+  uniqueIds('review.PHRASES', RV.PHRASES);
+  RV.PHRASES.forEach(p => {
+    const w = 'review ' + p.id;
+    if (!p.start && !(p.chunks || []).length) err(w, 'needs chunks or start');
+    (p.chunks || []).forEach(c => { if (!C.day.GLOSSARY[c]) err(w, `unknown chunk ${c}`); });
+    if (p.situations.length < 2) err(w, 'needs 2 or more situations');
+    p.situations.forEach((s, sit) => {
+      const q = { kind: 'phrase', id: p.id, sit };
+      if (!s.en) err(`${w} ${sit}`, 'needs an English cue');
+      K.accepts(s).concat(K.answer(q)).forEach(a => { const r = K.check(q, a); if (r.kind !== 'right') err(`${w} ${sit}`, `accepted answer is read as ${r.kind}: ${a}`); });
+      s.mistakes.forEach(([m]) => { const it = s.item && C.items.ITEMS.find(i => i.id === s.item); const t = it ? m.replace('{x}', (it.gender === 'f' ? 'a ' : 'o ') + it.pt) : m; if (K.check(q, t).kind !== 'mistake') err(`${w} ${sit}`, `known mistake is not caught: ${t}`); });
+    });
+  });
+  const own = (w, q) => { if (K.check(q, K.answer(q)).kind !== 'right') err(w, `does not accept its own answer: ${K.answer(q)}`); };
+  C.items.ITEMS.forEach(i => [1, 2, 3].forEach(n => own('review order', { kind: 'order', item: i.id, n })));
+  for (let c = 200; c <= 6000; c += 5) own('review price', { kind: 'price', cents: c });
+  for (let h = 7; h <= 20; h++) for (const m of [0, 15, 30, 45]) own('review time', { kind: 'time', at: [h, m] });
 }
 
 finish();

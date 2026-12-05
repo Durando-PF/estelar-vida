@@ -5,7 +5,7 @@
    Copies: KEY_backup_<time> (older games: KEY_old). New game and Restore make one first. */
 'use strict';
 const Save = (() => {
-  const KEY = 'estelar_vida_save', VERSION = 3;
+  const KEY = DEV ? 'estelar_vida_dev_save' : 'estelar_vida_save', VERSION = 3;
   const blankDay = money => ({ items: [], chunks: [], amounts: [], did: [], earned: 0, startMoney: money, rent: null });
   function fresh() {
     return {

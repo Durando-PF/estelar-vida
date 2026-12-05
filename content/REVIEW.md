@@ -11,6 +11,7 @@ of São Paulo Brazilian Portuguese** before it ships (plan §0, §5.11). Tick a 
 | `content/replies.js` | The player's greetings and goodbyes; which ones count as polite or curt | ☐ |
 | `content/shift.js` | The boss's intro and end-of-shift verdicts | ☐ |
 | `content/school.js` | Card names and what each card teaches | ☐ |
+| `content/review.js` | The night review: phrases, accepted answers and known mistakes | ☐ |
 | `content/story.js` | The story: the intro letter, chapter lines, food names, buying lines ("Me vê…"), the crossing-fee lines | ☐ |
 | `content/help.js` | The ❔ Help grammar notes: correct, short, and the way a teacher would put it | ☐ |
 | `content/people.js` | Everyone in the city (incl. Seu Wilson at the Mercadão, Dona Keiko in Liberdade, Duda at the Beco do Batman, and the grammar `note`s on answers): their talks, small talk, what they teach, the side jobs (Ivone's shopping list, Jú's flyer offers and reactions) | ☐ |
@@ -34,3 +35,11 @@ Things a reviewer may want to decide:
 - Slang: is "da hora", "mano", "Ibira" (for Ibirapuera) and "Cê acostuma" natural for a young paulistana, and not dated?
 - The Alfândega scenes (Seu Osvaldo: "Pega uma senha", "comprovante de residência", "carimbo") and the sarau poem lines: natural and funny, not mocking?
 - The map picture (`art/city/city.webp`, not text, but worth a look): does it read as São Paulo to a paulistano? Known nitpick: the yellow taxi (SP taxis are white).
+
+**Night review: answers newly accepted as right (please check each one):**
+- Asking the price of one thing, pointing at it: "Quanto é?", "Quanto custa?", "Quanto tá?", "Quanto que é?", "Quanto que tá?", "Quanto é isso?", "Quanto custa isso?", "Quanto tá isso?"
+- Change: "(Você / Cê) tem troco pra cinquenta?", "(Você / Cê) tem troco pra cinquenta reais?", "Só tenho cinquenta reais, tem troco?" (the same with "cem")
+- Takeaway: "Vou levar pra viagem"
+- Trying a shirt on: "Posso provar / experimentar esta camisa?", "Posso provar / experimentar esta?". Trying a pastry: "Posso provar este?"
+- Time: "É quinze pra uma", "É quinze pro meio-dia", "É quinze pra meia-noite" (with "é" only before uma, meio-dia and meia-noite; "É quinze pras nove" is not decided, so it is neither right nor wrong). "São faltam quinze…" is no longer right.
+- "para" and "pra" count as the same word everywhere, so "para as nove" = "pra as nove"
