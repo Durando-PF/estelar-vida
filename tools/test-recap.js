@@ -12,10 +12,10 @@ const tick = async () => { for (let i = 0; i < 20; i++) await Promise.resolve();
 // a page with a pretend screen: enough for js/review.js
 function page() {
   const els = {};
-  const element = () => ({ innerHTML: '', hidden: false, value: '', onclick: null, onsubmit: null, focus() { }, select() { }, rows: [],
-    querySelectorAll(sel) { if (sel !== '.jrow') return []; this.rows = [...this.innerHTML.matchAll(/class="jrow" data-i="(\d+)"/g)].map(m => ({ dataset: { i: m[1] }, onclick: null })); return this.rows; } });
+  const element = () => ({ tagName: 'DIV', innerHTML: '', hidden: false, value: '', onclick: null, onsubmit: null, focus() { }, select() { }, rows: [],
+    querySelectorAll(sel) { if (sel !== '.jrow') return []; this.rows = [...this.innerHTML.matchAll(/class="jrow" data-i="(\d+)"/g)].map(m => ({ tagName: 'BUTTON', dataset: { i: m[1] }, onclick: null, click() { this.onclick && this.onclick(); } })); return this.rows; } });
   const box = { console, location: { search: '' }, URLSearchParams, localStorage: { getItem: () => null, setItem() { }, removeItem() { } }, setTimeout, clearTimeout,
-    document: { querySelector: s => (els[s] = els[s] || element()), querySelectorAll: () => [], createElement: element } };
+    document: { activeElement: null, querySelector: s => (els[s] = els[s] || element()), querySelectorAll: () => [], createElement: element } };
   box.window = box; box.globalThis = box; vm.createContext(box);
   for (const f of ['content/items', 'content/numbers', 'content/day', 'content/review', 'js/numbers', 'js/clock', 'js/check', 'js/reviewpick', 'js/recap', 'js/core'])
     vm.runInContext(fs.readFileSync(path.join(ROOT, f + '.js'), 'utf8'), box, { filename: f });
@@ -84,6 +84,18 @@ async function night(T, opts) {
     eq([a.saves(), a.done(), a.G.today.recapDone], [1, 1, true], 'Continue saves once and goes on once');
     ok(JSON.parse(a.p.box.last).today.recapDone === true, 'the saved game has the marker');
     ok(!a.G.review, 'the quiz progress is not touched');
+  }
+  { // Enter on a focused row plays it and stays; on Continue or with nothing focused it goes on once
+    const a = await night(day()), doc = a.p.box.document, next = a.p.els['#rv-next'];
+    Object.assign(next, { tagName: 'BUTTON', click() { this.onclick && this.onclick(); } });
+    doc.activeElement = a.p.screen().rows[0]; a.p.ev('U.keys.Enter()'); await tick();
+    eq([a.p.ev('said'), a.saves(), a.done(), !!a.G.today.recapDone], [['Pois não?'], 0, 0, false], 'Enter on a focused row plays it and keeps the recap');
+    doc.activeElement = a.p.screen().rows[2]; a.p.ev('U.keys.Enter()'); await tick();
+    eq([a.p.ev('said').length, a.saves(), a.done()], [2, 0, 0], 'Enter on another row plays that one, still no Continue');
+    doc.activeElement = next; a.p.ev('U.keys.Enter()'); a.p.ev('U.keys.Enter && U.keys.Enter()'); await tick();
+    eq([a.saves(), a.done(), a.G.today.recapDone], [1, 1, true], 'Enter on a focused Continue goes on once');
+    const b = await night(day()); b.p.box.document.activeElement = null; b.p.ev('U.keys.Enter()'); b.p.ev('U.keys.Enter && U.keys.Enter()'); await tick();
+    eq([b.saves(), b.done(), b.p.ev('said')], [1, 1, []], 'Enter with nothing focused goes on once and plays nothing');
   }
   { // reload before Continue: the same rows; after: straight on
     const T = day(), a = await night(JSON.parse(JSON.stringify(T))), b = await night(JSON.parse(JSON.stringify(T)));

@@ -101,7 +101,9 @@ const Review = (() => {
       let gone = false;
       const go = () => { if (gone) return; gone = true; U.keys = {}; hush(); sfx('tap'); T.recapDone = true; store(); res(); };
       $('#rv-next').onclick = go;
-      U.keys = { Enter: go };
+      // Enter on a focused button is that button's own press (a row plays, Continue goes on); js/ui.js stops the
+      // browser's own press for U.keys, so do it here. Nothing focused: Enter goes on
+      U.keys = { Enter: () => { const a = document.activeElement; if (a && a.tagName === 'BUTTON' && a.click) a.click(); else go(); } };
     });
   }
   // something went wrong: no more review tonight
