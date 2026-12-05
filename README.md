@@ -132,6 +132,7 @@ A shift or side job is saved when it is finished: closing the page in the middle
 | `tools/test-save.js` | tests saving, copies, old saves, full storage, and closing the page at any moment |
 | `tools/test-cards.js` | tests the learning card list: its rows, order and words, the empty state, and how the 📇 chips and the phone open and close it |
 | `tools/test-guide.js` | tests the map bar guide: its five steps, where the card and arrow go (phone upright and sideways, PC), hidden symbols, the iPhone safe area, the "seen" setting, and the real guide run on a pretend page |
+| `tools/test-help-notes.js` | tests the ❔ Help notes: every note is one rule per line with examples on their own lines, drawn as separate lines, text kept escaped |
 
 ## Check the content
 
@@ -142,6 +143,7 @@ node tools/test-recap.js
 node tools/test-save.js
 node tools/test-guide.js
 node tools/test-cards.js
+node tools/test-help-notes.js
 ```
 
 The validator loads the content like the browser does and checks ids, translations, template slots, genders, prices,

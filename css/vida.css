@@ -284,6 +284,10 @@ main#screen { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .opt-en, .help-note { display: none; }
 .help-on .opt-en { display: block; color: #4b6b9a; font-style: italic; }
 .help-on .help-note { display: block; margin: 0 0 8px; padding: 8px 10px; background: #fff7df; border: 1px solid #ecd9a4; border-radius: 10px; font-size: 14px; line-height: 1.35; }
+.help-note .help-line, .help-note .help-ex { display: block; }
+.help-note .help-line + .help-line { margin-top: 3px; }
+.help-note .help-ex { padding-left: 14px; position: relative; color: #4a3d20; }
+.help-note .help-ex::before { content: '•'; position: absolute; left: 4px; color: #b38a2e; }
 
 .map .pin { transform: translate(-50%, -50%); width: 34px; height: 34px; min-width: 0; padding: 0; border-radius: 50%; display: grid; place-items: center;
   background: rgba(255,250,240,.93); border: 2px solid #3a2f52; box-shadow: 0 2px 0 rgba(0,0,0,.3), 0 0 0 3px rgba(255,255,255,.3); z-index: 1; transition: transform .15s; }
