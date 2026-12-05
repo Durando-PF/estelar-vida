@@ -10,6 +10,9 @@ const Day = (() => {
   const D = () => C.day, PP = () => C.people, SY = () => C.story, STS = () => C.story.STATS;
   const N = VIDA.num;
   let G = null, onQuit = null;
+  // the night screen: the recap "Hoje você aprendeu" (VID-011). The typed quiz is off, not gone: VIDA.nightQuiz = true
+  // (set before this file loads) brings it back. Its code (js/review.js), content (content/review.js) and tests stay.
+  const QUIZ = VIDA.nightQuiz === true;
 
   /* ---------- header ---------- */
   // digitsOnly: while someone asks the time, the header doesn't give the words away
@@ -370,7 +373,7 @@ const Day = (() => {
       finished: r => { // the last customer has left: the summary is about to show
         useEnergy('shift'); G.stats.shifts++;
         G.money = Math.round((G.money + r.earned) * 100) / 100; G.today.earned += r.earned;
-        ['items', 'chunks', 'amounts'].forEach(k => (r.words[k] || []).forEach(v => word(k, v)));
+        ['items', 'chunks', 'amounts', 'orders'].forEach(k => (r.words[k] || []).forEach(v => word(k, v)));
         useCard('numeros', (r.cardUses || {}).numeros || 0);
         G.today.did.push('padaria'); xp(STS().xp.shift);
         endSlot();
@@ -459,8 +462,8 @@ const Day = (() => {
     G.phase = 'journal'; U.onLine = null; store();
     $('#sign').textContent = 'Casa · Dia ' + G.day; $('#hud-shift').innerHTML = '';
     setClock(21, 30, true); // digits only: the header must not give a time answer away
-    // whatever goes wrong in the review, the journal and sleep always come next
-    try { await Review.run(G, store); } catch (e) { console.error(e); Review.stop(G); store(); }
+    // whatever goes wrong in the recap (or the quiz), the journal and sleep always come next
+    try { await Review.run(G, store, QUIZ); } catch (e) { console.error(e); Review.stop(G); store(); }
     $('#sign').textContent = 'Diário · Dia ' + G.day;
     $('#hud-shift').innerHTML = ''; $('#hud-day').hidden = false;
     setClock(21, 30);

@@ -1,6 +1,7 @@
-/* Estelar Vida: the night review screen. Up to 5 questions between the rent and the journal list.
-   Everything is saved at once (tries, help, results), so a reload neither undoes a miss nor repeats the review.
-   It never touches money, XP, hearts, energy or sleep. */
+/* Estelar Vida: the night screen between the rent and the journal list.
+   Now (VID-011): the recap "Hoje você aprendeu": up to 6 things met today, tap one to hear it, one Continue. No typing, no grading.
+   The typed quiz (up to 5 questions) is kept, off: js/day.js turns it on. Everything is saved at once (tries, help, results),
+   so a reload neither undoes a miss nor repeats the review. Neither screen touches money, XP, hearts, energy or sleep. */
 'use strict';
 const Review = (() => {
   const P = VIDA.reviewPick, K = VIDA.check;
@@ -23,8 +24,9 @@ const Review = (() => {
   }
   const picture = q => q.kind === 'price' ? `<div class="rv-tag">${VIDA.num.digits(q.cents)}</div>` : q.kind === 'time' ? clock(...q.at) : '';
 
-  // runs the review, then resolves. store: saves the game
-  async function run(G, store) {
+  // the night screen, then resolves. store: saves the game. quiz: the typed quiz instead of the recap (off: js/day.js)
+  async function run(G, store, quiz) {
+    if (!quiz) return recap(G, store);
     const T = P.tonight(G, today());
     store();
     if (!T) return;
@@ -80,7 +82,29 @@ const Review = (() => {
       box.focus();
     });
   }
+  // the recap: today's rows (js/recap.js) as journal-style buttons. Continue saves G.today.recapDone, so a reload
+  // after it goes straight to the journal; a reload before it shows the same rows again. Nothing met today: no screen
+  function recap(G, store) {
+    const T = G.today || {}, R = C.day.RECAP;
+    if (T.recapDone) return Promise.resolve();
+    const rows = VIDA.recap.rows(T, C.day.GLOSSARY);
+    if (!rows.length) return Promise.resolve();
+    return new Promise(res => {
+      U.keys = {}; U.skip = null;
+      $('#screen').innerHTML = `<div class="rv recap"><div class="rv-card">
+        <div class="rv-top"><b>🌙 ${esc(R.title)}</b></div>
+        <p class="hint">${esc(R.sub)}</p>
+        <div class="jlist">${rows.map((r, i) => `<button class="jrow" data-i="${i}"><span class="pt">${esc(r.pt)}</span><span class="en">${esc(r.en)}</span></button>`).join('')}</div>
+        <button class="primary wide" id="rv-next">${esc(R.next)} ▸<small> ${esc(R.nextEn)}</small></button>
+      </div></div>`;
+      $('#screen').querySelectorAll('.jrow').forEach(b => b.onclick = () => say(rows[+b.dataset.i].say));
+      let gone = false;
+      const go = () => { if (gone) return; gone = true; U.keys = {}; hush(); sfx('tap'); T.recapDone = true; store(); res(); };
+      $('#rv-next').onclick = go;
+      U.keys = { Enter: go };
+    });
+  }
   // something went wrong: no more review tonight
   const stop = G => { try { P.finish(G); } catch (e) { G.review = null; } U.keys = {}; U.skip = null; };
-  return { run, stop, unknown };
+  return { run, recap, stop, unknown };
 })();

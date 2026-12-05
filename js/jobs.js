@@ -13,7 +13,9 @@ const Jobs = (() => {
     UI.setWho(P, 'happy'); UI.enter();
     const o = Shift.makeOrder(J.items.min, J.items.max, J.items.maxQty, J.cats);
     o.forEach(x => ctx.word('items', x.it.id));
-    UI.speak(line(pick(J.ask), { order: Shift.orderPt(o) }, { order: Shift.orderEn(o) }));
+    const ask = line(pick(J.ask), { order: Shift.orderPt(o) }, { order: Shift.orderEn(o) });
+    ctx.word('orders', { pt: ask.pt, en: ask.en }); // for the night recap
+    UI.speak(ask);
     const tray = {};
     let ok = false;
     for (let attempt = 0; attempt < 2; attempt++) {

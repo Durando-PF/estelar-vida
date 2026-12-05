@@ -82,6 +82,9 @@
     partial: { pt: 'Então me dá o que você tem agora, {paid}, e o resto amanhã.', en: 'Then give me what you have now, {paid}, and the rest tomorrow.' }
   },
 
+  // the night recap before the journal (VID-011): today's phrases, prices and orders, tap to hear
+  RECAP: { title: 'Hoje você aprendeu', sub: 'Today you learned. Tap one to hear it.', next: 'Continuar', nextEn: 'Continue' },
+
   // the journal names phrases met during the day; every chunk the game can show needs an English gloss here
   GLOSSARY: {
     'Onde eu tô?': 'Where am I?', 'CPF': 'Brazilian tax ID number (you need it for everything)', 'Será que…?': 'I wonder if…', 'senha': 'ticket number (in a queue); also password',
