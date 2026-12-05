@@ -16,8 +16,8 @@ const eq = (a, b, msg) => ok(JSON.stringify(a) === JSON.stringify(b), `${msg}: g
 const src = read('js/day.js');
 const box = { console, window: null, VIDA: { content: {}, num: {} } }; box.window = box; box.globalThis = box; box.C = box.VIDA.content; box.DEV = false;
 vm.createContext(box);
-vm.runInContext(src + '\n;globalThis.T = { placeNav };', box, { filename: 'js/day.js' });
-const { placeNav } = box.T;
+vm.runInContext(src + '\n;globalThis.T = { placeNav, popAction };', box, { filename: 'js/day.js' });
+const { placeNav, popAction } = box.T;
 
 // a pretend browser history: entries, the current one, and popstate events waiting to be delivered (they arrive later, like a browser)
 function fakeWin(opts = {}) {
@@ -85,18 +85,86 @@ const at = w => w.entries[w.i].state;
   w.history.forward();
   eq(w.pop(nav), [{ place: 'padaria' }], 'Forward after a shift only reopens the place menu');
 }
-{ // a reload or a restored place: no map behind it from this page load
-  const old = placeNav(fakeWin(), 'OLD'); void old;
-  const w = fakeWin({ start: { sid: 'OLD', vida: 'place', id: 'feira', parent: true } }), nav = placeNav(w, 'NEW');
-  ok(!nav.back(), 'restored place: in-game Back does not use history (map directly)');
+{ // a restored place whose entry has no map behind it: this entry is the place, nothing else
+  const w = fakeWin({ start: { sid: 'OLD', vida: 'place', id: 'feira', parent: false } }), nav = placeNav(w, 'NEW');
+  ok(!nav.back(), 'restored place: in-game Back does not use history before it is drawn');
   nav.restored('feira');
-  eq([w.entries.length, at(w).sid, at(w).parent], [1, 'NEW', false], 'restored place: this entry becomes the place, no map behind');
+  eq([w.entries.length, at(w).sid, at(w).parent], [1, 'NEW', false], 'restored place with no map behind: no map behind now either');
   ok(!nav.back(), 'still no map behind it');
-  eq(nav.read({ sid: 'OLD', vida: 'map' }), null, "an earlier page load's entries are not ours");
+  eq(nav.read({ sid: 'OLD', vida: 'map' }), null, "an earlier page load's entries are not ours (none was adopted)");
   eq(nav.read(null), null, 'an entry with no state is not ours');
   eq(nav.read({ vida: 'map' }), null, 'an entry with no page-load id is not ours');
   nav.atMap();
   eq([w.entries.length, at(w).vida], [1, 'map'], 'then the direct map takes the same entry');
+}
+{ // Vida Reviewer 12:21 (a): reload inside a place, Continue. The browser still has [map, place] from the old load.
+  const w = fakeWin(), old = placeNav(w, 'OLD');
+  old.atMap(); old.enter('padaria');
+  // the page reloads: a new load id, the same history
+  const nav = placeNav(w, 'NEW');
+  nav.restored('padaria');
+  eq([w.entries.length, w.i, at(w).sid, at(w).parent, at(w).psid], [2, 1, 'NEW', true, 'OLD'], 'reload + Continue: the place keeps its map behind (the old load is adopted)');
+  // browser Back: the screen must follow (before the fix it read null and the place stayed on screen)
+  w.history.back();
+  eq(w.pop(nav), ['map'], 'reload + Continue, then browser Back: read as "back to the map"');
+  eq(popAction('map', { phase: 'place', idle: true }), 'leave', 'and the idle place menu leaves for the map');
+  nav.atMap();
+  eq([w.i, at(w).sid, at(w).vida], [0, 'NEW', 'map'], 'the map entry becomes this load\'s own');
+  w.history.forward();
+  eq(w.pop(nav), [{ place: 'padaria' }], 'then Forward reopens the place');
+  // the in-game Back after a reload uses the same step
+  const w2 = fakeWin(), o2 = placeNav(w2, 'A'); o2.atMap(); o2.enter('feira');
+  const n2 = placeNav(w2, 'B'); n2.restored('feira');
+  ok(n2.back(), 'reload + Continue, then the in-game Back: one history step');
+  eq([w2.i, w2.pop(n2)], [0, ['map']], 'it lands on the map entry, read as "back to the map"');
+  // two reloads in a row: still the first load's map behind
+  const w3 = fakeWin(), o3 = placeNav(w3, 'A'); o3.atMap(); o3.enter('feira');
+  placeNav(w3, 'B').restored('feira');
+  const n3 = placeNav(w3, 'C'); n3.restored('feira');
+  eq(at(w3).psid, 'A', 'two reloads: the place still points at the map entry behind it');
+  w3.history.back();
+  eq(w3.pop(n3), ['map'], 'two reloads, then Back: back to the map');
+  // a shift that ends on the map after a reload tidies its step quietly too
+  const w4 = fakeWin(), o4 = placeNav(w4, 'A'); o4.atMap(); o4.enter('padaria');
+  const n4 = placeNav(w4, 'B'); n4.restored('padaria'); n4.atMap();
+  eq([w4.pop(n4), w4.i], [['quiet'], 0], 'reload, a shift ends on the map: a quiet step back onto the map entry');
+}
+{ // Vida Reviewer 12:21 (b): Back during a shift, End of shift, then Forward. A small game: the phase, the money, the screen.
+  const w = fakeWin(), nav = placeNav(w, 'A');
+  const g = { phase: 'map', money: 0, screen: 'map', idle: false, mapShown: true, queued: false, paid: 0 };
+  const view = () => ({ phase: g.phase, idle: g.idle, mapShown: g.mapShown, guide: false });
+  const pop = () => w.pop(nav).forEach(r => {
+    const a = popAction(r, view());
+    if (a === 'leave') { g.phase = 'map'; g.screen = 'map'; g.mapShown = true; nav.atMap(); }
+    else if (a === 'queue') g.queued = true;
+    else if (a === 'stay') g.queued = false;
+    else if (a === 'open') { g.phase = 'place'; g.screen = 'padaria menu'; g.mapShown = false; g.idle = true; }
+  });
+  nav.atMap(); nav.enter('padaria'); g.phase = 'place'; g.screen = 'padaria menu'; g.mapShown = false; g.idle = true;
+  g.idle = false; g.screen = 'shift'; // Work a shift
+  w.history.back(); pop();
+  eq([g.screen, g.queued], ['shift', true], 'Back during a shift: the shift goes on, Back waits');
+  // the last customer leaves: pay in, the slot ends (phase map), the summary shows
+  g.money += 50; g.paid++; g.phase = 'map'; g.screen = 'summary';
+  w.history.forward(); pop();
+  eq(g.screen, 'summary', 'Forward on the shift summary leaves the summary on screen (before the fix: the Padaria menu)');
+  eq(popAction({ place: 'padaria' }, { phase: 'map', mapShown: false }), 'none', 'Forward with the phase already map but no map on screen: nothing');
+  w.history.back(); pop(); w.history.forward(); pop();
+  eq(g.screen, 'summary', 'Back and Forward again on the summary: still the summary');
+  // Next on the summary: the map is drawn
+  g.screen = 'map'; g.mapShown = true; g.queued = false; nav.atMap(); pop();
+  eq([g.money, g.paid], [50, 1], 'the wage is in exactly once');
+  eq([at(w).vida, w.i], ['map', 0], 'after the summary the browser is on the map entry');
+  w.history.back(); pop();
+  eq(g.screen, 'map', 'Back from the map after the shift changes nothing on screen');
+  // without Back during the shift: Forward on the summary is not possible (no Forward step), and the map tidies as before
+  eq(popAction({ place: 'padaria' }, { phase: 'map', mapShown: true, guide: false }), 'open', 'Forward from the playable map opens the place');
+  eq(popAction({ place: 'padaria' }, { phase: 'map', mapShown: true, guide: true }), 'tidy', 'Forward while the map guide is open only tidies history');
+  eq(popAction({ place: 'padaria' }, { phase: 'night', mapShown: false }), 'none', 'Forward at night: nothing');
+  eq(popAction('map', { phase: 'place', idle: false }), 'queue', 'Back during a talk, purchase or shift: waits');
+  eq(popAction('map', { phase: 'map', mapShown: false }), 'none', 'Back on the summary or the map: nothing');
+  eq(popAction({ place: 'feira' }, { phase: 'place' }), 'stay', 'Forward during a flow only cancels its waiting Back');
+  eq([popAction(null, { phase: 'place', idle: true }), popAction('quiet', { phase: 'place', idle: true })], ['none', 'none'], 'not ours, or our own tidy-up: nothing');
 }
 { // a fresh page straight onto a place (page closed in a place, Continue)
   const w = fakeWin(), nav = placeNav(w, 'A');
@@ -135,10 +203,11 @@ const body = name => { const i = src.indexOf(`function ${name}(`); ok(i >= 0, `j
   ok(/placeIdle = 0;\s*\n\s*opts\[c\]\.go\(\);/.test(p), 'once a choice runs, the menu is no longer idle');
   ok(/if \(backQueued && !how && G\.phase === 'place'\) \{ backQueued = false; return map\(\); \}/.test(p), 'a waiting Back goes to the map when the talk or purchase is over (instead of the menu)');
   // Back/Forward
-  ok(/if \(placeIdle && placeIdle === placeGen\) leavePlace\(\); else backQueued = true;/.test(pop), 'Back leaves an idle place menu now, or waits for the flow in progress');
-  ok(/if \(G\.phase !== 'place'\) return;/.test(pop), 'Back on the map or at night changes nothing in the game');
-  ok(/if \(G\.phase === 'place'\) \{ backQueued = false; return; \}/.test(pop), 'Forward during a flow only cancels its waiting Back');
-  ok(/place\(r\.place, 'history'\)/.test(pop) && /G\.phase === 'map' && !guideOn/.test(pop), 'Forward reopens a place menu only from the plain map');
+  ok(/popAction\(r, \{ phase: G\.phase, idle: !!placeIdle && placeIdle === placeGen, mapShown, guide: !!guideOn \}\)/.test(pop), 'Back/Forward are decided by popAction from the game as it is now');
+  ok(/if \(a === 'leave'\) leavePlace\(\);/.test(pop) && /else if \(a === 'queue'\) backQueued = true;/.test(pop) && /else if \(a === 'stay'\) backQueued = false;/.test(pop), 'leave / wait / stay as popAction says');
+  ok(/else if \(a === 'open'\) \{[\s\S]*place\(r\.place, 'history'\);/.test(pop) && /else if \(a === 'tidy'\) nav\.atMap\(\);/.test(pop), "Forward opens the place only on 'open'");
+  ok(/nav\.atMap\(\); mapShown = true;/.test(m) && /mapShown = false; \/\/ any older place menu is over/.test(m), 'mapShown: only once the playable map is drawn (not a story beat)');
+  ok(/backQueued = false; mapShown = false;/.test(p) && /mapShown = false;/.test(body('night')), 'a place, a shift from it, or the night clears mapShown');
   ok(!/\b(buy|talk|shift|job|nap|payDebt|night|useCard|xp|word|store)\(/.test(pop), 'Back/Forward never run a purchase, talk, shift, job, nap or save');
   ok(/if \(!live \|\| !G\) return;/.test(pop), 'Back/Forward do nothing on the title screen');
   ok(/hush\(\)/.test(leave) && /U\.keys = \{\}/.test(leave) && /placeGen\+\+/.test(leave), "leaving a place drops its old choices' keys and speech");
