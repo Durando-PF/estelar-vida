@@ -134,10 +134,39 @@ const UI = (() => {
       };
     });
   }
+  /* ---------- a small window over the screen (VID-010) ---------- */
+  // html: its content, with one heading id="modal-h" (its name for screen readers). While it is open the screen behind gets no
+  // taps or keys, and Tab stays inside it. o.back: what gets the focus back when it closes (else what had it before);
+  // o.onEsc: what Esc does. Returns { el, close }
+  function modal(html, o = {}) {
+    const back = o.back || document.activeElement;
+    const sh = el('div', 'sheet modal', `<div class="sheet-card modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-h" tabindex="-1">${html}</div>`);
+    const card = sh.firstChild;
+    sh.addEventListener('keydown', e => {
+      e.stopPropagation(); // the game's keys (1–8, Space, Enter to go on) never reach the screen behind
+      if (e.key === 'Escape') { if (o.onEsc) { e.preventDefault(); o.onEsc(); } return; }
+      if (e.key !== 'Tab') return;
+      const f = [...card.querySelectorAll('button:not([disabled]), [href], input, [tabindex]:not([tabindex="-1"])')];
+      if (!f.length) { e.preventDefault(); return; }
+      const i = f.indexOf(document.activeElement), last = f.length - 1;
+      if (e.shiftKey && i <= 0) { e.preventDefault(); f[last].focus(); }
+      else if (!e.shiftKey && (i === last || i < 0)) { e.preventDefault(); f[0].focus(); }
+    });
+    sh.addEventListener('click', e => e.stopPropagation());
+    document.body.append(sh);
+    (card.querySelector('[autofocus]') || card).focus();
+    const close = () => {
+      if (!sh.isConnected) return;
+      sh.remove();
+      if (back && back.isConnected && back.focus) back.focus();
+    };
+    return { el: card, close };
+  }
+  const modalOpen = () => !!document.querySelector('.sheet.modal');
   addEventListener('keydown', e => {
-    if (e.target.tagName === 'INPUT' || !$('#settings').hidden) return;
+    if (e.target.tagName === 'INPUT' || !$('#settings').hidden || modalOpen()) return;
     const f = U.keys[e.key]; if (f) { e.preventDefault(); f(); }
     else if ((e.key === ' ' || e.key === 'Enter') && U.skip) { e.preventDefault(); U.skip(); }
   });
-  return { frame, hints, setWho, setMood, enter, speak, translate, you, pause, readMs, talk, setPanel, choices, amountPanel };
+  return { frame, hints, setWho, setMood, enter, speak, translate, you, pause, readMs, talk, setPanel, choices, amountPanel, modal, modalOpen };
 })();

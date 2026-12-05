@@ -170,6 +170,33 @@ const Day = (() => {
       <div><span>🧾 Taxa de travessia</span><b class="debt">${G.intro ? reais(G.debt) : '?'}</b></div>
       <div><span>⭐ História</span><b>${ch ? esc(ch.pt) : 'to be continued'}</b></div></div>`;
   }
+  /* ---------- the map bar guide (VID-010) ---------- */
+  // what the header icons mean. Shows once, at the first map that is ready (after its picture, VID-009); the phone has it again.
+  // "Seen" is its own little setting, kept apart from the game save (?dev has its own), and in memory if the device won't store it
+  const GUIDE_KEY = DEV ? 'estelar_vida_dev_mapguide' : 'estelar_vida_mapguide';
+  let guideSeenHere = false, guideOn = null;
+  function guideSeen() { if (guideSeenHere) return true; try { return localStorage.getItem(GUIDE_KEY) === '1'; } catch (e) { return false; } }
+  function markGuideSeen() { guideSeenHere = true; try { localStorage.setItem(GUIDE_KEY, '1'); } catch (e) { } }
+  // back: what gets the focus when it closes (the 📱 button when opened from the phone)
+  function guide(back) {
+    if (guideOn) return;
+    const row = (ic, name, text) => `<li><span class="g-ic" aria-hidden="true">${ic}</span><span><b>${name}</b> ${text}</span></li>`;
+    guideOn = UI.modal(`<h3 id="modal-h">Your map bar</h3>
+      <ul class="guide">
+        ${row('💰', 'Money.', 'What you can spend.')}
+        ${row('⚡', 'Energy.', 'Work uses it. Food and rest bring it back.')}
+        ${row('🗣️', 'Portuguese level.', 'Your XP shows how close the next level is.')}
+        ${row('📇<sup>3/8</sup>', 'A learning card.', '3/8 means 3 good uses out of 8 toward making that card permanent. ★ means it is permanent.')}
+        ${row('📱', 'Phone.', 'Opens your goals and contacts.')}
+      </ul>
+      <div class="row guide-btns"><button class="primary" data-ok autofocus>Got it</button><button class="ghost" data-skip>Skip</button></div>`,
+    { back, onEsc: () => done() });
+    const done = () => { sfx('tap'); markGuideSeen(); const m = guideOn; guideOn = null; m.close(); };
+    guideOn.el.querySelector('[data-ok]').onclick = done;
+    guideOn.el.querySelector('[data-skip]').onclick = done;
+  }
+  // the map's picture is ready and everything shows (VID-009): the guide's first time
+  function mapReady() { if (G.phase === 'map' && !guideSeen()) guide(); }
   function phone() {
     const sh = $('#phone-sheet'), slots = D().SLOTS;
     const contacts = Object.keys(PP().WHO).filter(met).map(pid => {
@@ -179,10 +206,12 @@ const Day = (() => {
     }).join('');
     sh.innerHTML = `<div class="sheet-card phone-card">${statsHtml()}<h3>📱 Hoje · Today</h3>${goalList(goals())}
       <h3>👥 Contatos · Contacts</h3>${contacts ? `<ul class="contacts">${contacts}</ul>` : '<p class="hint">Nobody yet. Walk around and talk to people!</p>'}
+      <button class="ghost wide" id="phone-guide">🧭 Map bar guide</button>
       <button class="primary wide" id="phone-close">Close</button></div>`;
     sh.hidden = false;
     const close = () => { sh.hidden = true; };
     $('#phone-close').onclick = close; sh.onclick = e => { if (e.target === sh) close(); };
+    $('#phone-guide').onclick = () => { close(); guide($('#phone')); };
   }
 
   /* ---------- wake ---------- */
@@ -264,6 +293,7 @@ const Day = (() => {
       box.scrollTop = mapAt ? mapAt.y : 0;
       box.scrollLeft = mapAt ? mapAt.x : (box.scrollWidth - box.clientWidth) / 2;
       box.onscroll = () => { mapAt = { x: box.scrollLeft, y: box.scrollTop }; };
+      mapReady();
     };
     // no picture (yet): a plain list of the places, so the game still goes on, and Retry
     const offerList = why => {

@@ -158,6 +158,16 @@ main#screen { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .seg { display: flex; background: #e6dccb; border-radius: 10px; padding: 2px; flex-wrap: wrap; justify-content: flex-end; }
 .seg button { padding: 6px 10px; border-radius: 8px; font-size: 14px; } .seg button.on { background: #fff; font-weight: 700; }
 
+/* a window over the screen (UI.modal), e.g. the map bar guide (VID-010): fits a phone, scrolls if it must */
+.modal-card { max-height: calc(100dvh - 24px - env(safe-area-inset-top)); overflow: auto; box-sizing: border-box; }
+.modal-card:focus { outline: none; }
+.guide { list-style: none; margin: 0 0 12px; padding: 0; }
+.guide li { display: flex; gap: 12px; align-items: flex-start; padding: 8px 0; border-bottom: 1px solid #e6dccb; font-size: 15px; line-height: 1.35; }
+.guide li:last-child { border-bottom: 0; }
+.g-ic { flex: none; min-width: 44px; font-size: 20px; text-align: center; white-space: nowrap; }
+.g-ic sup { font-size: 10px; }
+.guide-btns .primary, .guide-btns .ghost { flex: 1; }
+
 @media (min-width: 700px) {
   body { padding: 16px 0; } #app { height: calc(100dvh - 32px); border-radius: 18px; }
   .scene { --scene-max: 320px; }
