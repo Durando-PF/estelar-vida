@@ -43,3 +43,10 @@ Things a reviewer may want to decide:
 - Trying a shirt on: "Posso provar / experimentar esta camisa?", "Posso provar / experimentar esta?". Trying a pastry: "Posso provar este?"
 - Time: "É quinze pra uma", "É quinze pro meio-dia", "É quinze pra meia-noite" (with "é" only before uma, meio-dia and meia-noite; "É quinze pras nove" is not decided, so it is neither right nor wrong). "São faltam quinze…" is no longer right.
 - "para" and "pra" count as the same word everywhere, so "para as nove" = "pra as nove"
+
+**VID-005, pending: the player's new Padaria replies (VID-017, `content/replies.js`).** Please ask a São Paulo native speaker to check
+each reply pair (what the customer says, what the player answers), and that the polite and curt ones are right:
+- Customer says "Obrigado/a" → player: "De nada! Bom dia!" / "De nada! Boa tarde!" / "De nada! Boa noite!" (polite)
+- Goodbye → player: "Obrigado, até mais!" (polite) or "Tchau." (curt)
+- Greeting → player: "Que foi?" (curt, now glossed "What is it?")
+- The ❔ goodbye help now models "Até mais!" (see you) as what a shop says, with "Volte sempre!"
