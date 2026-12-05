@@ -11,7 +11,7 @@ const ok = (c, msg) => { n++; if (!c) { bad++; console.log('FAIL ' + msg); } };
 const eq = (a, b, msg) => ok(JSON.stringify(a) === JSON.stringify(b), `${msg}: got ${JSON.stringify(a)}, wanted ${JSON.stringify(b)}`);
 
 // one pretend page: the content, core and talk.js, with a UI that records every NPC line
-const box = { console, window: null, document: { querySelector: () => null, createElement: () => ({}), body: {} } };
+const box = { console, URLSearchParams, location: { search: '' }, window: null, document: { querySelector: () => null, createElement: () => ({}), body: {} } };
 box.window = box; box.globalThis = box; vm.createContext(box);
 const run = (code, f) => vm.runInContext(code, box, { filename: f || 'test' });
 const load = f => run(fs.readFileSync(path.join(ROOT, f), 'utf8'), f);
