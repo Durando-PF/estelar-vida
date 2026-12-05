@@ -136,6 +136,7 @@ use **Back to the map**.
 | `tools/test-save.js` | tests saving, copies, old saves, full storage, and closing the page at any moment |
 | `tools/test-guide.js` | tests the map bar guide: its five steps, where the card and arrow go (phone upright and sideways, PC), hidden symbols, the iPhone safe area, the "seen" setting, and the real guide run on a pretend page |
 | `tools/test-history.js` | tests browser Back/Forward between the map and a place: one step per visit, none for redraws, Back during a talk, purchase or shift waits, a reloaded place goes straight to the map, and Back/Forward never repeat an action |
+| `tools/test-help-notes.js` | tests the ❔ Help notes: every note is one rule per line with examples on their own lines, drawn as separate lines, text kept escaped |
 
 ## Check the content
 
@@ -146,6 +147,7 @@ node tools/test-recap.js
 node tools/test-save.js
 node tools/test-guide.js
 node tools/test-history.js
+node tools/test-help-notes.js
 ```
 
 The validator loads the content like the browser does and checks ids, translations, template slots, genders, prices,
