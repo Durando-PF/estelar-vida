@@ -110,7 +110,7 @@
     'Me vê…': 'Can I get… (padaria ordering)', 'Vou querer…': "I'll have…", 'Me dá…': 'Give me…', 'Queria…': "I'd like…",
     'pra viagem': 'to go / takeaway', 'Quanto deu?': 'How much did it come to?', 'Quanto ficou?': 'How much was it?',
     'Tem troco?': 'Do you have change?', 'O que vai ser?': "What'll it be?", 'Pois não?': 'How can I help?',
-    'Volte sempre!': 'Come back soon!', 'De nada': "You're welcome", 'Até amanhã!': 'See you tomorrow!', 'Deu…': 'That comes to…',
+    'Volte sempre!': 'Come back soon!', 'De nada': "You're welcome", 'Até amanhã!': 'See you tomorrow!', 'Até mais!': 'See you!', 'Deu…': 'That comes to…',
     'Hora de levantar': 'Time to get up', 'Aonde eu vou?': 'Where do I go?', 'Finalmente em casa': 'Home at last',
     'aluguel': 'rent', 'Aqui está': 'Here you go', 'Posso pagar amanhã?': 'Can I pay tomorrow?',
     'troco': 'change (money)', 'seis e cinquenta': 'R$ 6,50, said the short way',

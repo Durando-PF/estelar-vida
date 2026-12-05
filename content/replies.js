@@ -14,16 +14,16 @@
     { id: 'g-boanoite', pt: 'Boa noite! Pois não?', en: 'Good evening! How can I help?', polite: 2, slot: 'noite' },
     { id: 'g-boanoite2', pt: 'Boa noite! O que vai ser?', en: "Good evening! What'll it be?", polite: 2, slot: 'noite' },
     { id: 'g-fala', pt: 'Fala.', en: 'Yeah?', polite: 0 },
-    { id: 'g-que', pt: 'Que foi?', en: "What's up?", polite: 0 },
+    { id: 'g-que', pt: 'Que foi?', en: 'What is it?', polite: 0 },
     { id: 'g-ha', pt: 'Hã?', en: 'Huh?', polite: 0 }
   ],
   BYE: [
     { id: 'b-volte', pt: 'Obrigado! Volte sempre!', en: 'Thank you! Come back soon!', polite: 2, chunk: 'Volte sempre!' },
-    { id: 'b-denada', pt: 'De nada! Bom dia pra você!', en: 'You are welcome! Have a good day!', polite: 2, slot: 'manha', chunk: 'De nada', answersThanks: true },
-    { id: 'b-denada-t', pt: 'De nada! Boa tarde pra você!', en: 'You are welcome! Have a good afternoon!', polite: 2, slot: 'tarde', chunk: 'De nada', answersThanks: true },
-    { id: 'b-denada-n', pt: 'De nada! Boa noite pra você!', en: 'You are welcome! Have a good evening!', polite: 2, slot: 'noite', chunk: 'De nada', answersThanks: true },
-    { id: 'b-ate', pt: 'Valeu! Até amanhã!', en: 'Thanks! See you tomorrow!', polite: 2, chunk: 'Até amanhã!' },
-    { id: 'b-ta', pt: 'Tá.', en: 'Yep.', polite: 0 },
+    { id: 'b-denada', pt: 'De nada! Bom dia!', en: 'You’re welcome! Have a good day!', polite: 2, slot: 'manha', chunk: 'De nada', answersThanks: true },
+    { id: 'b-denada-t', pt: 'De nada! Boa tarde!', en: 'You’re welcome! Have a good afternoon!', polite: 2, slot: 'tarde', chunk: 'De nada', answersThanks: true },
+    { id: 'b-denada-n', pt: 'De nada! Boa noite!', en: 'You’re welcome! Have a good night!', polite: 2, slot: 'noite', chunk: 'De nada', answersThanks: true },
+    { id: 'b-ate', pt: 'Obrigado, até mais!', en: 'Thanks, see you!', polite: 2, chunk: 'Até mais!' },
+    { id: 'b-ta', pt: 'Tchau.', en: 'Bye.', polite: 0 },
     { id: 'b-proximo', pt: 'Próximo!', en: 'Next!', polite: 0 },
     // the reward for learning numbers: tell an ordering customer their total (practice; the shift pay is fixed).
     { id: 'b-total', pt: 'Deu {total}. Obrigado, volte sempre!', en: 'That comes to {total}. Thank you, come back soon!', polite: 2, bonus: true, requires: 'numeros', for: [2], chunk: 'Deu…' }

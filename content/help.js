@@ -1,7 +1,7 @@
 /* Help for answers: the ❔ button on an answer panel shows the English under each answer and one short grammar note.
    Help is always free. A reply or a talk step can carry its own note: { note: '…' }; these are the shared ones.
    Keep notes easy to scan: one rule per line (a \n between lines), and each example on its own line starting with "- ".
-   "polite" starts with a \n because js/shift.js adds it after "greetAll" or "bye" with a space, so it still starts a new line.
+   js/shift.js joins two shared notes ("greetAll" or "bye", then "polite") with a \n, so no note starts with one.
    NEEDS NATIVE REVIEW: see content/REVIEW.md. */
 (window.VIDA = window.VIDA || { content: {} }).content.help = {
   money: 'Prices: say the reais, "e", then the cents.\n- R$ 1,75 is "um e setenta e cinco".\nIn a shop people usually drop "reais" and "centavos".\nA round price keeps "reais":\n- "cem reais"\nUnder R$ 1 you say the centavos:\n- "vinte e cinco centavos"',
@@ -13,8 +13,8 @@
     noite: '"Boa noite" once it\'s dark.\nIt means both "good evening" and "good night".'
   },
   greetAll: 'Greetings change with the time of day:\n- "Bom dia" (morning)\n- "Boa tarde" (afternoon)\n- "Boa noite" (evening)\n"Bom" is masculine (o dia), "Boa" is feminine (a tarde, a noite).',
-  polite: '\n"Obrigado" if you\'re a man, "obrigada" if you\'re a woman: it agrees with the speaker.\nShort answers like "Fala." or "Que foi?" sound rude to a customer.',
-  bye: 'What a shop says:\n- "Volte sempre!" (come back soon)\n- "Até amanhã!"\n"Deu…" + the total tells them what it came to:\n- "Deu oito e cinquenta"',
+  polite: '"Obrigado" if you\'re a man, "obrigada" if you\'re a woman: it agrees with the speaker.\nShort answers like "Fala." or "Que foi?" sound rude to a customer.',
+  bye: 'What a shop says:\n- "Volte sempre!" (come back soon)\n- "Até mais!" (see you)\n"Deu…" + the total tells them what it came to:\n- "Deu oito e cinquenta"',
   rent: '"Posso…?" (can I…?) + an infinitive is the polite way to ask:\n- "Posso pagar amanhã?" = can I pay tomorrow?\n"Desculpa" softens it.',
   talk: 'Pick what you\'d really say.\nFriendly, curious answers earn friendship ❤️.\nNothing here is a test.'
 };

@@ -60,9 +60,9 @@ for (const [where, note] of notes) {
   ok(JSON.stringify(ls) === JSON.stringify([{ kind: 'line', text: '💡 Rule one.' }, { kind: 'ex', text: 'example' }, { kind: 'line', text: 'Rule two.' }]), 'rule, example, rule');
   const evil = UI.helpNote({ note: '<img src=x onerror=alert(1)>\n- <script>x</script>' });
   ok(!/<img|<script/.test(evil) && /&lt;img/.test(evil) && /&lt;script/.test(evil), 'note text stays escaped');
-  // js/shift.js joins two shared notes with a space: the second must still start its own line
+  // js/shift.js joins two shared notes with a line break: the second starts its own line, with no empty line
   for (const k of ['greetAll', 'bye']) {
-    const ls2 = lines(UI.helpNote({ note: C.help[k] + ' ' + C.help.polite }));
+    const ls2 = lines(UI.helpNote({ note: C.help[k] + '\n' + C.help.polite }));
     ok(ls2.some(l => l.kind === 'line' && l.text.startsWith('&quot;Obrigado&quot;')), `${k} + polite: "Obrigado…" starts a new line`);
   }
 }
