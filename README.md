@@ -35,6 +35,8 @@ Tap **Start day 1** (or **Continue**). One day takes about 15–20 minutes:
    evening); Duda paints at the **Beco do Batman** (Vila Madalena). Each place is a small round marker (dots = who is there, orange dot = something new). Point at it (desktop) or tap it once
    (phone) to see its name, district and who's there, with the rest of the map dimmed; click or tap again to go in. Keys 1–8.
    📱 **The phone** (top right) lists today's goals and your contacts (where and when to find them). The top goals are under the map.
+   📇 **Learning cards:** tap a 📇 chip in the top bar, or Phone → 📇 Learning cards, for the list of your cards: each one's name,
+   progress (e.g. 3/8 correct uses, or ★ Permanent) and where to practise it. With no cards yet it says where to start.
    ⏳ **Loading screen:** the map shows "Loading São Paulo…" until its picture is ready, so no people or plain green appear first; if the picture is slow or fails, a list of the places and ↻ Retry show instead.
    🧭 **Map bar guide:** the first time the map opens, a short guide points at each symbol of the top bar in turn (💰 money, ⚡ energy, 🗣️ level, 📇 3/8 cards, 📱 phone) with an outline and an arrow; Next goes on, Skip, Esc or Done closes it, and 🧭 Map bar guide on the phone shows it again from the start. A symbol that isn't on the screen (e.g. no 📇 card yet) shows as a labelled example in the card instead, with the arrow pointing at it. The whole top bar stays bright; only the screen under it dims, and the card stays inside the iPhone safe area. Each step is read out by screen readers.
    ❔ **Help** on every answer shows the English under each answer and a short grammar tip (for prices, only the rule).
@@ -128,6 +130,7 @@ A shift or side job is saved when it is finished: closing the page in the middle
 | `tools/test-review.js` | tests the typed review's answers and its picking, and that its flag is off |
 | `tools/test-recap.js` | tests the night recap: rows, repeats, an empty day, Continue saved once, reloads, the quiz flag |
 | `tools/test-save.js` | tests saving, copies, old saves, full storage, and closing the page at any moment |
+| `tools/test-cards.js` | tests the learning card list: its rows, order and words, the empty state, and how the 📇 chips and the phone open and close it |
 | `tools/test-guide.js` | tests the map bar guide: its five steps, where the card and arrow go (phone upright and sideways, PC), hidden symbols, the iPhone safe area, the "seen" setting, and the real guide run on a pretend page |
 | `tools/test-padaria-replies.js` | tests the player's Padaria counter replies: the VID-017 lines, every score, slot and flag kept, the journal glosses, the goodbye help, and the warm/curt goodbye draw in each time of day |
 | `tools/test-help-notes.js` | tests the ❔ Help notes: every note is one rule per line with examples on their own lines, drawn as separate lines, text kept escaped |
@@ -142,6 +145,7 @@ node tools/test-recap.js
 node tools/test-save.js
 node tools/test-guide.js
 node tools/test-padaria-replies.js
+node tools/test-cards.js
 node tools/test-help-notes.js
 node tools/test-journal-enter.js
 ```
