@@ -85,6 +85,12 @@ The save is in the browser's localStorage (`estelar_vida_save`). "New game" firs
 A save that can't be read is never replaced before it is copied. If storage is full or blocked, the game says so.
 A shift or side job is saved when it is finished: closing the page in the middle costs nothing, and you start it again.
 
+**Browser Back** (VID-016): going into a place from the map is one step in the browser's history, so Back (or an iPhone edge swipe)
+from a place menu returns to the map where it was, and Forward reopens that place's menu. **Back to the map** uses the same step.
+Back during a talk, a purchase or a shift waits until it has finished and saved, then goes to the map: nothing is ever repeated
+or half done. After a reload in a place, Back to the map goes straight to the map. A Home Screen app has no browser Back:
+use **Back to the map**.
+
 ## Files
 
 | Path | What it is |
@@ -133,6 +139,7 @@ A shift or side job is saved when it is finished: closing the page in the middle
 | `tools/test-cards.js` | tests the learning card list: its rows, order and words, the empty state, and how the 📇 chips and the phone open and close it |
 | `tools/test-guide.js` | tests the map bar guide: its five steps, where the card and arrow go (phone upright and sideways, PC), hidden symbols, the iPhone safe area, the "seen" setting, and the real guide run on a pretend page |
 | `tools/test-padaria-replies.js` | tests the player's Padaria counter replies: the VID-017 lines, every score, slot and flag kept, the journal glosses, the goodbye help, and the warm/curt goodbye draw in each time of day |
+| `tools/test-history.js` | tests browser Back/Forward between the map and a place: one step per visit, none for redraws, Back during a talk, purchase or shift waits, a reloaded place goes straight to the map, and Back/Forward never repeat an action |
 | `tools/test-help-notes.js` | tests the ❔ Help notes: every note is one rule per line with examples on their own lines, drawn as separate lines, text kept escaped |
 | `tools/test-journal-enter.js` | tests the keys from the night recap to the journal and sleep: a quick double Enter on the recap does not skip the journal, and Enter on the journal sleeps once only |
 
@@ -146,6 +153,7 @@ node tools/test-save.js
 node tools/test-guide.js
 node tools/test-padaria-replies.js
 node tools/test-cards.js
+node tools/test-history.js
 node tools/test-help-notes.js
 node tools/test-journal-enter.js
 ```
