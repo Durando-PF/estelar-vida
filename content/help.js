@@ -5,7 +5,7 @@
    NEEDS NATIVE REVIEW: see content/REVIEW.md. */
 (window.VIDA = window.VIDA || { content: {} }).content.help = {
   money: 'Prices: say the reais, "e", then the cents.\n- R$ 1,75 is "um e setenta e cinco".\nIn a shop people usually drop "reais" and "centavos".\nA round price keeps "reais":\n- "cem reais"\nUnder R$ 1 you say the centavos:\n- "vinte e cinco centavos"',
-  change: 'Count up from the bill to what they gave you:\n- from 3,50 to 5 → "quatro, cinco"\n- R$ 1,50 back, "um e cinquenta"',
+  change: 'Count up from the bill to what they gave you:\n- from 3,50 to 4 → "cinquenta centavos"\n- from 4 to 5 → "mais um real"\n- R$ 1,50 back, "um e cinquenta"',
   clock: 'Telling the time: "São" + the hour for most hours:\n- "São dez horas"\n- "São três e meia"\nOne o\'clock, noon and midnight are singular:\n- "É uma hora"\n- "É meio-dia"\n- "É meia-noite"\nHalf past = "e meia".',
   greet: {
     manha: '"Bom dia" until about noon.',

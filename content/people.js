@@ -39,8 +39,8 @@
         { say: { pt: 'Ô, você que chegou agora! Antes de abrir o balcão, deixa eu te ensinar uma coisa.', en: "Hey, you, the new arrival! Before you open the counter, let me teach you something." } },
         { say: { pt: 'Aqui no balcão, dá pra falar "seis e cinquenta" em vez de "seis reais e cinquenta centavos".', en: 'Here at the counter, you can say "six fifty" instead of "six reais and fifty centavos".', chunk: 'seis e cinquenta' } },
         { amount: 850, prompt: 'Seu Zé taps a price tag: R$ 8,50. Say it his way.', right: { pt: 'Isso! Simples assim.', en: 'That\'s it! Simple as that.' }, wrong: { pt: 'Quase. É {right}.', en: 'Almost. It\'s {right}.' } },
-        { say: { pt: 'Agora o troco. Deu três e cinquenta, o cliente te dá cinco. Conta pra cima: quatro, cinco. Um e cinquenta.', en: 'Now change. It came to 3.50, the customer gives you 5. Count up: four, five. One fifty.', chunk: 'troco' } },
-        { amount: 250, prompt: 'The bill is R$ 7,50 and they hand you R$ 10. What\'s the change?', note: 'Count up from the bill to what they gave you.\n- From 3,50 to 5: "quatro, cinco" → "um e cinquenta".', right: { pt: 'Mandou bem!', en: 'Nicely done!' }, wrong: { pt: 'Calma. Oito, nove, dez… {right}.', en: 'Easy. Eight, nine, ten… {right}.' }, hearts: 1 },
+        { say: { pt: 'Agora o troco. Deu três e cinquenta e o cliente te dá cinco. Faltam cinquenta centavos pra chegar a quatro e mais um real pra chegar a cinco. O troco é um e cinquenta.', en: 'Now change. It came to 3.50 and the customer gives you 5. Fifty centavos gets you to 4, and one more real gets you to 5. The change is one fifty.', chunk: 'troco' } },
+        { amount: 250, prompt: 'The bill is R$ 7,50 and they hand you R$ 10. What\'s the change?', note: 'Count up from the bill to what they gave you.\n- From 3,50 to 4: "cinquenta centavos".\n- From 4 to 5: "mais um real".\n- Total: "um e cinquenta".', right: { pt: 'Mandou bem!', en: 'Nicely done!' }, wrong: { pt: 'Calma. Oito, nove, dez… {right}.', en: 'Easy. Eight, nine, ten… {right}.' }, hearts: 1 },
         { say: { pt: 'Pronto. Agora você pode atender quem paga em dinheiro. Pra dizer o total, começa com "Deu…".', en: 'There. Now you can serve customers who pay in cash. To tell them the total, start with "Deu…" (that comes to…).', chunk: 'Deu…' } },
         { card: 'numeros' }
       ] },
@@ -86,7 +86,7 @@
         { pick: 'His watch says 09:30. What time is it?', options: ['São nove e meia', 'É nove e meia', 'São nove e quinze'], answer: 'São nove e meia',
           right: { pt: 'Isso mesmo!', en: 'Exactly!' }, wrong: { pt: 'Quase. "{right}".', en: 'Almost. "{right}".' } },
         { pick: 'Now it says 13:00. What time is it?', options: ['É uma hora', 'São uma hora', 'São um hora'], answer: 'É uma hora',
-          right: { pt: 'Muito bem! Uma hora é com "é".', en: 'Very good! One o\'clock takes "é".' }, wrong: { pt: 'Ah, essa engana. É "{right}".', en: 'Ah, that one\'s tricky. It\'s "{right}".' } },
+          right: { pt: 'Muito bem! Uma hora é com "é".', en: 'Very good! One o\'clock takes "é".' }, wrong: { pt: 'Essa engana mesmo. A gente diz: "{right}".', en: 'That one\'s tricky. We say: "{right}".' } },
         { say: { pt: 'Viu? Agora, quando alguém perguntar "Que horas são?", você já sabe.', en: 'See? Now when someone asks "What time is it?", you know.', chunk: 'Que horas são?' } },
         { card: 'horas' }
       ] },
