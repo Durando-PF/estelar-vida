@@ -60,8 +60,8 @@
         ['You hear an accent. Ask where the person is from.', 'A new student sits by you. Ask where they come from.']) },
       { id: 'prazer', chunks: ['Prazer!'], tail: '(sou( [oa])?|me chamo|meu nome e) .+', // a name after it is fine
          situations: all(
-        ['prazer', 'muito prazer', 'prazer em conhecer', 'prazer em te conhecer', 'prazer em conhecer você', 'prazer te conhecer', 'é um prazer'], 'Prazer!',
-        [['bom conhecer você', 'Not word for word: "prazer".']],
+        ['prazer', 'muito prazer', 'prazer em conhecer', 'prazer em te conhecer', 'prazer em conhecer você', 'prazer te conhecer', 'é um prazer', 'bom conhecer você'], 'Prazer!',
+        [],
         ['Someone just told you their name. Say nice to meet you.', 'A friend introduces you to someone. Be friendly.']) },
       { id: 'de-nada', chunks: ['De nada', 'Imagina!'], situations: all(
         ['de nada', 'imagina', 'magina', 'por nada', 'não há de quê', 'que isso', 'foi nada', 'não foi nada', 'disponha', 'nada'], 'De nada!',
