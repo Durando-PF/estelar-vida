@@ -13,7 +13,8 @@ let bad = 0, n = 0;
 const ok = (c, msg) => { n++; if (!c) { bad++; console.log('FAIL ' + msg); } };
 const eq = (a, b, msg) => ok(JSON.stringify(a) === JSON.stringify(b), `${msg}: got ${JSON.stringify(a)}, wanted ${JSON.stringify(b)}`);
 
-const src = read('js/day.js');
+// read as LF so the checks below work in a Windows (CRLF) checkout too (VID-019)
+const src = read('js/day.js').replace(/\r\n/g, '\n');
 const box = { console, window: null, VIDA: { content: {}, num: {} } }; box.window = box; box.globalThis = box; box.C = box.VIDA.content; box.DEV = false;
 vm.createContext(box);
 vm.runInContext(src + '\n;globalThis.T = { placeNav, popAction };', box, { filename: 'js/day.js' });
