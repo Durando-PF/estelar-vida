@@ -594,6 +594,9 @@ const Day = (() => {
       wage: wage(),
       slot: slot().id, types: hasCard('numeros') ? [1, 2, 3] : [1, 2], cards: { numeros: hasCard('numeros') },
       doneLabel: 'Back to the map',
+      // NAV-REWARD-02: the first finished shift unlocks the Bread basket on the Nave ship (Nave reads stats.shifts >= 1);
+      // asked when the summary draws, after finished() has counted this shift
+      unlockedKeepsake: () => G.stats.shifts === 1,
       finished: r => { // the last customer has left: the summary is about to show
         useEnergy('shift'); G.stats.shifts++;
         G.money = Math.round((G.money + r.earned) * 100) / 100; G.today.earned += r.earned;

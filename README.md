@@ -142,6 +142,7 @@ use **Back to the map**.
 | `tools/test-history.js` | tests browser Back/Forward between the map and a place: one step per visit, none for redraws, Back during a talk, purchase or shift waits, a reloaded place goes straight to the map, and Back/Forward never repeat an action |
 | `tools/test-help-notes.js` | tests the ❔ Help notes: every note is one rule per line with examples on their own lines, drawn as separate lines, text kept escaped |
 | `tools/test-journal-enter.js` | tests the keys from the night recap to the journal and sleep: a quick double Enter on the recap does not skip the journal, and Enter on the journal sleeps once only |
+| `tools/test-keepsake.js` | tests the Bread basket card on the end-of-shift screen (NAV-REWARD-02): only after the first finished shift, its two lines and picture, no button, never after a hung shift, and nothing written to the ship's save |
 
 ## Check the content
 
@@ -156,6 +157,7 @@ node tools/test-cards.js
 node tools/test-history.js
 node tools/test-help-notes.js
 node tools/test-journal-enter.js
+node tools/test-keepsake.js
 ```
 
 The validator loads the content like the browser does and checks ids, translations, template slots, genders, prices,

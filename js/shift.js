@@ -1,6 +1,7 @@
 /* Estelar Vida: one padaria shift (the core gameplay).
    Shift.start({slot, types, cards, done}) draws the counter into #screen, serves the customers one at a time,
    then calls finished(result), shows the end-of-shift summary and calls done(result) when the player taps on.
+   unlockedKeepsake (true, or a function asked after finished()): the summary shows the Nave keepsake card (NAV-REWARD-02).
    Every customer: greet → their request (type 1 price / 2 order / 3 total, then the till shows the change) → goodbye.
    The shift pays a fixed wage (opts.wage) once, when it is finished; there are no tips and no drawer to count from.
    One decision on screen at a time; at most one correction, said by the customer; no red X. */
@@ -241,6 +242,11 @@ const Shift = (() => {
     }
     hush(); summary();
   }
+  // NAV-REWARD-02: the Bread basket, as Nave draws it (a copy of estelar-pt-repo content/nave.js KEEPSAKES 'bread-basket';
+  // the two games share no files). Shown once, on the first finished shift's summary: a preview, no link to the ship.
+  const BREAD_BASKET = '<ellipse cx="50" cy="52" rx="44" ry="36" fill="#c98b55" stroke="#2a1f4d" stroke-width="3" stroke-linejoin="round"/><ellipse cx="50" cy="52" rx="35" ry="27" fill="#7a4d34"/><path d="M26 18q-5 4 0 8M26 78q5 4 0 8" stroke="#8a5a3c" stroke-width="3" fill="none"/><path d="M42 18q-5 4 0 8M42 78q5 4 0 8" stroke="#8a5a3c" stroke-width="3" fill="none"/><path d="M58 18q-5 4 0 8M58 78q5 4 0 8" stroke="#8a5a3c" stroke-width="3" fill="none"/><path d="M74 18q-5 4 0 8M74 78q5 4 0 8" stroke="#8a5a3c" stroke-width="3" fill="none"/><g data-loaf transform="rotate(-28 40 46)"><ellipse cx="40" cy="46" rx="28" ry="10" fill="#efb565" stroke="#2a1f4d" stroke-width="3" stroke-linejoin="round"/><path d="M26 40l6 12" stroke="#b9772f" stroke-width="3" stroke-linecap="round"/><path d="M37 40l6 12" stroke="#b9772f" stroke-width="3" stroke-linecap="round"/><path d="M48 40l6 12" stroke="#b9772f" stroke-width="3" stroke-linecap="round"/></g><g data-loaf><circle cx="64" cy="62" r="15" fill="#b8692c" stroke="#2a1f4d" stroke-width="3" stroke-linejoin="round"/><path d="M56 56l16 12M72 56L56 68" stroke="#7a3f14" stroke-width="3" stroke-linecap="round"/></g>';
+  const keepsakeCard = () => `<div class="keepsake"><svg viewBox="0 0 100 100" aria-hidden="true">${BREAD_BASKET}</svg>
+        <div><b>Unlocked on your ship: Bread basket</b><span>Ship decoration · Earned in Vida · No combat effect</span></div></div>`;
   function summary() {
     const log = S.log, max = log.length * 3;
     const got = log.reduce((s, r) => s + r.right + (r.polite[0] + r.polite[1]) / 4 + (r.fast ? 1 : 0), 0);
@@ -253,6 +259,7 @@ const Shift = (() => {
       words: { items: [...S.words.items], chunks: [...S.words.chunks], amounts: [...S.words.amounts], orders: S.words.orders }
     };
     if (S.opts.finished) S.opts.finished(result);
+    const uk = S.opts.unlockedKeepsake, keep = typeof uk === 'function' ? uk() : !!uk; // after finished(): this shift is counted
     const typeIc = { 1: '🏷️', 2: '🧺', 3: '💵' };
     const boss = Object.assign({}, CFG().boss.look);
     $('#screen').innerHTML = `<div class="summary">
@@ -264,6 +271,7 @@ const Shift = (() => {
         <td>${r.polite[0] + r.polite[1] >= 4 ? '😊' : r.polite[0] + r.polite[1] >= 2 ? '🙂' : '·'}</td><td>${r.fast ? '⚡' : '·'}</td></tr>`).join('')}</table>
       <div class="pay"><div class="sum"><span>Shift pay</span><b>${reais(result.earned)}</b></div></div>
       <p class="hint">${result.words.items.length} items and ${result.words.chunks.length} phrases met · ${U.hintsUsed} translations used</p>
+      ${keep ? keepsakeCard() : ''}
       <button class="primary wide" id="sum-next">${esc(S.opts.doneLabel || 'Continue')}</button></div>`;
     sfx('done');
     U.keys = { Enter: () => $('#sum-next').click() };
